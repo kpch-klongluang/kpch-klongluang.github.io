@@ -1,34 +1,63 @@
+```javascript
 const API_URL = 'https://script.google.com/macros/s/AKfycbwuuQeFT7Ikjcr4GeTrwdY_7I4hJ-Ksgs4dWWYV1us8lOe02233vtOgv0TTyPwgM9Vu/exec';
-const SCHOOL_NAME_TH = 'ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง';
-const SCHOOL_NAME = SCHOOL_NAME_TH;
 const GARUDA_URL = 'garuda.png';
-const DIRECTOR_NAME = 'นางทัศดาพร ลองชัย';
-const COMM_1_NAME = 'นายเกียรติศักดิ์  หมั่นอุตส่าห์';
-const COMM_2_NAME = 'นายไชยพัฒน์  นัยเนตร';
-const COMM_3_NAME = 'นางสาวนิศารัตน์  ดอนปัญญาไพร';
-const EVAL_QUESTIONS_12 = [
-  'ท่านมีความเข้าใจเรื่องกิจกรรมพัฒนาคุณภาพชีวิตในระดับใด',
-  'ท่านเข้าใจถึงวัตถุประสงค์การจัดกิจกรรมพัฒนาคุณภาพชีวิตในระดับใด',
-  'ท่านมีความรู้ในเรื่องการจัดกิจกรรมพัฒนาคุณภาพชีวิตในระดับใด',
-  'ท่านได้รับความรู้เกี่ยวกับกระบวนการกลุ่มในระดับใด',
-  'ท่านได้รับความรู้ในเรื่องกระบวนการคิดเป็น ทำเป็น แก้ปัญหาเป็น และการนำไปใช้ในการดำเนินชีวิตในระดับใด',
-  'ท่านได้รับความรู้ในเรื่องการประสานเครือข่ายในระดับใด',
-  'ท่านได้รับความรู้ในเรื่องการเป็นผู้นำผู้ตามในระดับใด',
-  'ท่านมีความรู้ในเรื่องการวางแผน และประโยชน์ของการวางแผนในระดับใด',
-  'ท่านมีความรู้ในเรื่องมนุษยสัมพันธ์ในระดับใด',
-  'ท่านได้รับความรู้ในเรื่องการเขียนโครงการในระดับใด'
-];
+
+let SYSTEM_CONFIG = {
+  site_title: 'ระบบ กพช. ออนไลน์',
+  site_subtitle: 'สกร.ระดับอำเภอคลองหลวง',
+  school_name: 'ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง',
+  school_phone: '02 524 0645',
+  director_name: 'นางทัศดาพร ลองชัย',
+  registrar_name: '',
+  comm_1_name: 'นายเกียรติศักดิ์  หมั่นอุตส่าห์',
+  comm_2_name: 'นายไชยพัฒน์  นัยเนตร',
+  comm_3_name: 'นางสาวนิศารัตน์  ดอนปัญญาไพร',
+  doc_no_prefix: 'ศธ 07058.02/',
+  default_advisor_pos: 'บรรณารักษ์ / ครูประจำกลุ่ม',
+  default_teacher_opinion: 'เป็นกิจกรรมที่มีประโยชน์ต่อนักศึกษา ได้รับการพัฒนาตนเอง ในด้านการคิด การกระทำ และการฝึกบันทึก เพื่อเป็นการพัฒนาตนเอง ในการดำเนินชีวิต',
+  default_material: 'หนังสือ / อุปกรณ์การทำกิจกรรม',
+  default_labor: 'นักศึกษา ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง',
+  default_term: '2/2569',
+  default_hours: 25,
+  terms_list: ['1/2569', '2/2569', '1/2570', '2/2570', '1/2571', '2/2571'],
+  levels_list: ['ประถมศึกษา', 'มัธยมศึกษาตอนต้น', 'มัธยมศึกษาตอนปลาย'],
+  roles_list: ['ประธาน', 'รองประธาน', 'เหรัญญิก', 'ผู้ช่วยเหรัญญิก', 'เลขานุการ'],
+  eval_questions: [
+    'ท่านคิดว่า กิจกรรม กพช. มีประโยชน์เพียงใด',
+    'ท่านได้รับความรู้เกี่ยวกับโครงสร้างและประโยชน์ของ กพช. ระดับใด',
+    'ท่านมีความรู้ในเรื่องแนวทางการพัฒนาตนเอง ครอบครัว ชุมชน สังคมในระดับใด',
+    'ท่านได้รับความรู้เกี่ยวกับกระบวนการกลุ่มในระดับใด',
+    'ท่านได้รับความรู้ในเรื่องกระบวนการคิดเป็น ทำเป็น แก้ปัญหาเป็น และการนำไปใช้ในการดำเนินชีวิตในระดับใด',
+    'ท่านได้รับความรู้ในเรื่องการประสานเครือข่ายในระดับใด',
+    'ท่านได้รับความรู้ในเรื่องการเป็นผู้นำผู้ตามในระดับใด',
+    'ท่านมีความรู้ในเรื่องการวางแผน และประโยชน์ของการวางแผนในระดับใด',
+    'ท่านมีความรู้ในเรื่องมนุษยสัมพันธ์ในระดับใด',
+    'ท่านได้รับความรู้ในเรื่องการเขียนโครงการในระดับใด'
+  ]
+};
+
+let SCHOOL_NAME_TH = SYSTEM_CONFIG.school_name;
+let SCHOOL_NAME = SYSTEM_CONFIG.school_name;
+let DIRECTOR_NAME = SYSTEM_CONFIG.director_name;
+let COMM_1_NAME = SYSTEM_CONFIG.comm_1_name;
+let COMM_2_NAME = SYSTEM_CONFIG.comm_2_name;
+let COMM_3_NAME = SYSTEM_CONFIG.comm_3_name;
+let EVAL_QUESTIONS_12 = [...SYSTEM_CONFIG.eval_questions];
 
 let PUBLIC_CATEGORIES = [];
+let PUBLIC_LOCATIONS = [];
 let PUBLIC_TEACHERS = [];
 let CURRENT_USER = null;
 let CURRENT_TOKEN = localStorage.getItem('kpch_token') || '';
 let REGISTRAR_NAME = '';
+let CURRENT_CONFIG_VERSION = '';
 let DASHBOARD_DATA = {
   submissions: [],
   requests12: [],
   users: [],
   categories: [],
+  locations: [],
+  system_config: null,
   logs: [],
   trash12: [],
   trashSubs: [],
@@ -42,6 +71,7 @@ let ACTIVE_TEACHER_TAB = 'subs';
 let ACTIVE_ADMIN_TAB = 'subs';
 let SELECTED_SUBMIT_IMAGES = [];
 let SELECTED_STUDENT_EDIT_IMAGES = [];
+let SELECTED_ADMIN_EDIT_IMAGES = [];
 let DOC56_ITEMS = [];
 let DOC57_ITEMS = [];
 let DOC_TEMPLATES_READY = { has_memo56: false, has_memo46: false };
@@ -158,9 +188,10 @@ async function callApi(action, body = {}, showLoader = true, loaderMsg = 'กำ
     if (raw && 'ok' in raw) {
       if (!raw.ok) {
         const msg = raw.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
-        const maintBlocked = /ปรับปรุง/.test(msg);
+        const maintBlocked = /ปรับปรุง/.test(msg) || raw.maintenance === true;
         const authErr = /Session|เข้าสู่ระบบใหม่/.test(msg);
-        if (raw.maintenance) applyMaintenanceState(raw.maintenance);
+        const maintObj = raw.maintenance_data || (typeof raw.maintenance === 'object' ? raw.maintenance : null);
+        if (maintObj) applyMaintenanceState(maintObj);
         return { success: false, message: msg, maintenance_blocked: maintBlocked, auth_error: authErr };
       }
       const d = raw.data;
@@ -170,7 +201,7 @@ async function callApi(action, body = {}, showLoader = true, loaderMsg = 'กำ
       return { success: true, data: d };
     }
     if (raw && raw.maintenance_blocked) {
-      applyMaintenanceState(raw.maintenance);
+      applyMaintenanceState(raw.maintenance_data || raw.maintenance);
     }
     return raw;
   } catch (err) {
@@ -355,6 +386,7 @@ async function handleImagesSelect(input, previewId, mode) {
   }
   if (mode === 'submit') SELECTED_SUBMIT_IMAGES = list;
   else if (mode === 'studentEdit') SELECTED_STUDENT_EDIT_IMAGES = list;
+  else if (mode === 'adminEdit') SELECTED_ADMIN_EDIT_IMAGES = list;
   const box = document.getElementById(previewId);
   if (box) {
     box.innerHTML = list.map(o => `<img src="${o.dataUrl}" class="thumb-preview" alt="preview">`).join('');
@@ -445,10 +477,7 @@ async function downloadWordMhtml(filename, htmlBody, imgList = []) {
     a.download = filename.endsWith('.doc') ? filename : `${filename}.doc`;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(a.href);
-      a.remove();
-    }, 1000);
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   } finally {
     showLoading(false);
   }
@@ -470,9 +499,57 @@ function printHtmlDocument(htmlContent) {
   });
 }
 
-// ==================== Maintenance Sync & Google Docs Helpers ====================
+// ==================== Real-Time Sync Across Devices ====================
+function applySystemConfig(cfg) {
+  if (!cfg || typeof cfg !== 'object') return;
+  SYSTEM_CONFIG = { ...SYSTEM_CONFIG, ...cfg };
+  SCHOOL_NAME_TH = SYSTEM_CONFIG.school_name || SCHOOL_NAME_TH;
+  SCHOOL_NAME = SCHOOL_NAME_TH;
+  DIRECTOR_NAME = SYSTEM_CONFIG.director_name || DIRECTOR_NAME;
+  COMM_1_NAME = SYSTEM_CONFIG.comm_1_name || COMM_1_NAME;
+  COMM_2_NAME = SYSTEM_CONFIG.comm_2_name || COMM_2_NAME;
+  COMM_3_NAME = SYSTEM_CONFIG.comm_3_name || COMM_3_NAME;
+  if (SYSTEM_CONFIG.registrar_name) REGISTRAR_NAME = SYSTEM_CONFIG.registrar_name;
+  if (Array.isArray(SYSTEM_CONFIG.eval_questions) && SYSTEM_CONFIG.eval_questions.length === 10) {
+    EVAL_QUESTIONS_12 = [...SYSTEM_CONFIG.eval_questions];
+  }
+
+  const title = SYSTEM_CONFIG.site_title || 'ระบบ กพช. ออนไลน์';
+  const sub = SYSTEM_CONFIG.site_subtitle || 'สกร.ระดับอำเภอคลองหลวง';
+  document.title = `${title} | ${sub}`;
+  ['sbSiteTitle', 'mbSiteTitle'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = title; });
+  ['sbSiteSubtitle', 'mbSiteSubtitle'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = sub; });
+
+  const p12Hours = document.getElementById('p12_hours');
+  if (p12Hours && !p12Hours.dataset.touched) {
+    p12Hours.value = SYSTEM_CONFIG.default_hours || 25;
+  }
+  renderEvalQuestionsTable();
+  populateSelectOptions();
+}
+
+function renderEvalQuestionsTable() {
+  const tbody = document.getElementById('p12_eval_tbody');
+  if (!tbody) return;
+  const oldVals = {};
+  for (let i = 1; i <= 10; i++) {
+    const ch = document.querySelector(`input[name="eval_q${i}"]:checked`);
+    if (ch) oldVals[i] = ch.value;
+  }
+  tbody.innerHTML = EVAL_QUESTIONS_12.map((q, idx) => {
+    const n = idx + 1;
+    return `<tr>
+      <td class="text-center fw-bold">${n}</td>
+      <td>${escHtml(q)}</td>
+      <td class="text-center"><input type="radio" name="eval_q${n}" value="มาก" ${oldVals[n] === 'มาก' ? 'checked' : ''}></td>
+      <td class="text-center"><input type="radio" name="eval_q${n}" value="ปานกลาง" ${oldVals[n] === 'ปานกลาง' ? 'checked' : ''}></td>
+      <td class="text-center"><input type="radio" name="eval_q${n}" value="น้อย" ${oldVals[n] === 'น้อย' ? 'checked' : ''}></td>
+    </tr>`;
+  }).join('');
+}
+
 function applyMaintenanceState(m) {
-  if (!m) return;
+  if (!m || typeof m !== 'object') return;
   const enabled = !!m.enabled;
   const isAdmin = CURRENT_USER && CURRENT_USER.role === 'ADMIN';
   const overlay = document.getElementById('maintenanceOverlay');
@@ -501,7 +578,13 @@ function applyMaintenanceState(m) {
 async function checkSystemStatusNow(manual = false) {
   const res = await callApi('getSystemStatus', { token: CURRENT_TOKEN }, manual, 'กำลังตรวจสอบสถานะระบบ...');
   if (res && res.success) {
-    applyMaintenanceState(res.maintenance);
+    if (res.maintenance) applyMaintenanceState(res.maintenance);
+    if (res.doc_templates) DOC_TEMPLATES_READY = res.doc_templates;
+    const versionChanged = res.config_version && CURRENT_CONFIG_VERSION && res.config_version !== CURRENT_CONFIG_VERSION;
+    if (versionChanged) {
+      await loadPublicData();
+      if (CURRENT_TOKEN && CURRENT_USER) await loadDashboardData(true);
+    }
     if (manual && (!res.maintenance || !res.maintenance.enabled)) {
       Swal.fire('ระบบเปิดให้บริการแล้ว', 'กำลังรีเฟรชข้อมูลล่าสุด', 'success');
       loadPublicData();
@@ -521,9 +604,7 @@ function startMaintenanceSync() {
 }
 
 function copyTemplateTag(tag) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(tag);
-  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tag);
   Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `คัดลอก ${tag} แล้ว`, showConfirmButton: false, timer: 1400 });
 }
 
@@ -559,45 +640,43 @@ async function generateDocFromTemplateUI(docKind, outputFormat) {
   if (!res.success) {
     return Swal.fire('ไม่สำเร็จ', res.message || 'ไม่สามารถสร้างเอกสารได้', 'error');
   }
-  if (outputFormat === 'gdoc' && res.doc_url) {
+  const gUrl = res.doc_url || res.url;
+  const b64 = res.base64 || res.base64Data;
+  const fName = res.filename || res.file_name;
+  if (outputFormat === 'gdoc' && gUrl) {
     Swal.fire({
       icon: 'success',
       title: 'สร้างเอกสาร Google Docs สำเร็จ',
       html: `<p class="small text-muted mb-3">เอกสารถูกสร้างจากแบบฟอร์มของคุณเรียบร้อยแล้ว กดปุ่มด้านล่างเพื่อเปิดเอกสาร</p>
-             <a href="${escHtml(res.doc_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary rounded-3 px-4">
+             <a href="${escHtml(gUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary rounded-3 px-4">
                <i class="bi bi-box-arrow-up-right me-1"></i>เปิดไฟล์ใน Google Docs
              </a>`,
       showConfirmButton: true,
       confirmButtonText: 'ปิดหน้าต่าง'
     });
-  } else if (res.base64 && res.filename) {
-    const bin = atob(res.base64);
+  } else if (b64 && fName) {
+    const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const blob = new Blob([bytes], { type: res.mimeType || 'application/octet-stream' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = res.filename;
+    a.download = fName;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(a.href);
-      a.remove();
-    }, 1000);
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 }
 
 // ==================== Signature Pad Engine ====================
 function updateSigPadStatus(canvasId) {
   const pad = SIGNATURE_PADS[canvasId];
-  const statusId = canvasId === 'p12_sig_canvas' ? 'p12_sig_status' : 'se_sig_status';
-  const el = document.getElementById(statusId);
+  const map = { p12_sig_canvas: 'p12_sig_status', se_sig_canvas: 'se_sig_status', ae_sig_canvas: 'ae_sig_status' };
+  const el = document.getElementById(map[canvasId]);
   if (!el) return;
-  if (pad && pad.hasData) {
-    el.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>มีลายเซ็นพร้อมใช้งานแล้ว</span>';
-  } else {
-    el.innerHTML = '<span class="text-muted">ยังไม่ได้ลงลายเซ็น</span>';
-  }
+  el.innerHTML = (pad && pad.hasData)
+    ? '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>มีลายเซ็นพร้อมใช้งานแล้ว</span>'
+    : '<span class="text-muted">ยังไม่ได้ลงลายเซ็น</span>';
 }
 
 function initSignaturePad(canvasId) {
@@ -616,16 +695,7 @@ function initSignaturePad(canvasId) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = 2.4;
   ctx.strokeStyle = '#0f172a';
-  const state = {
-    canvas,
-    ctx,
-    dpr,
-    width: w,
-    height: h,
-    drawing: false,
-    hasData: false,
-    initialized: true
-  };
+  const state = { canvas, ctx, dpr, width: w, height: h, drawing: false, hasData: false, cleared: false, initialized: true };
   SIGNATURE_PADS[canvasId] = state;
   const getPos = e => {
     const r = canvas.getBoundingClientRect();
@@ -644,6 +714,7 @@ function initSignaturePad(canvasId) {
     ctx.lineTo(p.x + 0.01, p.y + 0.01);
     ctx.stroke();
     state.hasData = true;
+    state.cleared = false;
     updateSigPadStatus(canvasId);
   });
   canvas.addEventListener('pointermove', e => {
@@ -670,8 +741,9 @@ function clearSignaturePad(canvasId) {
   state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
   state.ctx.restore();
   state.hasData = false;
-  const upId = canvasId === 'p12_sig_canvas' ? 'p12_sig_upload' : 'se_sig_upload';
-  const up = document.getElementById(upId);
+  state.cleared = true;
+  const upMap = { p12_sig_canvas: 'p12_sig_upload', se_sig_canvas: 'se_sig_upload', ae_sig_canvas: 'ae_sig_upload' };
+  const up = document.getElementById(upMap[canvasId]);
   if (up) up.value = '';
   updateSigPadStatus(canvasId);
 }
@@ -679,8 +751,9 @@ function clearSignaturePad(canvasId) {
 function loadSignatureToPad(canvasId, dataUrl) {
   initSignaturePad(canvasId);
   clearSignaturePad(canvasId);
-  if (!dataUrl || !String(dataUrl).startsWith('data:image/')) return;
   const state = SIGNATURE_PADS[canvasId];
+  if (state) state.cleared = false;
+  if (!dataUrl || !String(dataUrl).startsWith('data:image/')) return;
   if (!state) return;
   const img = new Image();
   img.onload = () => {
@@ -712,9 +785,7 @@ function handleSignatureImageUpload(input, canvasId) {
       const imgData = tctx.getImageData(0, 0, tmp.width, tmp.height);
       const px = imgData.data;
       for (let i = 0; i < px.length; i += 4) {
-        if (px[i] > 210 && px[i + 1] > 210 && px[i + 2] > 210) {
-          px[i + 3] = 0;
-        }
+        if (px[i] > 210 && px[i + 1] > 210 && px[i + 2] > 210) px[i + 3] = 0;
       }
       tctx.putImageData(imgData, 0, 0);
       clearSignaturePad(canvasId);
@@ -725,6 +796,7 @@ function handleSignatureImageUpload(input, canvasId) {
       const dh = tmp.height * fit;
       state.ctx.drawImage(tmp, (state.width - dw) / 2, (state.height - dh) / 2, dw, dh);
       state.hasData = true;
+      state.cleared = false;
       updateSigPadStatus(canvasId);
     };
     img.src = ev.target.result;
@@ -736,8 +808,7 @@ function exportSignatureDataUrl(canvasId) {
   const state = SIGNATURE_PADS[canvasId];
   if (!state || !state.hasData) return '';
   const { canvas } = state;
-  const w = canvas.width;
-  const h = canvas.height;
+  const w = canvas.width, h = canvas.height;
   const rawCtx = canvas.getContext('2d');
   const data = rawCtx.getImageData(0, 0, w, h).data;
   let minX = w, minY = h, maxX = -1, maxY = -1;
@@ -753,23 +824,18 @@ function exportSignatureDataUrl(canvasId) {
   }
   if (maxX < minX || maxY < minY) return '';
   const pad = 8;
-  minX = Math.max(0, minX - pad);
-  minY = Math.max(0, minY - pad);
-  maxX = Math.min(w - 1, maxX + pad);
-  maxY = Math.min(h - 1, maxY + pad);
-  const cw = maxX - minX + 1;
-  const ch = maxY - minY + 1;
+  minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+  maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+  const cw = maxX - minX + 1, ch = maxY - minY + 1;
   const out = document.createElement('canvas');
   const targetW = Math.min(cw, 360);
   const targetH = Math.max(1, Math.round((ch * targetW) / cw));
-  out.width = targetW;
-  out.height = targetH;
+  out.width = targetW; out.height = targetH;
   out.getContext('2d').drawImage(canvas, minX, minY, cw, ch, 0, 0, targetW, targetH);
   let pngUrl = out.toDataURL('image/png');
   if (pngUrl.length > 42000) {
     const sm = document.createElement('canvas');
-    sm.width = Math.round(targetW * 0.7);
-    sm.height = Math.round(targetH * 0.7);
+    sm.width = Math.round(targetW * 0.7); sm.height = Math.round(targetH * 0.7);
     sm.getContext('2d').drawImage(out, 0, 0, sm.width, sm.height);
     pngUrl = sm.toDataURL('image/png');
   }
@@ -780,6 +846,99 @@ function renderStudentSigHtml(sigDataUrl, heightPx = 38, wordCid = '') {
   if (!sigDataUrl || !String(sigDataUrl).startsWith('data:image/')) return '';
   const src = wordCid ? `cid:${wordCid}` : sigDataUrl;
   return `<div style="line-height:1; margin: 2px 0 -4px 0;"><img src="${src}" alt="ลายเซ็นนักศึกษา" style="height:${heightPx}px; max-width:165px; object-fit:contain; display:inline-block;"></div>`;
+}
+
+// ==================== Study Group & Location Dropdown Helpers ====================
+function getActiveLocations() {
+  return (PUBLIC_LOCATIONS || []).filter(l => (l.status ? l.status === 'ACTIVE' : l.is_active !== false));
+}
+
+function onSelectStudyGroup(prefix) {
+  const sel = document.getElementById(prefix === 'u' ? 'u_group' : `${prefix}_group_name`);
+  const custom = document.getElementById(`${prefix}_group_custom`);
+  if (!sel) return;
+  const val = sel.value;
+  if (custom) {
+    const isOther = val === '__OTHER__';
+    custom.classList.toggle('d-none', !isOther);
+    custom.required = isOther && prefix === 'p12';
+  }
+  if (val && val !== '__OTHER__' && prefix !== 'u') {
+    const locObj = getActiveLocations().find(l => l.loc_name === val);
+    if (locObj && locObj.location_address) {
+      const locSel = document.getElementById(`${prefix}_location_select`);
+      if (locSel && locSel.value !== '__OTHER__') {
+        setLocationValue(prefix, locObj.location_address);
+      }
+    }
+  }
+}
+
+function onSelectLocationDropdown(prefix) {
+  const sel = document.getElementById(`${prefix}_location_select`);
+  const custom = document.getElementById(`${prefix}_location`);
+  if (!sel || !custom) return;
+  const isOther = sel.value === '__OTHER__';
+  custom.classList.toggle('d-none', !isOther);
+  custom.required = isOther;
+  if (!isOther) custom.value = sel.value;
+}
+
+function getStudyGroupValue(prefix) {
+  const sel = document.getElementById(prefix === 'u' ? 'u_group' : `${prefix}_group_name`);
+  const custom = document.getElementById(`${prefix}_group_custom`);
+  if (!sel) return '';
+  if (sel.value === '__OTHER__') return custom ? custom.value.trim() : '';
+  return sel.value.trim();
+}
+
+function setStudyGroupValue(prefix, val) {
+  const selId = prefix === 'u' ? 'u_group' : `${prefix}_group_name`;
+  const sel = document.getElementById(selId);
+  const custom = document.getElementById(`${prefix}_group_custom`);
+  if (!sel) return;
+  const clean = String(val || '').trim();
+  if (!clean) {
+    sel.value = '';
+    if (custom) { custom.value = ''; custom.classList.add('d-none'); custom.required = false; }
+    return;
+  }
+  const hasOption = Array.from(sel.options).some(o => o.value === clean);
+  if (hasOption) {
+    sel.value = clean;
+    if (custom) { custom.value = ''; custom.classList.add('d-none'); custom.required = false; }
+  } else {
+    sel.value = '__OTHER__';
+    if (custom) { custom.value = clean; custom.classList.remove('d-none'); }
+  }
+}
+
+function getLocationValue(prefix) {
+  const sel = document.getElementById(`${prefix}_location_select`);
+  const custom = document.getElementById(`${prefix}_location`);
+  if (!sel) return custom ? custom.value.trim() : '';
+  if (sel.value === '__OTHER__') return custom ? custom.value.trim() : '';
+  return sel.value.trim();
+}
+
+function setLocationValue(prefix, val) {
+  const sel = document.getElementById(`${prefix}_location_select`);
+  const custom = document.getElementById(`${prefix}_location`);
+  if (!sel) return;
+  const clean = String(val || '').trim();
+  if (!clean) {
+    sel.value = '';
+    if (custom) { custom.value = ''; custom.classList.add('d-none'); custom.required = false; }
+    return;
+  }
+  const hasOption = Array.from(sel.options).some(o => o.value === clean);
+  if (hasOption) {
+    sel.value = clean;
+    if (custom) { custom.value = clean; custom.classList.add('d-none'); custom.required = false; }
+  } else {
+    sel.value = '__OTHER__';
+    if (custom) { custom.value = clean; custom.classList.remove('d-none'); }
+  }
 }
 
 // ==================== Navigation & Public Data ====================
@@ -812,21 +971,14 @@ function renderNavbar() {
     document.getElementById('sbUserName').textContent = CURRENT_USER.full_name || CURRENT_USER.username;
     const roleLabel = role === 'ADMIN' ? 'ผู้ดูแลระบบ (ADMIN)' : (role === 'REGISTRAR' ? 'งานทะเบียน' : 'ครูที่ปรึกษา');
     document.getElementById('sbUserRole').textContent = roleLabel;
-    if (mobileArea) {
-      mobileArea.innerHTML = `<button class="btn btn-light btn-sm rounded-3 py-1 px-2" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>ออก</button>`;
-    }
-    if (topRight) {
-      topRight.innerHTML = `<span class="badge bg-indigo-soft px-3 py-2 rounded-3"><i class="bi bi-person-check me-1"></i>${escHtml(CURRENT_USER.full_name)}</span>`;
-    }
+    if (mobileArea) mobileArea.innerHTML = `<button class="btn btn-light btn-sm rounded-3 py-1 px-2" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>ออก</button>`;
+    if (topRight) topRight.innerHTML = `<span class="badge bg-indigo-soft px-3 py-2 rounded-3"><i class="bi bi-person-check me-1"></i>${escHtml(CURRENT_USER.full_name)}</span>`;
   } else {
-    if (mobileArea) {
-      mobileArea.innerHTML = `<button class="btn btn-light btn-sm rounded-3 py-1 px-2" onclick="openLoginModal()"><i class="bi bi-shield-lock me-1"></i>เจ้าหน้าที่</button>`;
-    }
-    if (topRight) {
-      topRight.innerHTML = `<button class="btn btn-outline-primary btn-sm rounded-3" onclick="switchPublicTab('status')"><i class="bi bi-search me-1"></i>เช็คสถานะนักศึกษา</button>`;
-    }
+    if (mobileArea) mobileArea.innerHTML = `<button class="btn btn-light btn-sm rounded-3 py-1 px-2" onclick="openLoginModal()"><i class="bi bi-shield-lock me-1"></i>เจ้าหน้าที่</button>`;
+    if (topRight) topRight.innerHTML = `<button class="btn btn-outline-primary btn-sm rounded-3" onclick="switchPublicTab('status')"><i class="bi bi-search me-1"></i>เช็คสถานะนักศึกษา</button>`;
   }
 }
+
 function switchPublicTab(tab) {
   ACTIVE_PUBLIC_TAB = tab;
   document.getElementById('publicPre12View').style.display = tab === 'pre12' ? 'block' : 'none';
@@ -847,14 +999,12 @@ function switchPublicTab(tab) {
   };
   document.getElementById('desktopPageTitle').textContent = titles[tab][0];
   document.getElementById('desktopPageSubtitle').textContent = titles[tab][1];
-  if (tab === 'pre12') {
-    setTimeout(() => initSignaturePad('p12_sig_canvas'), 40);
-  }
+  if (tab === 'pre12') setTimeout(() => initSignaturePad('p12_sig_canvas'), 40);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function populateSelectOptions() {
-  const teacherIds = ['p12_teacher_id', 'f_teacher_id', 'se_teacher_id'];
+  const teacherIds = ['p12_teacher_id', 'f_teacher_id', 'se_teacher_id', 'ae_teacher_id'];
   teacherIds.forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
@@ -863,7 +1013,8 @@ function populateSelectOptions() {
       PUBLIC_TEACHERS.map(t => `<option value="${escHtml(t.user_id)}">${escHtml(t.full_name)}${t.group_name ? ` (${escHtml(t.group_name)})` : ''}</option>`).join('');
     if (oldVal) sel.value = oldVal;
   });
-  const catIds = ['p12_category', 'f_category', 'se_category'];
+
+  const catIds = ['p12_category', 'f_category', 'se_category', 'ae_category'];
   catIds.forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
@@ -875,15 +1026,80 @@ function populateSelectOptions() {
       }).join('');
     if (oldVal) sel.value = oldVal;
   });
+
+  const activeLocs = getActiveLocations();
+  const groupOpts = activeLocs.map(l => `<option value="${escHtml(l.loc_name)}">${escHtml(l.loc_name)}</option>`).join('');
+  ['p12_group_name', 'f_group_name', 'se_group_name', 'ae_group_name', 'u_group'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const oldVal = sel.value;
+    const extraAdmin = id === 'u_group' ? '<option value="ส่วนกลาง">ส่วนกลาง</option>' : '';
+    sel.innerHTML = '<option value="">-- เลือกสถานที่เรียน / ศกร.ตำบล --</option>' +
+      groupOpts + extraAdmin + '<option value="__OTHER__">อื่นๆ (ระบุเอง)</option>';
+    if (oldVal) sel.value = oldVal;
+  });
+
+  const addresses = [...new Set(activeLocs.map(l => l.location_address || l.loc_name).filter(Boolean))];
+  if (SYSTEM_CONFIG.school_name && !addresses.includes(SYSTEM_CONFIG.school_name)) {
+    addresses.unshift(SYSTEM_CONFIG.school_name);
+  }
+  const locAddrOpts = addresses.map(a => `<option value="${escHtml(a)}">${escHtml(a)}</option>`).join('');
+  ['p12_location_select', 'f_location_select', 'se_location_select', 'ae_location_select'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const oldVal = sel.value;
+    sel.innerHTML = '<option value="">-- เลือกสถานที่ดำเนินการ --</option>' +
+      locAddrOpts + '<option value="__OTHER__">อื่นๆ (ระบุเอง)</option>';
+    if (oldVal) sel.value = oldVal;
+    else if (id === 'p12_location_select' && addresses[0]) sel.value = addresses[0];
+  });
+
+  const levels = SYSTEM_CONFIG.levels_list || ['ประถมศึกษา', 'มัธยมศึกษาตอนต้น', 'มัธยมศึกษาตอนปลาย'];
+  ['p12_level', 'f_level', 'se_level', 'ae_level'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const oldVal = sel.value;
+    sel.innerHTML = '<option value="">-- เลือก --</option>' + levels.map(l => `<option value="${escHtml(l)}">${escHtml(l)}</option>`).join('');
+    if (oldVal) sel.value = oldVal;
+  });
+  const flv = document.getElementById('filterLevel');
+  if (flv) {
+    const oldF = flv.value;
+    flv.innerHTML = '<option value="ALL">ทุกระดับ</option>' + levels.map(l => `<option value="${escHtml(l)}">${escHtml(l)}</option>`).join('');
+    if (oldF) flv.value = oldF;
+  }
+
+  const terms = SYSTEM_CONFIG.terms_list || ['1/2569', '2/2569'];
+  const defTerm = SYSTEM_CONFIG.default_term || terms[0] || '2/2569';
+  ['p12_term', 'ae_term'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const oldVal = sel.value;
+    sel.innerHTML = terms.map(t => `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join('');
+    if (oldVal && terms.includes(oldVal)) sel.value = oldVal;
+    else if (terms.includes(defTerm)) sel.value = defTerm;
+  });
+
+  const roles = SYSTEM_CONFIG.roles_list || ['ประธาน', 'รองประธาน', 'เหรัญญิก', 'ผู้ช่วยเหรัญญิก', 'เลขานุการ'];
+  const roleSel = document.getElementById('p12_role_note');
+  if (roleSel) {
+    const oldVal = roleSel.value;
+    roleSel.innerHTML = '<option value="">ผู้เข้าร่วมโครงการ</option>' + roles.map(r => `<option value="${escHtml(r)}">${escHtml(r)}</option>`).join('');
+    if (oldVal) roleSel.value = oldVal;
+  }
 }
 
 async function loadPublicData() {
   const res = await callApi('getPublicData', {}, false);
   if (!res || !res.success) return;
+  if (res.config_version) CURRENT_CONFIG_VERSION = res.config_version;
   PUBLIC_TEACHERS = res.teachers || [];
   PUBLIC_CATEGORIES = (res.categories || []).filter(c => (c.status ? c.status === 'ACTIVE' : c.is_active !== false));
-  DOC_TEMPLATES_READY = res.doc_templates || { memo56: false, memo46: false };
-  populateSelectOptions();
+  PUBLIC_LOCATIONS = res.locations || [];
+  DOC_TEMPLATES_READY = res.doc_templates || { has_memo56: false, has_memo46: false };
+  if (res.system_config) applySystemConfig(res.system_config);
+  else populateSelectOptions();
+
   const ann = extractAnnouncementText(res.announcement);
   const box = document.getElementById('annPublicBox');
   const txt = document.getElementById('annPublicText');
@@ -899,8 +1115,8 @@ function onSelectPre12Teacher() {
   const tid = document.getElementById('p12_teacher_id')?.value;
   const t = PUBLIC_TEACHERS.find(x => x.user_id === tid);
   if (t && t.group_name) {
-    const g = document.getElementById('p12_group_name');
-    if (g) g.value = t.group_name;
+    setStudyGroupValue('p12', t.group_name);
+    onSelectStudyGroup('p12');
   }
 }
 
@@ -920,22 +1136,22 @@ async function handlePre12Submit(e) {
   const sname = document.getElementById('p12_student_name').value.trim();
   const lvl = document.getElementById('p12_level').value;
   const tid = document.getElementById('p12_teacher_id').value;
-  const grp = document.getElementById('p12_group_name').value.trim();
+  const grp = getStudyGroupValue('p12');
   const cat = document.getElementById('p12_category').value;
-  const term = (document.getElementById('p12_term')?.value || '2/2569').trim();
+  const term = (document.getElementById('p12_term')?.value || SYSTEM_CONFIG.default_term || '2/2569').trim();
   const roleNote = document.getElementById('p12_role_note')?.value.trim() || '';
   const actName = document.getElementById('p12_activity_name').value.trim();
-  const hours = Number(document.getElementById('p12_hours').value || 25);
+  const hours = Number(document.getElementById('p12_hours').value || SYSTEM_CONFIG.default_hours || 25);
   const sd = document.getElementById('p12_start_date').value;
   const ed = document.getElementById('p12_end_date').value;
-  const loc = document.getElementById('p12_location').value.trim();
+  const loc = getLocationValue('p12');
   const evalOk = document.getElementById('p12_self_eval_ok')?.checked;
 
   if (!/^6\d{9}$/.test(sid)) {
     return Swal.fire('รหัสนักศึกษาไม่ถูกต้อง', 'กรุณากรอกรหัสนักศึกษา 10 หลัก (ขึ้นต้นด้วยเลข 6)', 'warning');
   }
-  if (!sname || !lvl || !tid || !grp || !cat || !term || !actName || !sd || !ed) {
-    return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * และเลือกประเภท กพช. ให้ครบทุกช่อง', 'warning');
+  if (!sname || !lvl || !tid || !grp || !cat || !term || !actName || !sd || !ed || !loc) {
+    return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * และเลือกสถานที่เรียน/ประเภท กพช. ให้ครบทุกช่อง', 'warning');
   }
   if (sd > ed) {
     return Swal.fire('วันที่ไม่ถูกต้อง', 'วันที่เริ่มกิจกรรมต้องไม่เกินวันที่สิ้นสุด', 'warning');
@@ -956,22 +1172,10 @@ async function handlePre12Submit(e) {
     return Swal.fire('กรุณายืนยัน', 'กรุณาติ๊กถูกช่องรับรองข้อมูลด้านล่างก่อนยื่นคำขอ', 'warning');
   }
   const payload = {
-    student_id: sid,
-    student_name: sname,
-    level: lvl,
-    teacher_id: tid,
-    group_name: grp,
-    term,
-    category: cat,
-    activity_name: actName,
-    hours,
-    role_note: roleNote,
-    plan_start_date: sd,
-    plan_end_date: ed,
-    location: loc,
-    eval_scores: evalScores,
-    self_eval_ok: true,
-    student_signature: sigDataUrl
+    student_id: sid, student_name: sname, level: lvl, teacher_id: tid,
+    group_name: grp, term, category: cat, activity_name: actName, hours, role_note: roleNote,
+    plan_start_date: sd, plan_end_date: ed, location: loc,
+    eval_scores: evalScores, self_eval_ok: true, student_signature: sigDataUrl
   };
   const res = await callApi('submitPreApproval12', { payload }, true, 'กำลังบันทึกคำขอ กพช. 1-2...');
   if (!res.success) {
@@ -979,6 +1183,8 @@ async function handlePre12Submit(e) {
   }
   const newId = res.req12_id || res.id || '-';
   document.getElementById('pre12Form').reset();
+  setStudyGroupValue('p12', '');
+  populateSelectOptions();
   clearSignaturePad('p12_sig_canvas');
   Swal.fire({
     icon: 'success',
@@ -1005,39 +1211,31 @@ async function checkEligibilityUI() {
     const waitMsg = anyList.length
       ? `พบคำขอ (${escHtml(anyList[0].id)}) แต่ยังรอครูที่ปรึกษาอนุมัติ`
       : 'ยังไม่พบคำขอ กพช. 1-2 ที่ได้รับอนุมัติ กรุณายื่น กพช. 1-2 ก่อน';
-    box.innerHTML = `<div class="alert alert-warning mb-0 small rounded-3">
-      <i class="bi bi-exclamation-circle me-1"></i>${escHtml(res.message || waitMsg)}
-    </div>`;
+    box.innerHTML = `<div class="alert alert-warning mb-0 small rounded-3"><i class="bi bi-exclamation-circle me-1"></i>${escHtml(res.message || waitMsg)}</div>`;
     return;
   }
   const latest = approvedList[0];
   bodyFs.disabled = false;
   box.style.display = 'block';
-  box.innerHTML = `<div class="alert alert-success mb-0 small rounded-3">
-    <i class="bi bi-check-circle-fill me-1"></i>ผ่านการอนุมัติ กพช. 1-2 แล้ว (${escHtml(latest.id)}) : <strong>${escHtml(latest.activity_name)}</strong>
-  </div>`;
+  box.innerHTML = `<div class="alert alert-success mb-0 small rounded-3"><i class="bi bi-check-circle-fill me-1"></i>ผ่านการอนุมัติ กพช. 1-2 แล้ว (${escHtml(latest.id)}) : <strong>${escHtml(latest.activity_name)}</strong></div>`;
   document.getElementById('f_ref_12_id').value = latest.id || '';
   document.getElementById('f_student_name').value = latest.student_name || '';
   document.getElementById('f_level').value = latest.level || '';
   document.getElementById('f_teacher_id').value = latest.teacher_id || '';
-  document.getElementById('f_group_name').value = latest.group_name || '';
+  setStudyGroupValue('f', latest.group_name || '');
   document.getElementById('f_category').value = latest.category || '';
   document.getElementById('f_activity_name').value = latest.activity_name || '';
   document.getElementById('f_hours').value = latest.hours || '';
   document.getElementById('f_start_date').value = formatDateInput(latest.start_date);
   document.getElementById('f_end_date').value = formatDateInput(latest.end_date);
-  document.getElementById('f_location').value = latest.location || '';
+  setLocationValue('f', latest.location || '');
 }
 
 async function handleSubmitKPCH(e) {
   e.preventDefault();
   const sid = document.getElementById('f_student_id').value.trim();
-  if (!/^6\d{9}$/.test(sid)) {
-    return Swal.fire('รหัสนักศึกษาไม่ถูกต้อง', 'กรุณากรอกรหัสนักศึกษา 10 หลัก', 'warning');
-  }
-  if (SELECTED_SUBMIT_IMAGES.length < 2) {
-    return Swal.fire('กรุณาแนบภาพถ่าย', 'กรุณาแนบภาพถ่ายขณะทำกิจกรรม 2 - 3 รูป', 'warning');
-  }
+  if (!/^6\d{9}$/.test(sid)) return Swal.fire('รหัสนักศึกษาไม่ถูกต้อง', 'กรุณากรอกรหัสนักศึกษา 10 หลัก', 'warning');
+  if (SELECTED_SUBMIT_IMAGES.length < 2) return Swal.fire('กรุณาแนบภาพถ่าย', 'กรุณาแนบภาพถ่ายขณะทำกิจกรรม 2 - 3 รูป', 'warning');
   const sd = document.getElementById('f_start_date').value;
   const ed = document.getElementById('f_end_date').value;
   const detailTxt = document.getElementById('f_detail').value.trim();
@@ -1047,29 +1245,25 @@ async function handleSubmitKPCH(e) {
     student_name: document.getElementById('f_student_name').value.trim(),
     level: document.getElementById('f_level').value,
     teacher_id: document.getElementById('f_teacher_id').value,
-    group_name: document.getElementById('f_group_name').value.trim(),
+    group_name: getStudyGroupValue('f'),
     category: document.getElementById('f_category').value,
     activity_name: document.getElementById('f_activity_name').value.trim(),
     hours: Number(document.getElementById('f_hours').value || 0),
-    activity_date: sd,
-    activity_end_date: ed,
-    start_date: sd,
-    end_date: ed,
-    location: document.getElementById('f_location').value.trim(),
+    activity_date: sd, activity_end_date: ed, start_date: sd, end_date: ed,
+    location: getLocationValue('f'),
     k4_plan: document.getElementById('f_k4_plan').value.trim(),
-    activity_detail: detailTxt,
-    detail: detailTxt,
+    activity_detail: detailTxt, detail: detailTxt,
     k4_learning: document.getElementById('f_k4_learning').value.trim(),
     k4_problem: document.getElementById('f_k4_problem').value.trim(),
     k4_apply: document.getElementById('f_k4_apply').value.trim(),
     images: SELECTED_SUBMIT_IMAGES.map(x => ({ base64Data: x.base64Data, mimeType: x.mimeType }))
   };
   const res = await callApi('submitKPCH', { payload }, true, 'กำลังอัปโหลดภาพถ่ายและส่งหลักฐาน...');
-  if (!res.success) {
-    return Swal.fire('ส่งหลักฐานไม่สำเร็จ', res.message || 'เกิดข้อผิดพลาด', 'error');
-  }
+  if (!res.success) return Swal.fire('ส่งหลักฐานไม่สำเร็จ', res.message || 'เกิดข้อผิดพลาด', 'error');
   const newId = res.req_id || res.id || '-';
   document.getElementById('submitForm').reset();
+  setStudyGroupValue('f', '');
+  setLocationValue('f', '');
   document.getElementById('submitFormBody').disabled = true;
   document.getElementById('eligibilityResultBox').style.display = 'none';
   document.getElementById('imagePreviewBox').innerHTML = '';
@@ -1085,9 +1279,7 @@ async function handleSubmitKPCH(e) {
 // ==================== Student Status Search & Self-Edit ====================
 async function searchMyStatus() {
   const q = document.getElementById('searchStudentId').value.trim();
-  if (q.length < 3) {
-    return Swal.fire('คำค้นสั้นเกินไป', 'กรุณากรอกรหัสนักศึกษา, ชื่อ-นามสกุล (อย่างน้อย 3 ตัวอักษร) หรือเลขที่คำขอ', 'warning');
-  }
+  if (q.length < 3) return Swal.fire('คำค้นสั้นเกินไป', 'กรุณากรอกรหัสนักศึกษา, ชื่อ-นามสกุล (อย่างน้อย 3 ตัวอักษร) หรือเลขที่คำขอ', 'warning');
   const res = await callApi('checkStatus', { student_id: q }, true, 'กำลังค้นหาข้อมูล...');
   const area = document.getElementById('statusResultArea');
   if (!res.success) {
@@ -1098,10 +1290,7 @@ async function searchMyStatus() {
   const listSubs = (res.submissions || []).map(normSub);
   CURRENT_STATUS_DATA = { approvals12: list12, submissions: listSubs };
   if (!list12.length && !listSubs.length) {
-    area.innerHTML = `<div class="cute-card p-4 text-center text-muted">
-      <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-      ไม่พบข้อมูลสำหรับ "<strong>${escHtml(q)}</strong>"
-    </div>`;
+    area.innerHTML = `<div class="cute-card p-4 text-center text-muted"><i class="bi bi-inbox fs-2 d-block mb-2"></i>ไม่พบข้อมูลสำหรับ "<strong>${escHtml(q)}</strong>"</div>`;
     return;
   }
   let html = '';
@@ -1112,25 +1301,15 @@ async function searchMyStatus() {
       const hasSig = it.student_signature && String(it.student_signature).startsWith('data:image/');
       return `<div class="cute-card p-3 mb-3">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-          <div>
-            <span class="badge bg-light text-dark border me-1">${escHtml(it.id)}</span>
-            ${statusBadge12(it.status)}
-            ${hasSig ? '<span class="badge bg-info-subtle text-info-emphasis ms-1"><i class="bi bi-pen me-1"></i>มีลายเซ็น</span>' : ''}
-          </div>
+          <div><span class="badge bg-light text-dark border me-1">${escHtml(it.id)}</span>${statusBadge12(it.status)}${hasSig ? '<span class="badge bg-info-subtle text-info-emphasis ms-1"><i class="bi bi-pen me-1"></i>มีลายเซ็น</span>' : ''}</div>
           <div class="small text-muted">${escHtml(it.student_id)} • ${escHtml(it.student_name)}</div>
         </div>
         <div class="fw-bold mb-1">${escHtml(it.activity_name)} <span class="badge bg-indigo-soft ms-1">${escHtml(it.hours)} ชม.</span></div>
-        <div class="small text-muted mb-2">
-          ประเภท: ${escHtml(it.category)} | วันที่: ${formatDateRangeThai(it.start_date, it.end_date)} | สถานที่: ${escHtml(it.location)}
-        </div>
+        <div class="small text-muted mb-2">ประเภท: ${escHtml(it.category)} | ศกร.: ${escHtml(it.group_name || '-')} | วันที่: ${formatDateRangeThai(it.start_date, it.end_date)} | สถานที่: ${escHtml(it.location)}</div>
         ${it.teacher_comment ? `<div class="alert alert-light border py-2 px-3 small mb-2"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
         <div class="d-flex flex-wrap gap-2 mt-2">
-          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printMySelf12(${idx})">
-            <i class="bi bi-printer me-1"></i>พิมพ์ / โหลด Word (กพช. 1-2)
-          </button>
-          ${canEdit ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openStudentEditModal('12', ${idx})">
-            <i class="bi bi-pencil-square me-1"></i>แก้ไขข้อมูล / รหัส นศ. / ลายเซ็น
-          </button>` : `<span class="small text-muted align-self-center"><i class="bi bi-info-circle me-1"></i>หากต้องการแก้รหัส นศ. หลังอนุมัติ กรุณาแจ้งครูที่ปรึกษา</span>`}
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printMySelf12(${idx})"><i class="bi bi-printer me-1"></i>พิมพ์ / โหลด Word (กพช. 1-2)</button>
+          ${canEdit ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openStudentEditModal('12', ${idx})"><i class="bi bi-pencil-square me-1"></i>แก้ไขข้อมูล / รหัส นศ. / ลายเซ็น</button>` : `<span class="small text-muted align-self-center"><i class="bi bi-info-circle me-1"></i>หากต้องการแก้ข้อมูลหลังอนุมัติ กรุณาแจ้งครู/Admin</span>`}
         </div>
       </div>`;
     }).join('');
@@ -1141,24 +1320,15 @@ async function searchMyStatus() {
       const canEdit = ['WAIT_TEACHER', 'REJECTED', 'PENDING_TEACHER'].includes(it.status);
       return `<div class="cute-card p-3 mb-3">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-          <div>
-            <span class="badge bg-light text-dark border me-1">${escHtml(it.id)}</span>
-            ${statusBadgeSub(it.status)}
-          </div>
+          <div><span class="badge bg-light text-dark border me-1">${escHtml(it.id)}</span>${statusBadgeSub(it.status)}</div>
           <div class="small text-muted">${escHtml(it.student_id)} • ${escHtml(it.student_name)}</div>
         </div>
         <div class="fw-bold mb-1">${escHtml(it.activity_name)} <span class="badge bg-success-subtle text-success-emphasis ms-1">${escHtml(it.hours)} ชม.</span></div>
-        <div class="small text-muted mb-2">
-          ประเภท: ${escHtml(it.category)} | ภาคเรียน: ${escHtml(it.term_year || '-')} | วันที่: ${formatDateRangeThai(it.start_date, it.end_date)}
-        </div>
+        <div class="small text-muted mb-2">ประเภท: ${escHtml(it.category)} | ภาคเรียน: ${escHtml(it.term_year || '-')} | วันที่: ${formatDateRangeThai(it.start_date, it.end_date)}</div>
         ${it.teacher_comment ? `<div class="alert alert-light border py-2 px-3 small mb-2"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
         <div class="d-flex flex-wrap gap-2 mt-2">
-          <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="printMySelf4(${idx})">
-            <i class="bi bi-printer me-1"></i>พิมพ์ / โหลด Word (กพช. 4)
-          </button>
-          ${canEdit ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openStudentEditModal('sub', ${idx})">
-            <i class="bi bi-pencil-square me-1"></i>แก้ไขข้อมูล / รหัส นศ.
-          </button>` : ''}
+          <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="printMySelf4(${idx})"><i class="bi bi-printer me-1"></i>พิมพ์ / โหลด Word (กพช. 4)</button>
+          ${canEdit ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openStudentEditModal('sub', ${idx})"><i class="bi bi-pencil-square me-1"></i>แก้ไขข้อมูล / รหัส นศ.</button>` : ''}
         </div>
       </div>`;
     }).join('');
@@ -1190,10 +1360,8 @@ async function printMySelf12(idx) {
   const mode = await askPrintOrWordChoice('เอกสาร กพช. 1-2');
   if (!mode) return;
   if (mode === 'word') {
-    const html = buildKPCH12Html([item], true);
-    const imgs = [];
-    if (item.student_signature) imgs.push({ cid: 'sig_stu_0', url: item.student_signature });
-    await downloadWordMhtml(`KPCH12_${item.student_id}`, html, imgs);
+    const imgs = item.student_signature ? [{ cid: 'sig_stu_0', url: item.student_signature }] : [];
+    await downloadWordMhtml(`KPCH12_${item.student_id}`, buildKPCH12Html([item], true), imgs);
   } else {
     printHtmlDocument(buildKPCH12Html([item], false));
   }
@@ -1205,38 +1373,33 @@ async function printMySelf4(idx) {
   const mode = await askPrintOrWordChoice('เอกสาร กพช. 4');
   if (!mode) return;
   if (mode === 'word') {
-    const html = buildKPCH4StandaloneWithPhotos(item, true, 0);
     const imgs = [];
     if (item.student_signature) imgs.push({ cid: 'sig_stu_0', url: item.student_signature });
-    (item.images || []).slice(0, 4).forEach((u, i) => {
-      imgs.push({ cid: `photo_0_${i}`, url: getDriveDirectImgUrl(u) });
-    });
-    await downloadWordMhtml(`KPCH4_${item.student_id}`, html, imgs);
+    (item.images || []).slice(0, 4).forEach((u, i) => imgs.push({ cid: `photo_0_${i}`, url: getDriveDirectImgUrl(u) }));
+    await downloadWordMhtml(`KPCH4_${item.student_id}`, buildKPCH4StandaloneWithPhotos(item, true, 0), imgs);
   } else {
     printHtmlDocument(buildKPCH4StandaloneWithPhotos(item, false, 0));
   }
 }
 
 function openStudentEditModal(type, idx) {
-  const item = type === '12'
-    ? CURRENT_STATUS_DATA.approvals12[idx]
-    : CURRENT_STATUS_DATA.submissions[idx];
+  const item = type === '12' ? CURRENT_STATUS_DATA.approvals12[idx] : CURRENT_STATUS_DATA.submissions[idx];
   if (!item) return;
   document.getElementById('se_type').value = type;
   document.getElementById('se_id').value = item.id;
   document.getElementById('se_orig_student_id').value = item.student_id || '';
   document.getElementById('se_student_id').value = item.student_id || '';
   document.getElementById('se_student_name').value = item.student_name || '';
-  document.getElementById('se_level').value = item.level || 'มัธยมศึกษาตอนปลาย';
+  document.getElementById('se_level').value = item.level || (SYSTEM_CONFIG.levels_list[0] || '');
   document.getElementById('se_teacher_id').value = item.teacher_id || '';
-  document.getElementById('se_group_name').value = item.group_name || '';
+  setStudyGroupValue('se', item.group_name || '');
   document.getElementById('se_category').value = item.category || '';
   document.getElementById('se_hours').value = item.hours || '';
   document.getElementById('se_role_note').value = item.role_note || '';
   document.getElementById('se_activity_name').value = item.activity_name || '';
   document.getElementById('se_start_date').value = formatDateInput(item.start_date);
   document.getElementById('se_end_date').value = formatDateInput(item.end_date);
-  document.getElementById('se_location').value = item.location || '';
+  setLocationValue('se', item.location || '');
   const is12 = type === '12';
   document.getElementById('se_p12_wrap').style.display = is12 ? 'block' : 'none';
   document.getElementById('se_sig_wrap').style.display = is12 ? 'block' : 'none';
@@ -1250,23 +1413,17 @@ function openStudentEditModal(type, idx) {
     document.getElementById('se_k4_apply').value = item.k4_apply || '';
     SELECTED_STUDENT_EDIT_IMAGES = [];
     document.getElementById('se_images').value = '';
-    const box = document.getElementById('se_imagePreviewBox');
-    box.innerHTML = (item.images || []).map(u => `<img src="${escHtml(getDriveDirectImgUrl(u))}" class="thumb-preview" alt="existing">`).join('');
+    document.getElementById('se_imagePreviewBox').innerHTML = (item.images || []).map(u => `<img src="${escHtml(getDriveDirectImgUrl(u))}" class="thumb-preview" alt="existing">`).join('');
   }
-  const modalEl = document.getElementById('studentEditModal');
-  bootstrap.Modal.getOrCreateInstance(modalEl).show();
-  if (is12) {
-    setTimeout(() => loadSignatureToPad('se_sig_canvas', item.student_signature || ''), 180);
-  }
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('studentEditModal')).show();
+  if (is12) setTimeout(() => loadSignatureToPad('se_sig_canvas', item.student_signature || ''), 180);
 }
 
 async function saveStudentEdit(e) {
   e.preventDefault();
   const type = document.getElementById('se_type').value;
   const newSid = document.getElementById('se_student_id').value.trim();
-  if (!/^6\d{9}$/.test(newSid)) {
-    return Swal.fire('รหัสนักศึกษาไม่ถูกต้อง', 'กรุณากรอกรหัสนักศึกษา 10 หลัก (ขึ้นต้นด้วยเลข 6)', 'warning');
-  }
+  if (!/^6\d{9}$/.test(newSid)) return Swal.fire('รหัสนักศึกษาไม่ถูกต้อง', 'กรุณากรอกรหัสนักศึกษา 10 หลัก (ขึ้นต้นด้วยเลข 6)', 'warning');
   const sd = document.getElementById('se_start_date').value;
   const ed = document.getElementById('se_end_date').value;
   const payload = {
@@ -1277,14 +1434,13 @@ async function saveStudentEdit(e) {
     student_name: document.getElementById('se_student_name').value.trim(),
     level: document.getElementById('se_level').value,
     teacher_id: document.getElementById('se_teacher_id').value,
-    group_name: document.getElementById('se_group_name').value.trim(),
+    group_name: getStudyGroupValue('se'),
     category: document.getElementById('se_category').value,
     hours: Number(document.getElementById('se_hours').value || 0),
     role_note: document.getElementById('se_role_note').value.trim(),
     activity_name: document.getElementById('se_activity_name').value.trim(),
-    start_date: sd,
-    end_date: ed,
-    location: document.getElementById('se_location').value.trim()
+    start_date: sd, end_date: ed,
+    location: getLocationValue('se')
   };
   if (type === '12') {
     payload.plan_start_date = sd;
@@ -1294,8 +1450,7 @@ async function saveStudentEdit(e) {
   } else {
     const det = document.getElementById('se_detail').value.trim();
     payload.k4_plan = document.getElementById('se_k4_plan').value.trim();
-    payload.activity_detail = det;
-    payload.detail = det;
+    payload.activity_detail = det; payload.detail = det;
     payload.k4_learning = document.getElementById('se_k4_learning').value.trim();
     payload.k4_problem = document.getElementById('se_k4_problem').value.trim();
     payload.k4_apply = document.getElementById('se_k4_apply').value.trim();
@@ -1304,9 +1459,7 @@ async function saveStudentEdit(e) {
     }
   }
   const res = await callApi('studentUpdateRecord', { payload }, true, 'กำลังบันทึกการแก้ไข...');
-  if (!res.success) {
-    return Swal.fire('บันทึกไม่สำเร็จ', res.message || 'เกิดข้อผิดพลาด', 'error');
-  }
+  if (!res.success) return Swal.fire('บันทึกไม่สำเร็จ', res.message || 'เกิดข้อผิดพลาด', 'error');
   bootstrap.Modal.getOrCreateInstance(document.getElementById('studentEditModal')).hide();
   document.getElementById('searchStudentId').value = res.student_id || newSid;
   await Swal.fire('สำเร็จ', 'บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว', 'success');
@@ -1327,7 +1480,7 @@ function buildKPCH12Html(items, forWord = false) {
     const evalRowsHtml = EVAL_QUESTIONS_12.map((q, i) => `
       <tr>
         <td style="text-align:center;">${i + 1}</td>
-        <td>${q}</td>
+        <td>${escHtml(q)}</td>
         <td style="text-align:center; font-weight:bold;">${scores[i] === 'มาก' ? '✓' : ''}</td>
         <td style="text-align:center; font-weight:bold;">${scores[i] === 'ปานกลาง' ? '✓' : ''}</td>
         <td style="text-align:center; font-weight:bold;">${scores[i] === 'น้อย' ? '✓' : ''}</td>
@@ -1407,7 +1560,7 @@ async function handleLogin(e) {
   }
   CURRENT_TOKEN = res.token;
   CURRENT_USER = res.user;
-  REGISTRAR_NAME = res.registrar_name || '';
+  REGISTRAR_NAME = res.registrar_name || REGISTRAR_NAME;
   localStorage.setItem('kpch_token', CURRENT_TOKEN);
   bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).hide();
   document.getElementById('login_password').value = '';
@@ -1425,6 +1578,7 @@ function logout() {
   switchPublicTab('pre12');
   checkSystemStatusNow(false);
 }
+
 function openChangePassModal() {
   document.getElementById('cp_old').value = '';
   document.getElementById('cp_new').value = '';
@@ -1437,13 +1591,9 @@ async function handleChangePass(e) {
   const old_pass = document.getElementById('cp_old').value;
   const new_pass = document.getElementById('cp_new').value;
   const confirm = document.getElementById('cp_confirm').value;
-  if (new_pass !== confirm) {
-    return Swal.fire('รหัสผ่านไม่ตรงกัน', 'กรุณากรอกรหัสผ่านใหม่ทั้งสองช่องให้ตรงกัน', 'warning');
-  }
+  if (new_pass !== confirm) return Swal.fire('รหัสผ่านไม่ตรงกัน', 'กรุณากรอกรหัสผ่านใหม่ทั้งสองช่องให้ตรงกัน', 'warning');
   const res = await callApi('changePassword', { token: CURRENT_TOKEN, old_pass, new_pass }, true, 'กำลังเปลี่ยนรหัสผ่าน...');
-  if (!res.success) {
-    return Swal.fire('ไม่สำเร็จ', res.message || 'รหัสผ่านเดิมไม่ถูกต้อง', 'error');
-  }
+  if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || 'รหัสผ่านเดิมไม่ถูกต้อง', 'error');
   bootstrap.Modal.getOrCreateInstance(document.getElementById('changePassModal')).hide();
   Swal.fire('สำเร็จ', 'เปลี่ยนรหัสผ่านเรียบร้อยแล้ว', 'success');
 }
@@ -1464,8 +1614,8 @@ async function enterDashboardMode() {
 
 function showOnlyDashView(viewId) {
   const views = [
-    'dashSubsView', 'dashReq12View', 'adminCategoriesView',
-    'adminUsersView', 'adminAnnView', 'adminMaintView',
+    'dashSubsView', 'dashReq12View', 'adminLocationsView', 'adminCategoriesView',
+    'adminUsersView', 'adminSettingsView', 'adminAnnView', 'adminMaintView',
     'adminLogsView', 'adminTrashView'
   ];
   views.forEach(id => {
@@ -1499,11 +1649,15 @@ async function loadDashboardData(silent = false) {
     return Swal.fire('โหลดข้อมูลไม่สำเร็จ', res.message || '', 'error');
   }
   CURRENT_USER = res.user;
+  if (res.registrar_name) REGISTRAR_NAME = res.registrar_name;
+  if (res.config_version) CURRENT_CONFIG_VERSION = res.config_version;
   DASHBOARD_DATA = {
     submissions: (res.items || res.submissions || []).map(normSub),
     requests12: (res.items12 || res.requests12 || []).map(norm12),
     users: res.users || [],
     categories: res.categories || [],
+    locations: res.locations || [],
+    system_config: res.system_config || null,
     logs: res.logs || [],
     trash12: (res.trash_approvals12 || res.trash12 || []).map(norm12),
     trashSubs: (res.trash_submissions || res.trashSubs || []).map(normSub),
@@ -1511,6 +1665,9 @@ async function loadDashboardData(silent = false) {
     doc_templates_admin: res.doc_templates_admin || null,
     announcement: res.announcement || null
   };
+  if (res.locations) PUBLIC_LOCATIONS = res.locations;
+  if (res.categories) PUBLIC_CATEGORIES = res.categories.filter(c => (c.status ? c.status === 'ACTIVE' : c.is_active !== false));
+  if (res.system_config) applySystemConfig(res.system_config);
   DOC_TEMPLATES_READY = res.doc_templates || DOC_TEMPLATES_READY;
   if (res.maintenance) applyMaintenanceState(res.maintenance);
   renderNavbar();
@@ -1584,7 +1741,7 @@ function getFiltered12() {
     if (!match12Status(r.status, st)) return false;
     if (tc !== 'ALL' && r.teacher_id !== tc) return false;
     if (kw) {
-      const hay = `${r.id} ${r.student_id} ${r.student_name} ${r.activity_name} ${r.category}`.toLowerCase();
+      const hay = `${r.id} ${r.student_id} ${r.student_name} ${r.activity_name} ${r.category} ${r.group_name}`.toLowerCase();
       if (!hay.includes(kw)) return false;
     }
     return true;
@@ -1596,6 +1753,7 @@ function renderReq12Table() {
   const tbody = document.getElementById('req12TableBody');
   const mbox = document.getElementById('req12MobileList');
   const batchBar = document.getElementById('req12BatchButtons');
+  const isAdmin = CURRENT_USER && CURRENT_USER.role === 'ADMIN';
   if (batchBar) {
     batchBar.innerHTML = `
       <button type="button" class="btn btn-success btn-sm rounded-3" onclick="batchApprove12UI()"><i class="bi bi-check2-all me-1"></i>อนุมัติที่เลือก</button>
@@ -1625,12 +1783,11 @@ function renderReq12Table() {
           <div class="text-muted" style="font-size:0.75rem;">${escHtml(r.category)}</div>
         </td>
         <td class="text-center fw-bold">${escHtml(r.hours)}</td>
-        <td>${escHtml(r.teacher_name || '-')}</td>
+        <td><div>${escHtml(r.teacher_name || '-')}</div><div class="text-muted" style="font-size:0.74rem;">${escHtml(r.group_name || '-')}</div></td>
         <td>${statusBadge12(r.status)}</td>
         <td class="text-end text-nowrap">
-          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="open12DetailModal('${escHtml(r.id)}')">
-            <i class="bi bi-eye me-1"></i>ดู / จัดการ
-          </button>
+          ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm rounded-3 me-1" onclick="openAdminEditModal('12', '${escHtml(r.id)}')" title="Admin แก้ไข"><i class="bi bi-pencil-square"></i> แก้ไข</button>` : ''}
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="open12DetailModal('${escHtml(r.id)}')"><i class="bi bi-eye me-1"></i>ดู / จัดการ</button>
         </td>
       </tr>`;
     }).join('');
@@ -1639,17 +1796,17 @@ function renderReq12Table() {
     mbox.innerHTML = list.map(r => `
       <div class="mobile-item-card">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-          <div class="form-check">
-            <input type="checkbox" class="form-check-input chk-12-m" value="${escHtml(r.id)}" onchange="syncMobileCheck12('${escHtml(r.id)}', this.checked)">
-            <span class="fw-bold small">${escHtml(r.student_id)}</span>
-          </div>
+          <div class="form-check"><input type="checkbox" class="form-check-input chk-12-m" value="${escHtml(r.id)}" onchange="syncMobileCheck12('${escHtml(r.id)}', this.checked)"><span class="fw-bold small">${escHtml(r.student_id)}</span></div>
           ${statusBadge12(r.status)}
         </div>
         <div class="fw-semibold">${escHtml(r.student_name)}</div>
         <div class="small text-primary mb-1">${escHtml(r.activity_name)} (${escHtml(r.hours)} ชม.)</div>
-        <div class="d-flex justify-content-between align-items-center mt-2">
+        <div class="d-flex justify-content-between align-items-center gap-1 mt-2">
           <span class="text-muted" style="font-size:0.74rem;">${escHtml(r.id)}</span>
-          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="open12DetailModal('${escHtml(r.id)}')">ดู / จัดการ</button>
+          <div class="d-flex gap-1">
+            ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openAdminEditModal('12', '${escHtml(r.id)}')">แก้ไข</button>` : ''}
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="open12DetailModal('${escHtml(r.id)}')">ดู / จัดการ</button>
+          </div>
         </div>
       </div>
     `).join('');
@@ -1702,52 +1859,35 @@ function open12DetailModal(id) {
       <div class="col-md-6"><strong>รหัสนักศึกษา:</strong> ${escHtml(it.student_id)}</div>
       <div class="col-md-6"><strong>ชื่อ-นามสกุล:</strong> ${escHtml(it.student_name)}</div>
       <div class="col-md-6"><strong>ระดับการศึกษา:</strong> ${escHtml(it.level)}</div>
-      <div class="col-md-6"><strong>กลุ่ม / ศกร.ตำบล:</strong> ${escHtml(it.group_name || '-')}</div>
+      <div class="col-md-6"><strong>สถานที่เรียน / ศกร.ตำบล:</strong> ${escHtml(it.group_name || '-')}</div>
       <div class="col-md-6"><strong>ครูที่ปรึกษา:</strong> ${escHtml(it.teacher_name || '-')}</div>
       <div class="col-md-6"><strong>ประเภท / ชั่วโมง:</strong> ${escHtml(it.category)} (${escHtml(it.hours)} ชม.)</div>
       <div class="col-12"><strong>ชื่อโครงการ:</strong> ${escHtml(it.activity_name)}</div>
       <div class="col-md-6"><strong>ระยะเวลา:</strong> ${escHtml(formatDateRangeThai(it.start_date, it.end_date))}</div>
       <div class="col-md-6"><strong>สถานที่:</strong> ${escHtml(it.location)}</div>
     </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">วัตถุประสงค์ / แผนดำเนินงาน</div>
-      <div class="detail-text-box">${escHtml(it.plan_detail || '-')}</div>
-    </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">ผลที่คาดว่าจะได้รับ</div>
-      <div class="detail-text-box">${escHtml(it.expected_outcome || '-')}</div>
-    </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">ลายเซ็นนักศึกษาผู้ยื่น</div>
-      <div>${sigImg}</div>
-    </div>
+    <div class="mb-2"><div class="small fw-bold mb-1">วัตถุประสงค์ / แผนดำเนินงาน</div><div class="detail-text-box">${escHtml(it.plan_detail || '-')}</div></div>
+    <div class="mb-2"><div class="small fw-bold mb-1">ผลที่คาดว่าจะได้รับ</div><div class="detail-text-box">${escHtml(it.expected_outcome || '-')}</div></div>
+    <div class="mb-2"><div class="small fw-bold mb-1">ลายเซ็นนักศึกษาผู้ยื่น</div><div>${sigImg}</div></div>
     ${it.teacher_comment ? `<div class="alert alert-light border small mt-2 mb-0"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
   `;
   let footer = `
-    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printForm12('${escHtml(it.id)}')">
-      <i class="bi bi-printer me-1"></i>พิมพ์ / Word (กพช. 1-2)
-    </button>
-    <button type="button" class="btn btn-outline-warning btn-sm rounded-3" onclick="staffPromptFixStudentId('12', '${escHtml(it.id)}')">
-      <i class="bi bi-pencil me-1"></i>แก้รหัส นศ.
-    </button>
-    <button type="button" class="btn btn-outline-info btn-sm rounded-3" onclick="openDoc56ModalSingle('${escHtml(it.id)}')">
-      <i class="bi bi-file-earmark-richtext me-1"></i>บันทึก กพช. 3
-    </button>
+    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printForm12('${escHtml(it.id)}')"><i class="bi bi-printer me-1"></i>พิมพ์ / Word (กพช. 1-2)</button>
+    <button type="button" class="btn btn-outline-info btn-sm rounded-3" onclick="openDoc56ModalSingle('${escHtml(it.id)}')"><i class="bi bi-file-earmark-richtext me-1"></i>บันทึก กพช. 3</button>
   `;
+  if (isAdmin) {
+    footer += `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('detail12Modal')).hide(); openAdminEditModal('12', '${escHtml(it.id)}')"><i class="bi bi-pencil-square me-1"></i>แก้ไขทั้งหมด (Admin)</button>`;
+  } else {
+    footer += `<button type="button" class="btn btn-outline-warning btn-sm rounded-3" onclick="staffPromptFixStudentId('12', '${escHtml(it.id)}')"><i class="bi bi-pencil me-1"></i>แก้รหัส นศ.</button>`;
+  }
   if (canApprove && isWaiting) {
     footer += `
-      <button type="button" class="btn btn-success btn-sm rounded-3" onclick="process12Single('${escHtml(it.id)}', 'APPROVE')">
-        <i class="bi bi-check-lg me-1"></i>อนุมัติ
-      </button>
-      <button type="button" class="btn btn-danger btn-sm rounded-3" onclick="process12Single('${escHtml(it.id)}', 'REJECT')">
-        <i class="bi bi-x-lg me-1"></i>ไม่อนุมัติ
-      </button>
+      <button type="button" class="btn btn-success btn-sm rounded-3" onclick="process12Single('${escHtml(it.id)}', 'APPROVE')"><i class="bi bi-check-lg me-1"></i>อนุมัติ</button>
+      <button type="button" class="btn btn-danger btn-sm rounded-3" onclick="process12Single('${escHtml(it.id)}', 'REJECT')"><i class="bi bi-x-lg me-1"></i>ไม่อนุมัติ</button>
     `;
   }
   if (isAdmin) {
-    footer += `<button type="button" class="btn btn-outline-danger btn-sm rounded-3" onclick="softDelete12UI('${escHtml(it.id)}')">
-      <i class="bi bi-trash3 me-1"></i>ย้ายลงถังขยะ
-    </button>`;
+    footer += `<button type="button" class="btn btn-outline-danger btn-sm rounded-3" onclick="softDelete12UI('${escHtml(it.id)}')"><i class="bi bi-trash3 me-1"></i>ย้ายลงถังขยะ</button>`;
   }
   document.getElementById('detail12Footer').innerHTML = footer;
   bootstrap.Modal.getOrCreateInstance(document.getElementById('detail12Modal')).show();
@@ -1800,15 +1940,8 @@ async function process12Single(id, decision) {
     cancelButtonText: 'ยกเลิก'
   });
   if (!isConfirmed) return;
-  if (decision === 'REJECT' && !String(reason || '').trim()) {
-    return Swal.fire('กรุณาระบุเหตุผล', 'กรุณาระบุเหตุผลในการตีกลับ/ไม่อนุมัติ', 'warning');
-  }
-  const res = await callApi('processApproval12', {
-    token: CURRENT_TOKEN,
-    req12_id: id,
-    decision,
-    reason: reason || ''
-  }, true, 'กำลังบันทึกผลการพิจารณา...');
+  if (decision === 'REJECT' && !String(reason || '').trim()) return Swal.fire('กรุณาระบุเหตุผล', 'กรุณาระบุเหตุผลในการตีกลับ/ไม่อนุมัติ', 'warning');
+  const res = await callApi('processApproval12', { token: CURRENT_TOKEN, req12_id: id, decision, reason: reason || '' }, true, 'กำลังบันทึกผลการพิจารณา...');
   if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
   bootstrap.Modal.getOrCreateInstance(document.getElementById('detail12Modal')).hide();
   await loadDashboardData(true);
@@ -1858,32 +1991,29 @@ function openDoc56ModalWithItems(items) {
   const first = DOC56_ITEMS[0];
   const catObj = PUBLIC_CATEGORIES.find(c => (c.cat_name || c.name) === first.category);
   const gdocBar = document.getElementById('d56_gdoc_bar');
-  const hasTpl = Boolean(
-    DOC_TEMPLATES_READY.has_memo56 ||
-    DOC_TEMPLATES_READY.memo56 ||
-    (DASHBOARD_DATA.doc_templates_admin && DASHBOARD_DATA.doc_templates_admin.memo56_url)
-  );
+  const hasTpl = Boolean(DOC_TEMPLATES_READY.has_memo56 || DOC_TEMPLATES_READY.memo56 || (DASHBOARD_DATA.doc_templates_admin && DASHBOARD_DATA.doc_templates_admin.memo56_url));
   if (gdocBar) gdocBar.style.display = hasTpl ? 'block' : 'none';
   document.getElementById('d56_count').innerText = DOC56_ITEMS.length;
-  document.getElementById('d56_doc_no').value = 'ศธ 07058.02/';
+  document.getElementById('d56_doc_no').value = SYSTEM_CONFIG.doc_no_prefix || 'ศธ 07058.02/';
   document.getElementById('d56_doc_date').value = formatThaiDate(new Date().toISOString().slice(0, 10));
-  document.getElementById('d56_advisor_pos').value = 'บรรณารักษ์ / ครูประจำกลุ่ม';
+  document.getElementById('d56_advisor_pos').value = SYSTEM_CONFIG.default_advisor_pos || 'บรรณารักษ์ / ครูประจำกลุ่ม';
   document.getElementById('d56_project_name').value = first.activity_name || '';
-  document.getElementById('d56_hours').value = (catObj && catObj.default_hours) ? catObj.default_hours : (first.hours || 25);
+  document.getElementById('d56_hours').value = (catObj && catObj.default_hours) ? catObj.default_hours : (first.hours || SYSTEM_CONFIG.default_hours || 25);
   document.getElementById('d56_rationale').value = (catObj && catObj.default_rationale)
     ? catObj.default_rationale
     : 'กิจกรรมพัฒนาคุณภาพชีวิต (กพช.) เป็นกิจกรรมที่เป็นองค์ประกอบสำคัญส่วนหนึ่งในโครงสร้างที่กำหนดไว้ในหลักเกณฑ์ และวิธีการจัดการศึกษานอกระบบระดับการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 มุ่งเน้นให้เกิดการพัฒนาตนเอง ครอบครัว ชุมชน สังคมและประเทศชาติ เพื่อให้ดำรงอยู่ในสังคมอย่างมีความสุข';
   document.getElementById('d56_objectives').value = '3.1 เพื่อเป็นการเปลี่ยนแปลงในการพัฒนาตนเอง ให้มีระเบียบ วินัย และการเสียสละ\n3.2 เพื่อส่งเสริมให้เป็นผู้มีน้ำใจ เสียสละ ในการพัฒนาตนเอง ครอบครัว ชุมชน สังคมและประเทศชาติ';
-  document.getElementById('d56_target').value = 'นักศึกษา ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง ระดับประถมศึกษา มัธยมศึกษาตอนต้น และมัธยมศึกษาตอนปลาย';
+  document.getElementById('d56_target').value = `นักศึกษา ${SCHOOL_NAME} ระดับประถมศึกษา มัธยมศึกษาตอนต้น และมัธยมศึกษาตอนปลาย`;
   document.getElementById('d56_steps').value = '5.1 วางแผนการจัดกิจกรรม\n5.2 ปรึกษาอาจารย์ที่ปรึกษา\n5.3 เข้าร่วมโครงการ\n5.4 เสนอโครงการการจัดกิจกรรม';
-  document.getElementById('d56_location').value = first.location || 'ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง จังหวัดปทุมธานี';
+  document.getElementById('d56_location').value = first.location || `${SCHOOL_NAME} จังหวัดปทุมธานี`;
   document.getElementById('d56_start_date').value = formatDateInput(first.start_date || first.plan_start_date);
   document.getElementById('d56_end_date').value = formatDateInput(first.end_date || first.plan_end_date);
   document.getElementById('d56_budget').value = '-';
-  document.getElementById('d56_material').value = 'หนังสือ / อุปกรณ์การทำกิจกรรม';
-  document.getElementById('d56_labor').value = 'นักศึกษา ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง';
-  document.getElementById('d56_expected').value = 'นักศึกษา ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง ได้รับการพัฒนาตนเอง ในด้านการคิด การกระทำ และการฝึกบันทึก สามารถนำความรู้และประสบการณ์ที่ได้รับมาประยุกต์ใช้ในชีวิตประจำวัน';
+  document.getElementById('d56_material').value = SYSTEM_CONFIG.default_material || 'หนังสือ / อุปกรณ์การทำกิจกรรม';
+  document.getElementById('d56_labor').value = SYSTEM_CONFIG.default_labor || `นักศึกษา ${SCHOOL_NAME}`;
+  document.getElementById('d56_expected').value = `นักศึกษา ${SCHOOL_NAME} ได้รับการพัฒนาตนเอง ในด้านการคิด การกระทำ และการฝึกบันทึก สามารถนำความรู้และประสบการณ์ที่ได้รับมาประยุกต์ใช้ในชีวิตประจำวัน`;
   document.getElementById('d56_advisor').value = first.teacher_name || (CURRENT_USER?.full_name || '');
+  document.getElementById('d56_teacher_opinion').value = SYSTEM_CONFIG.default_teacher_opinion || '';
   document.getElementById('d56_comm1').value = COMM_1_NAME;
   document.getElementById('d56_comm2').value = COMM_2_NAME;
   document.getElementById('d56_comm3').value = COMM_3_NAME;
@@ -1935,24 +2065,24 @@ function buildDoc56Html(forWord = false) {
   const memo56Html = `
     <div class="memo-page">
       <div class="memo-header"><img src="${garudaSrc}" class="memo-garuda" onerror="this.style.display='none'"><div class="memo-title">บันทึกข้อความ</div></div>
-      <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ${SCHOOL_NAME} &nbsp; <b>โทร.</b> 02 524 0645</div>
+      <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ${escHtml(SCHOOL_NAME)} &nbsp; <b>โทร.</b> ${escHtml(SYSTEM_CONFIG.school_phone || '02 524 0645')}</div>
       <div class="memo-field" style="display:flex; justify-content:space-between;"><span><b>ที่</b> &nbsp; ${escHtml(cfg.docNo)}</span><span><b>วันที่</b> &nbsp; ${escHtml(cfg.docDate)} &nbsp;&nbsp;&nbsp;&nbsp;</span></div>
       <div class="memo-field"><b>เรื่อง</b> &nbsp; ขออนุมัติโครงการกิจกรรมพัฒนาคุณภาพชีวิต</div>
       <div class="memo-divider"></div>
-      <div class="memo-field" style="margin-bottom:10px;"><b>เรียน</b> &nbsp; ผู้อำนวยการ${SCHOOL_NAME}</div>
-      <div class="memo-indent">ด้วยนักศึกษา ${SCHOOL_NAME} ระดับประถมศึกษา มัธยมศึกษาตอนต้น และมัธยมศึกษาตอนปลาย จำนวน ${items.length} คน ได้เสนอโครงการกิจกรรมพัฒนาคุณภาพชีวิต โครงการ/กิจกรรม ${escHtml(cfg.projName)} ระหว่างวันที่ ${cfg.sDate} ถึงวันที่ ${cfg.eDate} สถานที่ปฏิบัติกิจกรรม ณ ${escHtml(cfg.loc)}</div>
+      <div class="memo-field" style="margin-bottom:10px;"><b>เรียน</b> &nbsp; ผู้อำนวยการ${escHtml(SCHOOL_NAME)}</div>
+      <div class="memo-indent">ด้วยนักศึกษา ${escHtml(SCHOOL_NAME)} ระดับประถมศึกษา มัธยมศึกษาตอนต้น และมัธยมศึกษาตอนปลาย จำนวน ${items.length} คน ได้เสนอโครงการกิจกรรมพัฒนาคุณภาพชีวิต โครงการ/กิจกรรม ${escHtml(cfg.projName)} ระหว่างวันที่ ${cfg.sDate} ถึงวันที่ ${cfg.eDate} สถานที่ปฏิบัติกิจกรรม ณ ${escHtml(cfg.loc)}</div>
       <div class="memo-indent">ในการนี้ ข้าพเจ้า ได้ดำเนินการตรวจสอบแบบเสนอโครงการแล้ว ปรากฏว่ามีความครบถ้วน ถูกต้อง และเหมาะสมที่จะปฏิบัติได้</div>
       <div class="memo-indent">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</div>
       <div class="sig-center" style="margin-left:38%; margin-top:24px;">ลงชื่อ..................................................<br>(${escHtml(cfg.advisor)})<br>ตำแหน่ง &nbsp;&nbsp; ${escHtml(cfg.advisorPos)}</div>
       <div style="margin-left:32%; margin-top:24px; line-height:1.6;">&#9744; อนุมัติ<br>&#9744; มอบคณะกรรมการตรวจสอบและประเมินค่าหน่วยกิจกรรม</div>
-      <div class="sig-center" style="margin-left:38%; margin-top:34px;">(${escHtml(cfg.director)})<br>ผู้อำนวยการ${SCHOOL_NAME}</div>
+      <div class="sig-center" style="margin-left:38%; margin-top:34px;">(${escHtml(cfg.director)})<br>ผู้อำนวยการ${escHtml(SCHOOL_NAME)}</div>
     </div>`;
 
   const k3Html = `
     <div style="line-height:1.28; font-size:14.5pt;">
       <div class="kpch-box-tag">กพช. 3</div>
       <div class="doc-title-center" style="font-size:17pt !important;">แบบเสนอโครงการกิจกรรมพัฒนาคุณภาพชีวิต (สำหรับผู้เรียน)</div>
-      <div style="margin-top:4px;"><b>ส่วนที่ 1 สำหรับผู้เรียน</b> &nbsp;|&nbsp; เสนอต่อสถานศึกษา <b>${SCHOOL_NAME}</b></div>
+      <div style="margin-top:4px;"><b>ส่วนที่ 1 สำหรับผู้เรียน</b> &nbsp;|&nbsp; เสนอต่อสถานศึกษา <b>${escHtml(SCHOOL_NAME)}</b></div>
       <div><b>1. ชื่อโครงการ</b> &nbsp; ${escHtml(cfg.projName)}</div>
       <div><b>2. หลักการและเหตุผล</b><div class="doc-section-indent">${escHtml(cfg.rationale).replace(/\n/g, '<br>')}</div></div>
       <div><b>3. วัตถุประสงค์</b><div class="doc-section-indent">${escHtml(cfg.objectives).replace(/\n/g, '<br>')}</div></div>
@@ -1985,13 +2115,14 @@ function buildDoc56Html(forWord = false) {
         </div>
         <div class="sig-row-2" style="margin-top:24px;">
           <div class="sig-col" style="text-align:left;"><b>เสนอหัวหน้าสถานศึกษา</b><br>........................................................................<br>........................................................................<br><br><div style="text-align:center;">ลงชื่อ..........................................นายทะเบียน<br>(${REGISTRAR_NAME ? escHtml(REGISTRAR_NAME) : '..........................................'})</div></div>
-          <div class="sig-col" style="text-align:left;"><b>ความเห็นของหัวหน้าสถานศึกษา</b><br>........................................................................<br>........................................................................<br><br><div style="text-align:center;">ลงชื่อ..........................................<br>(${escHtml(cfg.director)})<br>ผู้อำนวยการ สกร.ระดับอำเภอคลองหลวง<br>วันที่............เดือน....................พ.ศ. .........</div></div>
+          <div class="sig-col" style="text-align:left;"><b>ความเห็นของหัวหน้าสถานศึกษา</b><br>........................................................................<br>........................................................................<br><br><div style="text-align:center;">ลงชื่อ..........................................<br>(${escHtml(cfg.director)})<br>ผู้อำนวยการ ${escHtml(SCHOOL_NAME)}<br>วันที่............เดือน....................พ.ศ. .........</div></div>
         </div>
       </div>
     </div>`;
 
   return memo56Html + k3Html;
 }
+
 async function executeOutputDoc56(mode) {
   const html = buildDoc56Html(mode === 'word');
   if (!html) return;
@@ -2046,13 +2177,13 @@ function buildKPCH5Html(item, isLastInPrint, imagesBase64 = [], directorNameOver
       <div style="font-weight:bold; margin-bottom:8px;">ความเห็นของคณะกรรมการ</div>
       <div style="display:flex; margin-bottom:10px;">${makeDotFlex('')}</div><div style="display:flex; margin-bottom:10px;">${makeDotFlex('')}</div><div style="display:flex; margin-bottom:26px;">${makeDotFlex('')}</div>
       <div style="display:flex; justify-content:center; gap:6px; margin-bottom:24px;"><span>ประเมินผลเมื่อวันที่</span>${makeDotInline('', 'width:65px;')}<span>เดือน</span>${makeDotInline('', 'width:110px;')}<span>พ.ศ.</span>${makeDotInline('', 'width:70px;')}</div>
-      <div style="margin-left:20%; margin-bottom:20px;"><div style="display:flex;"><span>ลงชื่อ</span><div style="text-align:center; margin:0 6px;">${makeDotInline('', 'width:190px;')}<br>(${COMM_1_NAME})</div><span>ประธานคณะกรรมการ</span></div></div>
-      <div style="margin-left:20%; margin-bottom:20px;"><div style="display:flex;"><span>ลงชื่อ</span><div style="text-align:center; margin:0 6px;">${makeDotInline('', 'width:190px;')}<br>(${COMM_2_NAME})</div><span>คณะกรรมการ</span></div></div>
-      <div style="margin-left:20%; margin-bottom:28px;"><div style="display:flex;"><span>ลงชื่อ</span><div style="text-align:center; margin:0 6px;">${makeDotInline('', 'width:190px;')}<br>(${COMM_3_NAME})</div><span>คณะกรรมการและเลขานุการ</span></div></div>
+      <div style="margin-left:20%; margin-bottom:20px;"><div style="display:flex;"><span>ลงชื่อ</span><div style="text-align:center; margin:0 6px;">${makeDotInline('', 'width:190px;')}<br>(${escHtml(COMM_1_NAME)})</div><span>ประธานคณะกรรมการ</span></div></div>
+      <div style="margin-left:20%; margin-bottom:20px;"><div style="display:flex;"><span>ลงชื่อ</span><div style="text-align:center; margin:0 6px;">${makeDotInline('', 'width:190px;')}<br>(${escHtml(COMM_2_NAME)})</div><span>คณะกรรมการ</span></div></div>
+      <div style="margin-left:20%; margin-bottom:28px;"><div style="display:flex;"><span>ลงชื่อ</span><div style="text-align:center; margin:0 6px;">${makeDotInline('', 'width:190px;')}<br>(${escHtml(COMM_3_NAME)})</div><span>คณะกรรมการและเลขานุการ</span></div></div>
       <div style="font-weight:bold; margin-bottom:4px;">ผลการพิจารณาอนุมัติของผู้บริหารสถานศึกษา</div>
       <div style="display:flex; gap:6px; margin-bottom:10px;"><span>- อนุมัติ จำนวน</span>${makeDotInline('', 'width:100px;')}<span>ชั่วโมง.</span></div>
       <div style="display:flex; margin-bottom:10px;">${makeDotFlex('')}</div><div style="display:flex; margin-bottom:28px;">${makeDotFlex('')}</div>
-      <div style="text-align:center;">ลงชื่อ${makeDotInline('', 'width:190px; margin:0 6px;')}ผู้อนุมัติ<br>(${dirDisplay})<br>ผู้อำนวยการ สกร.ระดับอำเภอคลองหลวง<br>อนุมัติผลเมื่อวันที่${makeDotInline('', 'width:65px;')}เดือน${makeDotInline('', 'width:110px;')}พ.ศ.${makeDotInline('', 'width:70px;')}</div>
+      <div style="text-align:center;">ลงชื่อ${makeDotInline('', 'width:190px; margin:0 6px;')}ผู้อนุมัติ<br>(${dirDisplay})<br>ผู้อำนวยการ ${escHtml(SCHOOL_NAME)}<br>อนุมัติผลเมื่อวันที่${makeDotInline('', 'width:65px;')}เดือน${makeDotInline('', 'width:110px;')}พ.ศ.${makeDotInline('', 'width:70px;')}</div>
     </div>
     ${photoPage}`;
 }
@@ -2068,22 +2199,10 @@ function buildKPCH4StandaloneWithPhotos(it, forWord = false, itemIdx = 0) {
 function buildKPCH4Html(itemsOrItem, cfgOrForWord, forWordOpt = false, itemIdxOpt = 0) {
   let items, cfg, forWord, itemIdx;
   if (Array.isArray(itemsOrItem)) {
-    items = itemsOrItem;
-    cfg = cfgOrForWord || {};
-    forWord = forWordOpt;
-    itemIdx = itemIdxOpt;
+    items = itemsOrItem; cfg = cfgOrForWord || {}; forWord = forWordOpt; itemIdx = itemIdxOpt;
   } else {
-    const it = itemsOrItem;
-    items = [it];
-    forWord = !!cfgOrForWord;
-    itemIdx = typeof forWordOpt === 'number' ? forWordOpt : 0;
-    cfg = {
-      projName: it.activity_name || '',
-      sDate: formatThaiDateWithLabel(it.start_date || it.activity_date),
-      eDate: formatThaiDateWithLabel(it.end_date || it.activity_end_date),
-      loc: it.location || '',
-      tName: it.teacher_name || ''
-    };
+    const it = itemsOrItem; items = [it]; forWord = !!cfgOrForWord; itemIdx = typeof forWordOpt === 'number' ? forWordOpt : 0;
+    cfg = { projName: it.activity_name || '', sDate: formatThaiDateWithLabel(it.start_date || it.activity_date), eDate: formatThaiDateWithLabel(it.end_date || it.activity_end_date), loc: it.location || '', tName: it.teacher_name || '' };
   }
   const first = items[0] || {};
   const isGroup = items.length > 1;
@@ -2113,11 +2232,7 @@ function buildKPCH4Html(itemsOrItem, cfgOrForWord, forWordOpt = false, itemIdxOp
         </div>
       </div>
       <div><b>5. การนำไปใช้ในการพัฒนาคุณภาพชีวิต</b><div class="doc-section-indent">${escHtml(first.k4_apply || '-').replace(/\n/g, '<br>')}</div></div>
-      <div class="sig-center" style="margin-left:38%;">
-        ${sigHtml}
-        <div>ลงชื่อ..................................................ผู้ดำเนินงาน/ประธานโครงการ</div>
-        <div>(${escHtml(first.student_name)})</div>
-      </div>
+      <div class="sig-center" style="margin-left:38%;">${sigHtml}<div>ลงชื่อ..................................................ผู้ดำเนินงาน/ประธานโครงการ</div><div>(${escHtml(first.student_name)})</div></div>
       <div style="page-break-inside:avoid; margin-top:18px;">
         <div><b>ขอรับรองว่า ได้ให้คำแนะนำ และให้คำปรึกษาตลอดระยะเวลาการดำเนินโครงการจริง</b></div>
         <div class="sig-center" style="margin-left:35%; margin-top:16px;">
@@ -2142,7 +2257,7 @@ function getFilteredSubs() {
     if (tm !== 'ALL' && s.term_year !== tm) return false;
     if (lv !== 'ALL' && s.level !== lv) return false;
     if (kw) {
-      const hay = `${s.id} ${s.student_id} ${s.student_name} ${s.activity_name} ${s.category}`.toLowerCase();
+      const hay = `${s.id} ${s.student_id} ${s.student_name} ${s.activity_name} ${s.category} ${s.group_name}`.toLowerCase();
       if (!hay.includes(kw)) return false;
     }
     return true;
@@ -2155,24 +2270,19 @@ function renderSubmissionsTable() {
   const mbox = document.getElementById('subsMobileList');
   const batchBar = document.getElementById('subBatchButtons');
   const role = CURRENT_USER ? CURRENT_USER.role : '';
+  const isAdmin = role === 'ADMIN';
   if (batchBar) {
     let btns = '';
-    if (role === 'TEACHER' || role === 'ADMIN') {
-      btns += `
-        <button type="button" class="btn btn-success btn-sm rounded-3" onclick="batchApproveSubsUI()"><i class="bi bi-check2-all me-1"></i>อนุมัติที่เลือก</button>
-        <button type="button" class="btn btn-danger btn-sm rounded-3" onclick="batchRejectSubsUI()"><i class="bi bi-x-circle me-1"></i>ไม่อนุมัติที่เลือก</button>
-      `;
+    if (role === 'TEACHER' || isAdmin) {
+      btns += `<button type="button" class="btn btn-success btn-sm rounded-3" onclick="batchApproveSubsUI()"><i class="bi bi-check2-all me-1"></i>อนุมัติที่เลือก</button>
+               <button type="button" class="btn btn-danger btn-sm rounded-3" onclick="batchRejectSubsUI()"><i class="bi bi-x-circle me-1"></i>ไม่อนุมัติที่เลือก</button>`;
     }
-    if (role === 'REGISTRAR' || role === 'ADMIN') {
-      btns += `
-        <button type="button" class="btn btn-success btn-sm rounded-3" onclick="batchCompleteRegistrarUI()"><i class="bi bi-award me-1"></i>บันทึกทะเบียนที่เลือก</button>
-        <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="exportRegistrarCSV()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV</button>
-      `;
+    if (role === 'REGISTRAR' || isAdmin) {
+      btns += `<button type="button" class="btn btn-success btn-sm rounded-3" onclick="batchCompleteRegistrarUI()"><i class="bi bi-award me-1"></i>บันทึกทะเบียนที่เลือก</button>
+               <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="exportRegistrarCSV()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV</button>`;
     }
-    btns += `
-      <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printBatchKPCH4()"><i class="bi bi-printer me-1"></i>พิมพ์ / Word กพช. 4</button>
-      <button type="button" class="btn btn-primary btn-sm rounded-3" onclick="openDoc57ModalSelected()"><i class="bi bi-file-earmark-check me-1"></i>บันทึกข้อความ กพช. 4-6</button>
-    `;
+    btns += `<button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printBatchKPCH4()"><i class="bi bi-printer me-1"></i>พิมพ์ / Word กพช. 4</button>
+             <button type="button" class="btn btn-primary btn-sm rounded-3" onclick="openDoc57ModalSelected()"><i class="bi bi-file-earmark-check me-1"></i>บันทึกข้อความ กพช. 4-6</button>`;
     batchBar.innerHTML = btns;
   }
   if (!list.length) {
@@ -2185,25 +2295,14 @@ function renderSubmissionsTable() {
     tbody.innerHTML = list.map(s => `
       <tr>
         <td><input type="checkbox" class="form-check-input chk-sub" value="${escHtml(s.id)}" onchange="updateSubSelectedCount()"></td>
-        <td>
-          <div class="fw-bold">${escHtml(s.student_id)}</div>
-          <div>${escHtml(s.student_name)}</div>
-          <div class="text-muted" style="font-size:0.74rem;">${escHtml(s.id)}</div>
-        </td>
-        <td>
-          <div class="fw-semibold">${escHtml(s.activity_name)}</div>
-          <div class="text-muted" style="font-size:0.75rem;">${escHtml(s.category)}</div>
-        </td>
+        <td><div class="fw-bold">${escHtml(s.student_id)}</div><div>${escHtml(s.student_name)}</div><div class="text-muted" style="font-size:0.74rem;">${escHtml(s.id)}</div></td>
+        <td><div class="fw-semibold">${escHtml(s.activity_name)}</div><div class="text-muted" style="font-size:0.75rem;">${escHtml(s.category)}</div></td>
         <td class="text-center fw-bold">${escHtml(s.hours)}</td>
-        <td>
-          <div>${escHtml(s.teacher_name || '-')}</div>
-          <div class="text-muted" style="font-size:0.75rem;">ภาค ${escHtml(s.term_year || '-')}</div>
-        </td>
+        <td><div>${escHtml(s.teacher_name || '-')}</div><div class="text-muted" style="font-size:0.75rem;">ภาค ${escHtml(s.term_year || '-')}</div></td>
         <td>${statusBadgeSub(s.status)}</td>
         <td class="text-end text-nowrap">
-          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="openDetailModal('${escHtml(s.id)}')">
-            <i class="bi bi-eye me-1"></i>ดู / จัดการ
-          </button>
+          ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm rounded-3 me-1" onclick="openAdminEditModal('sub', '${escHtml(s.id)}')" title="Admin แก้ไข"><i class="bi bi-pencil-square"></i> แก้ไข</button>` : ''}
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="openDetailModal('${escHtml(s.id)}')"><i class="bi bi-eye me-1"></i>ดู / จัดการ</button>
         </td>
       </tr>
     `).join('');
@@ -2212,17 +2311,17 @@ function renderSubmissionsTable() {
     mbox.innerHTML = list.map(s => `
       <div class="mobile-item-card">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-          <div class="form-check">
-            <input type="checkbox" class="form-check-input chk-sub-m" value="${escHtml(s.id)}" onchange="syncMobileCheckSub('${escHtml(s.id)}', this.checked)">
-            <span class="fw-bold small">${escHtml(s.student_id)}</span>
-          </div>
+          <div class="form-check"><input type="checkbox" class="form-check-input chk-sub-m" value="${escHtml(s.id)}" onchange="syncMobileCheckSub('${escHtml(s.id)}', this.checked)"><span class="fw-bold small">${escHtml(s.student_id)}</span></div>
           ${statusBadgeSub(s.status)}
         </div>
         <div class="fw-semibold">${escHtml(s.student_name)}</div>
         <div class="small text-primary mb-1">${escHtml(s.activity_name)} (${escHtml(s.hours)} ชม.)</div>
-        <div class="d-flex justify-content-between align-items-center mt-2">
+        <div class="d-flex justify-content-between align-items-center gap-1 mt-2">
           <span class="text-muted" style="font-size:0.74rem;">${escHtml(s.term_year || '-')} • ${escHtml(s.teacher_name || '-')}</span>
-          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="openDetailModal('${escHtml(s.id)}')">ดู / จัดการ</button>
+          <div class="d-flex gap-1">
+            ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openAdminEditModal('sub', '${escHtml(s.id)}')">แก้ไข</button>` : ''}
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="openDetailModal('${escHtml(s.id)}')">ดู / จัดการ</button>
+          </div>
         </div>
       </div>
     `).join('');
@@ -2282,81 +2381,47 @@ function openDetailModal(id) {
       <div class="col-md-6"><strong>รหัสนักศึกษา:</strong> ${escHtml(it.student_id)}</div>
       <div class="col-md-6"><strong>ชื่อ-นามสกุล:</strong> ${escHtml(it.student_name)}</div>
       <div class="col-md-6"><strong>ระดับการศึกษา:</strong> ${escHtml(it.level)}</div>
-      <div class="col-md-6"><strong>ภาคเรียน / กลุ่ม:</strong> ${escHtml(it.term_year || '-')} (${escHtml(it.group_name || '-')})</div>
+      <div class="col-md-6"><strong>ภาคเรียน / สถานที่เรียน:</strong> ${escHtml(it.term_year || '-')} (${escHtml(it.group_name || '-')})</div>
       <div class="col-md-6"><strong>ครูที่ปรึกษา:</strong> ${escHtml(it.teacher_name || '-')}</div>
       <div class="col-md-6"><strong>ประเภท / ชั่วโมง:</strong> ${escHtml(it.category)} (${escHtml(it.hours)} ชม.)</div>
       <div class="col-12"><strong>ชื่อกิจกรรม:</strong> ${escHtml(it.activity_name)}</div>
       <div class="col-md-6"><strong>วันที่ปฏิบัติ:</strong> ${escHtml(formatDateRangeThai(it.start_date, it.end_date))}</div>
       <div class="col-md-6"><strong>สถานที่:</strong> ${escHtml(it.location)}</div>
     </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">1. การวางแผนและการเตรียมการ</div>
-      <div class="detail-text-box">${escHtml(it.k4_plan || '-')}</div>
-    </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">2. ขั้นตอนการดำเนินงาน / ผลที่เกิดขึ้นจริง</div>
-      <div class="detail-text-box">${escHtml(it.detail || '-')}</div>
-    </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">3. สิ่งที่ได้เรียนรู้</div>
-      <div class="detail-text-box">${escHtml(it.k4_learning || '-')}</div>
-    </div>
+    <div class="mb-2"><div class="small fw-bold mb-1">1. การวางแผนและการเตรียมการ</div><div class="detail-text-box">${escHtml(it.k4_plan || '-')}</div></div>
+    <div class="mb-2"><div class="small fw-bold mb-1">2. ขั้นตอนการดำเนินงาน / ผลที่เกิดขึ้นจริง</div><div class="detail-text-box">${escHtml(it.detail || '-')}</div></div>
+    <div class="mb-2"><div class="small fw-bold mb-1">3. สิ่งที่ได้เรียนรู้</div><div class="detail-text-box">${escHtml(it.k4_learning || '-')}</div></div>
     <div class="row g-2 mb-2">
-      <div class="col-md-6">
-        <div class="small fw-bold mb-1">4. ปัญหาและแนวทางแก้ไข</div>
-        <div class="detail-text-box">${escHtml(it.k4_problem || '-')}</div>
-      </div>
-      <div class="col-md-6">
-        <div class="small fw-bold mb-1">5. การนำไปประยุกต์ใช้</div>
-        <div class="detail-text-box">${escHtml(it.k4_apply || '-')}</div>
-      </div>
+      <div class="col-md-6"><div class="small fw-bold mb-1">4. ปัญหาและแนวทางแก้ไข</div><div class="detail-text-box">${escHtml(it.k4_problem || '-')}</div></div>
+      <div class="col-md-6"><div class="small fw-bold mb-1">5. การนำไปประยุกต์ใช้</div><div class="detail-text-box">${escHtml(it.k4_apply || '-')}</div></div>
     </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">ลายเซ็นนักศึกษา</div>
-      <div>${sigImg}</div>
-    </div>
-    <div class="mb-2">
-      <div class="small fw-bold mb-1">ภาพถ่ายประกอบกิจกรรม</div>
-      <div class="d-flex flex-wrap gap-2">${imgsHtml}</div>
-    </div>
+    <div class="mb-2"><div class="small fw-bold mb-1">ลายเซ็นนักศึกษา</div><div>${sigImg}</div></div>
+    <div class="mb-2"><div class="small fw-bold mb-1">ภาพถ่ายประกอบกิจกรรม</div><div class="d-flex flex-wrap gap-2">${imgsHtml}</div></div>
     ${it.teacher_comment ? `<div class="alert alert-light border small mt-2 mb-0"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
   `;
   let footer = `
-    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printSingleKPCH4('${escHtml(it.id)}')">
-      <i class="bi bi-printer me-1"></i>พิมพ์ / Word (กพช. 4)
-    </button>
-    <button type="button" class="btn btn-outline-warning btn-sm rounded-3" onclick="staffPromptFixStudentId('sub', '${escHtml(it.id)}')">
-      <i class="bi bi-pencil me-1"></i>แก้รหัส นศ.
-    </button>
-    <button type="button" class="btn btn-outline-info btn-sm rounded-3" onclick="openDoc57ModalSingle('${escHtml(it.id)}')">
-      <i class="bi bi-file-earmark-check me-1"></i>บันทึก กพช. 4-6
-    </button>
+    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printSingleKPCH4('${escHtml(it.id)}')"><i class="bi bi-printer me-1"></i>พิมพ์ / Word (กพช. 4)</button>
+    <button type="button" class="btn btn-outline-info btn-sm rounded-3" onclick="openDoc57ModalSingle('${escHtml(it.id)}')"><i class="bi bi-file-earmark-check me-1"></i>บันทึก กพช. 4-6</button>
   `;
+  if (isAdmin) {
+    footer += `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('detailModal')).hide(); openAdminEditModal('sub', '${escHtml(it.id)}')"><i class="bi bi-pencil-square me-1"></i>แก้ไขทั้งหมด (Admin)</button>`;
+  } else if (role === 'TEACHER') {
+    footer += `<button type="button" class="btn btn-outline-warning btn-sm rounded-3" onclick="staffPromptFixStudentId('sub', '${escHtml(it.id)}')"><i class="bi bi-pencil me-1"></i>แก้รหัส นศ.</button>`;
+  }
   if (canApprove && isWaiting) {
-    footer += `
-      <button type="button" class="btn btn-success btn-sm rounded-3" onclick="processSubSingle('${escHtml(it.id)}', 'APPROVE')">
-        <i class="bi bi-check-lg me-1"></i>อนุมัติ
-      </button>
-      <button type="button" class="btn btn-danger btn-sm rounded-3" onclick="processSubSingle('${escHtml(it.id)}', 'REJECT')">
-        <i class="bi bi-x-lg me-1"></i>ไม่ผ่าน
-      </button>
-    `;
+    footer += `<button type="button" class="btn btn-success btn-sm rounded-3" onclick="processSubSingle('${escHtml(it.id)}', 'APPROVE')"><i class="bi bi-check-lg me-1"></i>อนุมัติ</button>
+               <button type="button" class="btn btn-danger btn-sm rounded-3" onclick="processSubSingle('${escHtml(it.id)}', 'REJECT')"><i class="bi bi-x-lg me-1"></i>ไม่ผ่าน</button>`;
   }
   if (canRegistrar && isWaitReg) {
-    footer += `<button type="button" class="btn btn-success btn-sm rounded-3" onclick="completeRegistrarSingle('${escHtml(it.id)}')">
-      <i class="bi bi-award me-1"></i>บันทึกชั่วโมงลงทะเบียน
-    </button>`;
+    footer += `<button type="button" class="btn btn-success btn-sm rounded-3" onclick="completeRegistrarSingle('${escHtml(it.id)}')"><i class="bi bi-award me-1"></i>บันทึกชั่วโมงลงทะเบียน</button>`;
   }
   if (isAdmin) {
-    footer += `<button type="button" class="btn btn-outline-danger btn-sm rounded-3" onclick="softDeleteSubUI('${escHtml(it.id)}')">
-      <i class="bi bi-trash3 me-1"></i>ย้ายลงถังขยะ
-    </button>`;
+    footer += `<button type="button" class="btn btn-outline-danger btn-sm rounded-3" onclick="softDeleteSubUI('${escHtml(it.id)}')"><i class="bi bi-trash3 me-1"></i>ย้ายลงถังขยะ</button>`;
   }
   document.getElementById('detailSubFooter').innerHTML = footer;
   bootstrap.Modal.getOrCreateInstance(document.getElementById('detailModal')).show();
 }
 
-// ==================== Staff Fix Student ID ====================
 async function staffPromptFixStudentId(itemType, id) {
   const item = itemType === '12'
     ? DASHBOARD_DATA.requests12.find(x => x.id === id)
@@ -2378,9 +2443,7 @@ async function staffPromptFixStudentId(itemType, id) {
     token: CURRENT_TOKEN,
     payload: { item_type: itemType, id, new_student_id: String(newSid).trim() }
   }, true, 'กำลังอัปเดตรหัสนักศึกษา...');
-  if (!res.success) {
-    return Swal.fire('แก้ไขไม่สำเร็จ', res.message || '', 'error');
-  }
+  if (!res.success) return Swal.fire('แก้ไขไม่สำเร็จ', res.message || '', 'error');
   bootstrap.Modal.getOrCreateInstance(document.getElementById(itemType === '12' ? 'detail12Modal' : 'detailModal')).hide();
   await loadDashboardData(true);
   Swal.fire('สำเร็จ', `อัปเดตรหัสนักศึกษาเป็น ${escHtml(newSid)} และซิงค์ข้อมูลที่เชื่อมโยงแล้ว`, 'success');
@@ -2430,15 +2493,8 @@ async function processSubSingle(id, decision) {
     cancelButtonText: 'ยกเลิก'
   });
   if (!isConfirmed) return;
-  if (decision === 'REJECT' && !String(reason || '').trim()) {
-    return Swal.fire('กรุณาระบุเหตุผล', 'กรุณาระบุเหตุผลในการตีกลับ/ส่งแก้ไข', 'warning');
-  }
-  const res = await callApi('processApproval', {
-    token: CURRENT_TOKEN,
-    req_id: id,
-    decision,
-    reason: reason || ''
-  }, true, 'กำลังบันทึกผลการตรวจ...');
+  if (decision === 'REJECT' && !String(reason || '').trim()) return Swal.fire('กรุณาระบุเหตุผล', 'กรุณาระบุเหตุผลในการตีกลับ/ส่งแก้ไข', 'warning');
+  const res = await callApi('processApproval', { token: CURRENT_TOKEN, req_id: id, decision, reason: reason || '' }, true, 'กำลังบันทึกผลการตรวจ...');
   if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
   bootstrap.Modal.getOrCreateInstance(document.getElementById('detailModal')).hide();
   await loadDashboardData(true);
@@ -2474,6 +2530,7 @@ async function batchRejectSubsUI() {
   await loadDashboardData(true);
   Swal.fire('สำเร็จ', 'บันทึกผลเรียบร้อยแล้ว', 'success');
 }
+
 async function completeRegistrarSingle(id) {
   const ok = await Swal.fire({ title: 'ยืนยันบันทึกชั่วโมงลงทะเบียน?', icon: 'question', showCancelButton: true, confirmButtonText: 'บันทึกทะเบียน', cancelButtonText: 'ยกเลิก' });
   if (!ok.isConfirmed) return;
@@ -2532,21 +2589,18 @@ function openDoc57ModalWithItems(items) {
   if (!DOC57_ITEMS.length) return;
   const first = DOC57_ITEMS[0];
   const gdocBar = document.getElementById('d57_gdoc_bar');
-  const hasTpl = Boolean(
-    DOC_TEMPLATES_READY.has_memo46 ||
-    DOC_TEMPLATES_READY.memo46 ||
-    (DASHBOARD_DATA.doc_templates_admin && DASHBOARD_DATA.doc_templates_admin.memo46_url)
-  );
+  const hasTpl = Boolean(DOC_TEMPLATES_READY.has_memo46 || DOC_TEMPLATES_READY.memo46 || (DASHBOARD_DATA.doc_templates_admin && DASHBOARD_DATA.doc_templates_admin.memo46_url));
   if (gdocBar) gdocBar.style.display = hasTpl ? 'block' : 'none';
   document.getElementById('d57_count').innerText = DOC57_ITEMS.length;
-  document.getElementById('d57_doc_no').value = 'ศธ 07058.02/';
+  document.getElementById('d57_doc_no').value = SYSTEM_CONFIG.doc_no_prefix || 'ศธ 07058.02/';
   document.getElementById('d57_doc_date').value = formatThaiDate(new Date().toISOString().slice(0, 10));
   document.getElementById('d57_project_name').value = first.activity_name || '';
-  document.getElementById('d57_location').value = first.location || 'ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง จังหวัดปทุมธานี';
+  document.getElementById('d57_location').value = first.location || `${SCHOOL_NAME} จังหวัดปทุมธานี`;
   document.getElementById('d57_pass_count').value = DOC57_ITEMS.length;
   document.getElementById('d57_fail_count').value = 0;
-  document.getElementById('d57_hours').value = first.hours || 25;
+  document.getElementById('d57_hours').value = first.hours || SYSTEM_CONFIG.default_hours || 25;
   document.getElementById('d57_teacher_name').value = first.teacher_name || (CURRENT_USER?.full_name || '');
+  document.getElementById('d57_teacher_pos').value = SYSTEM_CONFIG.default_advisor_pos || 'ครูประจำกลุ่ม / บรรณารักษ์';
   document.getElementById('d57_registrar').value = REGISTRAR_NAME || '';
   document.getElementById('d57_director').value = DIRECTOR_NAME;
   bootstrap.Modal.getOrCreateInstance(document.getElementById('doc57Modal')).show();
@@ -2574,17 +2628,17 @@ function buildDoc57Html(items, uniqueImgs, forWord = false) {
   const memoHtml = `
     <div class="memo-page">
       <div class="memo-header"><img src="${garudaSrc}" class="memo-garuda" onerror="this.style.display='none'"><div class="memo-title">บันทึกข้อความ</div></div>
-      <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ${SCHOOL_NAME} &nbsp;&nbsp;&nbsp; <b>โทร.</b> 02 524 0645</div>
+      <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ${escHtml(SCHOOL_NAME)} &nbsp;&nbsp;&nbsp; <b>โทร.</b> ${escHtml(SYSTEM_CONFIG.school_phone || '02 524 0645')}</div>
       <div class="memo-field" style="display:flex; justify-content:space-between;"><span><b>ที่</b> &nbsp; ${escHtml(docNo)}</span><span><b>วันที่</b> &nbsp; ${escHtml(docDate)} &nbsp;&nbsp;&nbsp;&nbsp;</span></div>
       <div class="memo-field"><b>เรื่อง</b> &nbsp; รายงานผลสำเร็จโครงการกิจกรรมพัฒนาคุณภาพชีวิตและขออนุมัติชั่วโมงกิจกรรม</div>
       <div class="memo-divider"></div>
-      <div class="memo-field" style="margin-bottom:8px;"><b>เรียน</b> &nbsp; ผู้อำนวยการ${SCHOOL_NAME}</div>
-      <div class="memo-indent">ตามที่นักศึกษา ${SCHOOL_NAME} ระดับประถมศึกษา มัธยมศึกษาตอนต้น และมัธยมศึกษาตอนปลาย จำนวน ${items.length} คน ได้เสนอโครงการกิจกรรมพัฒนาคุณภาพชีวิต โครงการ/กิจกรรม ${escHtml(projName)} ระหว่างวันที่ ${sDate} ถึงวันที่ ${eDate} สถานที่ปฏิบัติกิจกรรม ${escHtml(loc)} โดยได้รับอนุมัติชั่วโมงกิจกรรม จำนวน ${escHtml(hours)} ชั่วโมง นั้น</div>
+      <div class="memo-field" style="margin-bottom:8px;"><b>เรียน</b> &nbsp; ผู้อำนวยการ${escHtml(SCHOOL_NAME)}</div>
+      <div class="memo-indent">ตามที่นักศึกษา ${escHtml(SCHOOL_NAME)} ระดับประถมศึกษา มัธยมศึกษาตอนต้น และมัธยมศึกษาตอนปลาย จำนวน ${items.length} คน ได้เสนอโครงการกิจกรรมพัฒนาคุณภาพชีวิต โครงการ/กิจกรรม ${escHtml(projName)} ระหว่างวันที่ ${sDate} ถึงวันที่ ${eDate} สถานที่ปฏิบัติกิจกรรม ${escHtml(loc)} โดยได้รับอนุมัติชั่วโมงกิจกรรม จำนวน ${escHtml(hours)} ชั่วโมง นั้น</div>
       <div class="memo-indent">ในการนี้ การปฏิบัติกิจกรรมตามโครงการได้เสร็จสิ้นเรียบร้อยแล้ว มีนักศึกษาเข้าร่วมโครงการและปฏิบัติกิจกรรมดังกล่าวโดยผ่านกิจกรรมจำนวน ${escHtml(passCount)} คน และไม่ผ่านกิจกรรมจำนวน ${escHtml(failCount)} คน และข้าพเจ้าได้ตรวจสอบเอกสารแล้ว มีความครบถ้วนถูกต้อง ทั้งนี้ได้แนบภาพถ่ายและใบลงชื่อมาด้วยแล้ว</div>
       <div class="memo-indent">จึงเรียนมาเพื่อโปรดทราบ และอนุมัติชั่วโมงกิจกรรม</div>
       <div class="sig-center" style="margin-left:38%;">ลงชื่อ..................................................<br>(${escHtml(tName)})<br>ตำแหน่ง ${escHtml(tPos)}</div>
       <div style="margin-left:35%; margin-top:14px; line-height:1.4;">&#9744; ทราบ<br>&#9744; อนุมัติ<br>&#9744; มอบงานทะเบียนบันทึกผลลงในระบบกิจกรรมพัฒนาคุณภาพชีวิต (กพช.)</div>
-      <div class="sig-center" style="margin-left:38%; margin-top:24px;">(${escHtml(director)})<br>ผู้อำนวยการ${SCHOOL_NAME}</div>
+      <div class="sig-center" style="margin-left:38%; margin-top:24px;">(${escHtml(director)})<br>ผู้อำนวยการ${escHtml(SCHOOL_NAME)}</div>
       <div style="margin-top:20px;"><b>สำหรับงานทะเบียน</b><br>&nbsp;&nbsp;&nbsp;&nbsp;บันทึกผลลงในระบบเมื่อวันที่........เดือน............พ.ศ. ............<br><br><div style="margin-left:18%;">(..................................................)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;เจ้าหน้าที่งานทะเบียน</div></div>
     </div>`;
 
@@ -2595,7 +2649,7 @@ function buildDoc57Html(items, uniqueImgs, forWord = false) {
       <div class="kpch-box-tag">กพช. 6</div>
       <div class="doc-title-center">ใบแจ้งผลกิจกรรมพัฒนาคุณภาพชีวิต<br>(สำหรับสถานศึกษา)</div>
       <div style="margin-top:14px; line-height:1.6;">
-        ชื่อสถานศึกษา &nbsp; <b>${SCHOOL_NAME}</b><br>
+        ชื่อสถานศึกษา &nbsp; <b>${escHtml(SCHOOL_NAME)}</b><br>
         รหัสประจำตัวนักศึกษา &nbsp; <b>${escHtml(s.student_id)}</b> &nbsp;&nbsp; ชื่อ-สกุล &nbsp; <b>${escHtml(s.student_name)}</b><br>
         ระดับการศึกษา &nbsp; <b>${escHtml(s.level || '')}</b> &nbsp;&nbsp; ศูนย์การเรียนรู้ระดับตำบล &nbsp; <b>${escHtml(s.group_name || '-')}</b><br>
         ครูผู้รับผิดชอบ &nbsp; <b>${escHtml(tName)}</b>
@@ -2655,8 +2709,10 @@ function switchAdminTab(tab) {
   const viewMap = {
     subs: 'dashSubsView',
     req12: 'dashReq12View',
+    locations: 'adminLocationsView',
     categories: 'adminCategoriesView',
     users: 'adminUsersView',
+    settings: 'adminSettingsView',
     ann: 'adminAnnView',
     maint: 'adminMaintView',
     logs: 'adminLogsView',
@@ -2664,10 +2720,12 @@ function switchAdminTab(tab) {
   };
   showOnlyDashView(viewMap[tab] || 'dashSubsView');
   const titles = {
-    subs: ['ผู้ดูแลระบบ : หลักฐาน กพช. 4', 'จัดการและตรวจสอบหลักฐานผลการทำกิจกรรมทั้งหมด'],
-    req12: ['ผู้ดูแลระบบ : คำขอ กพช. 1-2', 'จัดการคำขอทำกิจกรรมล่วงหน้าทั้งหมด'],
-    categories: ['จัดการประเภทกิจกรรม กพช.', 'เพิ่ม แก้ไข หรือปิดการใช้งานประเภทกิจกรรม'],
+    subs: ['ผู้ดูแลระบบ : หลักฐาน กพช. 4', 'จัดการและแก้ไขหลักฐานผลการทำกิจกรรมทั้งหมด'],
+    req12: ['ผู้ดูแลระบบ : คำขอ กพช. 1-2', 'จัดการและแก้ไขคำขอทำกิจกรรมล่วงหน้าทั้งหมด'],
+    locations: ['จัดการสถานที่เรียน / ศกร.ตำบล', 'เพิ่ม แก้ไข หรือเปิด-ปิดตัวเลือกสถานที่เรียนสำหรับทุกเครื่อง'],
+    categories: ['จัดการประเภทกิจกรรม กพช.', 'เพิ่ม แก้ไข โครงการเริ่มต้น และชั่วโมงกิจกรรม'],
     users: ['จัดการผู้ใช้งานระบบ', 'เพิ่ม/แก้ไขบัญชีครูที่ปรึกษา งานทะเบียน และผู้ดูแลระบบ'],
+    settings: ['ตั้งค่าระบบ & ค่าเริ่มต้นเอกสาร', 'แก้ไขข้อความและค่ามาตรฐานทั้งหมดของระบบให้ตรงกันทุกเครื่อง'],
     ann: ['ประกาศ & ตั้งค่าฟอร์ม Google Docs', 'จัดการประกาศหน้าเว็บและเชื่อมต่อแม่แบบ Google Docs'],
     maint: ['เปิด-ปิดโหมดปรับปรุงระบบ', 'ควบคุมการเข้าถึงระบบแบบเรียลไทม์'],
     logs: ['ประวัติการใช้งานระบบ (Logs)', 'ตรวจสอบกิจกรรมและรายการแก้ไขล่าสุด'],
@@ -2680,6 +2738,24 @@ function switchAdminTab(tab) {
 }
 
 function renderAdminPanels() {
+  // Locations
+  const locBody = document.getElementById('locationsTableBody');
+  if (locBody) {
+    locBody.innerHTML = (DASHBOARD_DATA.locations || []).map(l => {
+      const active = l.status ? l.status === 'ACTIVE' : l.is_active !== false;
+      return `<tr>
+        <td class="fw-semibold">${escHtml(l.loc_name)}</td>
+        <td class="text-muted">${escHtml(l.location_address || '-')}</td>
+        <td>${active ? '<span class="badge bg-success">เปิดใช้</span>' : '<span class="badge bg-secondary">ปิด</span>'}</td>
+        <td class="text-end text-nowrap">
+          <button type="button" class="btn btn-outline-primary btn-sm" onclick="openLocationModal('${escHtml(l.loc_id)}')">แก้ไข</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleLocationUI('${escHtml(l.loc_id)}', ${!active})">สลับสถานะ</button>
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteLocationUI('${escHtml(l.loc_id)}')">ลบ</button>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">ยังไม่มีข้อมูลสถานที่เรียน</td></tr>';
+  }
+
   // Categories
   const catBody = document.getElementById('catTableBody');
   if (catBody) {
@@ -2689,8 +2765,11 @@ function renderAdminPanels() {
       const active = c.status ? c.status === 'ACTIVE' : c.is_active !== false;
       return `<tr>
         <td class="fw-semibold">${escHtml(cname)}</td>
+        <td>${escHtml(c.default_project || '-')}</td>
+        <td class="text-center">${escHtml(c.default_hours || 25)}</td>
         <td>${active ? '<span class="badge bg-success">เปิดใช้</span>' : '<span class="badge bg-secondary">ปิด</span>'}</td>
         <td class="text-end text-nowrap">
+          <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCategoryModal('${escHtml(cid)}')">แก้ไข</button>
           <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleCategoryUI('${escHtml(cid)}', ${!active})">สลับสถานะ</button>
           <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCategoryUI('${escHtml(cid)}')">ลบ</button>
         </td>
@@ -2709,11 +2788,47 @@ function renderAdminPanels() {
         <td><span class="badge bg-indigo-soft">${escHtml(u.role)}</span></td>
         <td>${escHtml(u.group_name || '-')}</td>
         <td>${active ? '<span class="badge bg-success">ใช้งาน</span>' : '<span class="badge bg-secondary">ปิด</span>'}</td>
-        <td class="text-end">
-          <button type="button" class="btn btn-outline-primary btn-sm" onclick="openUserModal('${escHtml(u.user_id)}')">แก้ไข</button>
-        </td>
+        <td class="text-end"><button type="button" class="btn btn-outline-primary btn-sm" onclick="openUserModal('${escHtml(u.user_id)}')">แก้ไข</button></td>
       </tr>`;
     }).join('');
+  }
+
+  // System Settings
+  const cfg = DASHBOARD_DATA.system_config || SYSTEM_CONFIG;
+  const setValIfNotFocused = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && !el.matches(':focus')) el.value = val == null ? '' : val;
+  };
+  setValIfNotFocused('cfg_site_title', cfg.site_title);
+  setValIfNotFocused('cfg_site_subtitle', cfg.site_subtitle);
+  setValIfNotFocused('cfg_school_phone', cfg.school_phone);
+  setValIfNotFocused('cfg_school_name', cfg.school_name);
+  setValIfNotFocused('cfg_doc_no_prefix', cfg.doc_no_prefix);
+  setValIfNotFocused('cfg_default_term', cfg.default_term);
+  setValIfNotFocused('cfg_default_hours', cfg.default_hours);
+  setValIfNotFocused('cfg_terms_list', (cfg.terms_list || []).join(', '));
+  setValIfNotFocused('cfg_levels_list', (cfg.levels_list || []).join(', '));
+  setValIfNotFocused('cfg_roles_list', (cfg.roles_list || []).join(', '));
+  setValIfNotFocused('cfg_director_name', cfg.director_name);
+  setValIfNotFocused('cfg_registrar_name', cfg.registrar_name);
+  setValIfNotFocused('cfg_default_advisor_pos', cfg.default_advisor_pos);
+  setValIfNotFocused('cfg_comm_1_name', cfg.comm_1_name);
+  setValIfNotFocused('cfg_comm_2_name', cfg.comm_2_name);
+  setValIfNotFocused('cfg_comm_3_name', cfg.comm_3_name);
+  setValIfNotFocused('cfg_default_material', cfg.default_material);
+  setValIfNotFocused('cfg_default_labor', cfg.default_labor);
+  setValIfNotFocused('cfg_default_teacher_opinion', cfg.default_teacher_opinion);
+  const qWrap = document.getElementById('cfg_eval_questions_wrap');
+  if (qWrap && !qWrap.querySelector(':focus')) {
+    const qs = cfg.eval_questions || EVAL_QUESTIONS_12;
+    qWrap.innerHTML = qs.map((q, i) => `
+      <div class="col-md-6">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text fw-bold">${i + 1}</span>
+          <input type="text" id="cfg_eval_q_${i}" class="form-control" value="${escHtml(q)}">
+        </div>
+      </div>
+    `).join('');
   }
 
   // Announcement & Google Docs
@@ -2723,10 +2838,8 @@ function renderAdminPanels() {
   }
   const tpl = DASHBOARD_DATA.doc_templates_admin;
   if (tpl) {
-    const u56 = document.getElementById('tpl_memo56_url');
-    const u46 = document.getElementById('tpl_memo46_url');
-    if (u56 && !u56.matches(':focus')) u56.value = tpl.memo56_url || '';
-    if (u46 && !u46.matches(':focus')) u46.value = tpl.memo46_url || '';
+    setValIfNotFocused('tpl_memo56_url', tpl.memo56_url || '');
+    setValIfNotFocused('tpl_memo46_url', tpl.memo46_url || '');
     const s56 = document.getElementById('tpl_memo56_status');
     const s46 = document.getElementById('tpl_memo46_status');
     if (s56) s56.innerHTML = tpl.memo56_id ? `<span class="text-success">เชื่อมต่อแล้ว: ${escHtml(tpl.memo56_name || tpl.memo56_id)}</span>` : '<span class="text-muted">ยังไม่ได้เชื่อมต่อ</span>';
@@ -2737,9 +2850,9 @@ function renderAdminPanels() {
   const m = DASHBOARD_DATA.maintenance;
   if (m) {
     document.getElementById('maint_enabled').checked = !!m.enabled;
-    document.getElementById('maint_title').value = m.title || '';
-    document.getElementById('maint_message').value = m.message || '';
-    document.getElementById('maint_eta').value = m.eta || '';
+    setValIfNotFocused('maint_title', m.title || '');
+    setValIfNotFocused('maint_message', m.message || '');
+    setValIfNotFocused('maint_eta', m.eta || '');
     document.getElementById('maint_last_updated').textContent = m.updated_at ? `${m.updated_at} (${m.updated_by || '-'})` : '-';
   }
 
@@ -2751,7 +2864,7 @@ function renderAdminPanels() {
         <td class="text-nowrap">${escHtml(l.timestamp || l.created_at || '-')}</td>
         <td>${escHtml(l.actor || l.actor_name || '-')}</td>
         <td><span class="badge bg-light text-dark border">${escHtml(l.action || '-')}</span></td>
-        <td>${escHtml(l.detail || '-')}</td>
+        <td>${escHtml(l.detail || l.remark || '-')}</td>
       </tr>
     `).join('');
   }
@@ -2761,14 +2874,8 @@ function renderAdminPanels() {
   if (t12) {
     t12.innerHTML = (DASHBOARD_DATA.trash12 || []).map(x => `
       <tr>
-        <td>${escHtml(x.id)}</td>
-        <td>${escHtml(x.student_id)} ${escHtml(x.student_name)}</td>
-        <td>${escHtml(x.activity_name)}</td>
-        <td>${escHtml(x.deleted_by || '-')}</td>
-        <td class="text-end text-nowrap">
-          <button type="button" class="btn btn-outline-success btn-sm" onclick="restoreTrashUI('12', '${escHtml(x.id)}')">กู้คืน</button>
-          <button type="button" class="btn btn-outline-danger btn-sm" onclick="permDeleteTrashUI('12', '${escHtml(x.id)}')">ลบถาวร</button>
-        </td>
+        <td>${escHtml(x.id)}</td><td>${escHtml(x.student_id)} ${escHtml(x.student_name)}</td><td>${escHtml(x.activity_name)}</td><td>${escHtml(x.deleted_by || '-')}</td>
+        <td class="text-end text-nowrap"><button type="button" class="btn btn-outline-success btn-sm" onclick="restoreTrashUI('12', '${escHtml(x.id)}')">กู้คืน</button> <button type="button" class="btn btn-outline-danger btn-sm" onclick="permDeleteTrashUI('12', '${escHtml(x.id)}')">ลบถาวร</button></td>
       </tr>
     `).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">ถังขยะว่างเปล่า</td></tr>';
   }
@@ -2776,27 +2883,86 @@ function renderAdminPanels() {
   if (tSub) {
     tSub.innerHTML = (DASHBOARD_DATA.trashSubs || []).map(x => `
       <tr>
-        <td>${escHtml(x.id)}</td>
-        <td>${escHtml(x.student_id)} ${escHtml(x.student_name)}</td>
-        <td>${escHtml(x.activity_name)}</td>
-        <td>${escHtml(x.deleted_by || '-')}</td>
-        <td class="text-end text-nowrap">
-          <button type="button" class="btn btn-outline-success btn-sm" onclick="restoreTrashUI('SUB', '${escHtml(x.id)}')">กู้คืน</button>
-          <button type="button" class="btn btn-outline-danger btn-sm" onclick="permDeleteTrashUI('SUB', '${escHtml(x.id)}')">ลบถาวร</button>
-        </td>
+        <td>${escHtml(x.id)}</td><td>${escHtml(x.student_id)} ${escHtml(x.student_name)}</td><td>${escHtml(x.activity_name)}</td><td>${escHtml(x.deleted_by || '-')}</td>
+        <td class="text-end text-nowrap"><button type="button" class="btn btn-outline-success btn-sm" onclick="restoreTrashUI('SUB', '${escHtml(x.id)}')">กู้คืน</button> <button type="button" class="btn btn-outline-danger btn-sm" onclick="permDeleteTrashUI('SUB', '${escHtml(x.id)}')">ลบถาวร</button></td>
       </tr>
     `).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">ถังขยะว่างเปล่า</td></tr>';
   }
 }
 
-async function addCategoryUI() {
-  const name = document.getElementById('newCatName').value.trim();
-  if (!name) return;
-  const res = await callApi('saveCategoryAdmin', { token: CURRENT_TOKEN, category_data: { cat_name: name, status: 'ACTIVE' } }, true);
+// Locations CRUD
+function openLocationModal(locId = '') {
+  const loc = (DASHBOARD_DATA.locations || []).find(l => l.loc_id === locId);
+  document.getElementById('locationModalTitle').textContent = loc ? 'แก้ไขสถานที่เรียน' : 'เพิ่มสถานที่เรียนใหม่';
+  document.getElementById('loc_id').value = loc ? loc.loc_id : '';
+  document.getElementById('loc_name').value = loc ? loc.loc_name : '';
+  document.getElementById('loc_address').value = loc ? (loc.location_address || '') : '';
+  document.getElementById('loc_active').checked = loc ? (loc.status ? loc.status === 'ACTIVE' : loc.is_active !== false) : true;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('locationModal')).show();
+}
+
+async function handleSaveLocation(e) {
+  e.preventDefault();
+  const location_data = {
+    loc_id: document.getElementById('loc_id').value,
+    loc_name: document.getElementById('loc_name').value.trim(),
+    location_address: document.getElementById('loc_address').value.trim(),
+    status: document.getElementById('loc_active').checked ? 'ACTIVE' : 'INACTIVE'
+  };
+  const res = await callApi('saveLocationAdmin', { token: CURRENT_TOKEN, location_data }, true, 'กำลังบันทึกสถานที่เรียน...');
   if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
-  document.getElementById('newCatName').value = '';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('locationModal')).hide();
   await loadDashboardData(true);
-  loadPublicData();
+  await loadPublicData();
+  Swal.fire('สำเร็จ', 'บันทึกสถานที่เรียนและซิงค์ทุกเครื่องแล้ว', 'success');
+}
+
+async function toggleLocationUI(id, active) {
+  const loc = (DASHBOARD_DATA.locations || []).find(l => l.loc_id === id);
+  if (!loc) return;
+  const res = await callApi('saveLocationAdmin', {
+    token: CURRENT_TOKEN,
+    location_data: { loc_id: id, loc_name: loc.loc_name, location_address: loc.location_address || '', status: active ? 'ACTIVE' : 'INACTIVE' }
+  }, true);
+  if (res.success) { await loadDashboardData(true); await loadPublicData(); }
+}
+
+async function deleteLocationUI(id) {
+  const ok = await Swal.fire({ title: 'ยืนยันลบสถานที่เรียน?', icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
+  if (!ok.isConfirmed) return;
+  const res = await callApi('deleteLocationAdmin', { token: CURRENT_TOKEN, loc_id: id }, true);
+  if (res.success) { await loadDashboardData(true); await loadPublicData(); }
+}
+
+// Categories CRUD
+function openCategoryModal(catId = '') {
+  const c = (DASHBOARD_DATA.categories || []).find(x => (x.cat_id || x.id) === catId);
+  document.getElementById('categoryModalTitle').textContent = c ? 'แก้ไขประเภทกิจกรรม' : 'เพิ่มประเภทกิจกรรมใหม่';
+  document.getElementById('cat_id').value = c ? (c.cat_id || c.id) : '';
+  document.getElementById('cat_name').value = c ? (c.cat_name || c.name || '') : '';
+  document.getElementById('cat_default_project').value = c ? (c.default_project || '') : '';
+  document.getElementById('cat_default_hours').value = c ? (c.default_hours || 25) : 25;
+  document.getElementById('cat_default_rationale').value = c ? (c.default_rationale || '') : '';
+  document.getElementById('cat_active').checked = c ? (c.status ? c.status === 'ACTIVE' : c.is_active !== false) : true;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('categoryModal')).show();
+}
+
+async function handleSaveCategory(e) {
+  e.preventDefault();
+  const category_data = {
+    cat_id: document.getElementById('cat_id').value,
+    cat_name: document.getElementById('cat_name').value.trim(),
+    default_project: document.getElementById('cat_default_project').value.trim(),
+    default_hours: Number(document.getElementById('cat_default_hours').value || 25),
+    default_rationale: document.getElementById('cat_default_rationale').value.trim(),
+    status: document.getElementById('cat_active').checked ? 'ACTIVE' : 'INACTIVE'
+  };
+  const res = await callApi('saveCategoryAdmin', { token: CURRENT_TOKEN, category_data }, true, 'กำลังบันทึกประเภทกิจกรรม...');
+  if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('categoryModal')).hide();
+  await loadDashboardData(true);
+  await loadPublicData();
+  Swal.fire('สำเร็จ', 'บันทึกประเภทกิจกรรมแล้ว', 'success');
 }
 
 async function toggleCategoryUI(id, active) {
@@ -2805,30 +2971,22 @@ async function toggleCategoryUI(id, active) {
   const res = await callApi('saveCategoryAdmin', {
     token: CURRENT_TOKEN,
     category_data: {
-      cat_id: id,
-      cat_name: cat.cat_name || cat.name,
-      default_project: cat.default_project || '',
-      default_hours: cat.default_hours || 25,
-      default_rationale: cat.default_rationale || '',
-      status: active ? 'ACTIVE' : 'INACTIVE'
+      cat_id: id, cat_name: cat.cat_name || cat.name,
+      default_project: cat.default_project || '', default_hours: cat.default_hours || 25,
+      default_rationale: cat.default_rationale || '', status: active ? 'ACTIVE' : 'INACTIVE'
     }
   }, true);
-  if (res.success) {
-    await loadDashboardData(true);
-    loadPublicData();
-  }
+  if (res.success) { await loadDashboardData(true); await loadPublicData(); }
 }
 
 async function deleteCategoryUI(id) {
   const ok = await Swal.fire({ title: 'ยืนยันลบประเภทกิจกรรม?', icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
   if (!ok.isConfirmed) return;
   const res = await callApi('deleteCategoryAdmin', { token: CURRENT_TOKEN, cat_id: id }, true);
-  if (res.success) {
-    await loadDashboardData(true);
-    loadPublicData();
-  }
+  if (res.success) { await loadDashboardData(true); await loadPublicData(); }
 }
 
+// Users CRUD
 function openUserModal(userId = '') {
   const u = (DASHBOARD_DATA.users || []).find(x => x.user_id === userId);
   document.getElementById('userModalTitle').textContent = u ? 'แก้ไขผู้ใช้งาน' : 'เพิ่มผู้ใช้งานใหม่';
@@ -2837,7 +2995,7 @@ function openUserModal(userId = '') {
   document.getElementById('u_password').value = '';
   document.getElementById('u_fullname').value = u ? u.full_name : '';
   document.getElementById('u_role').value = u ? u.role : 'TEACHER';
-  document.getElementById('u_group').value = u ? (u.group_name || '') : '';
+  setStudyGroupValue('u', u ? (u.group_name || '') : '');
   document.getElementById('u_active').checked = u ? (u.status ? u.status === 'ACTIVE' : u.is_active !== false) : true;
   bootstrap.Modal.getOrCreateInstance(document.getElementById('userModal')).show();
 }
@@ -2850,15 +3008,171 @@ async function handleSaveUser(e) {
     new_password: document.getElementById('u_password').value,
     full_name: document.getElementById('u_fullname').value.trim(),
     role: document.getElementById('u_role').value,
-    group_name: document.getElementById('u_group').value.trim(),
+    group_name: getStudyGroupValue('u'),
     status: document.getElementById('u_active').checked ? 'ACTIVE' : 'INACTIVE'
   };
   const res = await callApi('saveUserAdmin', { token: CURRENT_TOKEN, user_data: payload }, true, 'กำลังบันทึกผู้ใช้...');
   if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
   bootstrap.Modal.getOrCreateInstance(document.getElementById('userModal')).hide();
   await loadDashboardData(true);
-  loadPublicData();
+  await loadPublicData();
   Swal.fire('สำเร็จ', 'บันทึกข้อมูลผู้ใช้งานแล้ว', 'success');
+}
+
+// System Config Save
+async function saveSystemConfigUI() {
+  const evalQs = [];
+  for (let i = 0; i < 10; i++) {
+    evalQs.push((document.getElementById(`cfg_eval_q_${i}`)?.value || '').trim());
+  }
+  const config = {
+    site_title: document.getElementById('cfg_site_title').value.trim(),
+    site_subtitle: document.getElementById('cfg_site_subtitle').value.trim(),
+    school_phone: document.getElementById('cfg_school_phone').value.trim(),
+    school_name: document.getElementById('cfg_school_name').value.trim(),
+    doc_no_prefix: document.getElementById('cfg_doc_no_prefix').value.trim(),
+    default_term: document.getElementById('cfg_default_term').value.trim(),
+    default_hours: Number(document.getElementById('cfg_default_hours').value || 25),
+    terms_list: document.getElementById('cfg_terms_list').value,
+    levels_list: document.getElementById('cfg_levels_list').value,
+    roles_list: document.getElementById('cfg_roles_list').value,
+    director_name: document.getElementById('cfg_director_name').value.trim(),
+    registrar_name: document.getElementById('cfg_registrar_name').value.trim(),
+    default_advisor_pos: document.getElementById('cfg_default_advisor_pos').value.trim(),
+    comm_1_name: document.getElementById('cfg_comm_1_name').value.trim(),
+    comm_2_name: document.getElementById('cfg_comm_2_name').value.trim(),
+    comm_3_name: document.getElementById('cfg_comm_3_name').value.trim(),
+    default_material: document.getElementById('cfg_default_material').value.trim(),
+    default_labor: document.getElementById('cfg_default_labor').value.trim(),
+    default_teacher_opinion: document.getElementById('cfg_default_teacher_opinion').value.trim(),
+    eval_questions: evalQs
+  };
+  const res = await callApi('saveSystemConfig', { token: CURRENT_TOKEN, config }, true, 'กำลังบันทึกและซิงค์ทุกเครื่อง...');
+  if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
+  await loadDashboardData(true);
+  await loadPublicData();
+  Swal.fire('สำเร็จ', 'บันทึกการตั้งค่าและซิงค์ไปยังทุกเครื่องเรียบร้อยแล้ว', 'success');
+}
+
+// Admin Full Edit Any Record
+function openAdminEditModal(type, id) {
+  const item = type === '12'
+    ? DASHBOARD_DATA.requests12.find(x => x.id === id)
+    : DASHBOARD_DATA.submissions.find(x => x.id === id);
+  if (!item) return;
+
+  populateSelectOptions();
+  document.getElementById('ae_type').value = type;
+  document.getElementById('ae_id').value = item.id;
+  document.getElementById('ae_student_id').value = item.student_id || '';
+  document.getElementById('ae_student_name').value = item.student_name || '';
+  document.getElementById('ae_level').value = item.level || '';
+  document.getElementById('ae_teacher_id').value = item.teacher_id || '';
+  setStudyGroupValue('ae', item.group_name || '');
+  const termSel = document.getElementById('ae_term');
+  const itemTerm = formatTermText(item.term || item.term_year || '');
+  if (termSel && itemTerm && itemTerm !== '..../........' && !Array.from(termSel.options).some(o => o.value === itemTerm)) {
+    const opt = document.createElement('option');
+    opt.value = itemTerm; opt.textContent = itemTerm;
+    termSel.appendChild(opt);
+  }
+  if (termSel && itemTerm && itemTerm !== '..../........') termSel.value = itemTerm;
+
+  document.getElementById('ae_category').value = item.category || '';
+  document.getElementById('ae_hours').value = item.hours || '';
+  document.getElementById('ae_role_note').value = item.role_note || '';
+  document.getElementById('ae_activity_name').value = item.activity_name || '';
+  document.getElementById('ae_start_date').value = formatDateInput(item.start_date);
+  document.getElementById('ae_end_date').value = formatDateInput(item.end_date);
+  setLocationValue('ae', item.location || '');
+  document.getElementById('ae_teacher_comment').value = item.teacher_comment || '';
+
+  const stSel = document.getElementById('ae_status');
+  const is12 = type === '12';
+  stSel.innerHTML = is12
+    ? `<option value="WAIT_TEACHER_12">รอครูที่ปรึกษาอนุมัติ (WAIT_TEACHER_12)</option>
+       <option value="APPROVED_12">อนุมัติแล้ว (APPROVED_12)</option>
+       <option value="REJECTED_12">ไม่อนุมัติ / ส่งแก้ไข (REJECTED_12)</option>`
+    : `<option value="WAIT_TEACHER">รอครูตรวจหลักฐาน (WAIT_TEACHER)</option>
+       <option value="APPROVED_FOR_REGISTRAR">ครูอนุมัติแล้ว / รอทะเบียน (APPROVED_FOR_REGISTRAR)</option>
+       <option value="COMPLETED">บันทึกชั่วโมงแล้ว (COMPLETED)</option>
+       <option value="REJECTED">ไม่ผ่าน / ส่งแก้ไข (REJECTED)</option>`;
+  stSel.value = item.status || (is12 ? 'WAIT_TEACHER_12' : 'WAIT_TEACHER');
+
+  document.getElementById('ae_role_wrap').style.display = is12 ? 'block' : 'none';
+  document.getElementById('ae_12_wrap').style.display = is12 ? 'block' : 'none';
+  document.getElementById('ae_k4_wrap').style.display = is12 ? 'none' : 'block';
+
+  if (is12) {
+    document.getElementById('ae_plan_detail').value = item.plan_detail || '';
+    document.getElementById('ae_expected_outcome').value = item.expected_outcome || '';
+  } else {
+    document.getElementById('ae_k4_plan').value = item.k4_plan || '';
+    document.getElementById('ae_detail').value = item.detail || '';
+    document.getElementById('ae_k4_learning').value = item.k4_learning || '';
+    document.getElementById('ae_k4_problem').value = item.k4_problem || '';
+    document.getElementById('ae_k4_apply').value = item.k4_apply || '';
+    SELECTED_ADMIN_EDIT_IMAGES = [];
+    document.getElementById('ae_images').value = '';
+    document.getElementById('ae_imagePreviewBox').innerHTML = (item.images || []).map(u => `<img src="${escHtml(getDriveDirectImgUrl(u))}" class="thumb-preview" alt="existing">`).join('');
+  }
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('adminEditModal')).show();
+  if (is12) setTimeout(() => loadSignatureToPad('ae_sig_canvas', item.student_signature || ''), 180);
+}
+
+async function saveAdminEdit(e) {
+  e.preventDefault();
+  const type = document.getElementById('ae_type').value;
+  const newSid = document.getElementById('ae_student_id').value.trim();
+  if (!/^6\d{9}$/.test(newSid)) return Swal.fire('รหัสนักศึกษาไม่ถูกต้อง', 'กรุณากรอกรหัสนักศึกษา 10 หลัก (ขึ้นต้นด้วยเลข 6)', 'warning');
+
+  const payload = {
+    item_type: type,
+    id: document.getElementById('ae_id').value,
+    student_id: newSid,
+    student_name: document.getElementById('ae_student_name').value.trim(),
+    level: document.getElementById('ae_level').value,
+    teacher_id: document.getElementById('ae_teacher_id').value,
+    group_name: getStudyGroupValue('ae'),
+    term: document.getElementById('ae_term').value,
+    category: document.getElementById('ae_category').value,
+    hours: Number(document.getElementById('ae_hours').value || 0),
+    role_note: document.getElementById('ae_role_note').value.trim(),
+    activity_name: document.getElementById('ae_activity_name').value.trim(),
+    start_date: document.getElementById('ae_start_date').value,
+    end_date: document.getElementById('ae_end_date').value,
+    location: getLocationValue('ae'),
+    status: document.getElementById('ae_status').value,
+    teacher_comment: document.getElementById('ae_teacher_comment').value.trim()
+  };
+
+  if (type === '12') {
+    payload.plan_detail = document.getElementById('ae_plan_detail').value.trim();
+    payload.expected_outcome = document.getElementById('ae_expected_outcome').value.trim();
+    const padState = SIGNATURE_PADS['ae_sig_canvas'];
+    if (padState && padState.cleared && !padState.hasData) {
+      payload.clear_signature = true;
+    } else {
+      const sig = exportSignatureDataUrl('ae_sig_canvas');
+      if (sig) payload.student_signature = sig;
+    }
+  } else {
+    payload.k4_plan = document.getElementById('ae_k4_plan').value.trim();
+    payload.activity_detail = document.getElementById('ae_detail').value.trim();
+    payload.k4_learning = document.getElementById('ae_k4_learning').value.trim();
+    payload.k4_problem = document.getElementById('ae_k4_problem').value.trim();
+    payload.k4_apply = document.getElementById('ae_k4_apply').value.trim();
+    if (SELECTED_ADMIN_EDIT_IMAGES.length) {
+      payload.images = SELECTED_ADMIN_EDIT_IMAGES.map(x => ({ base64Data: x.base64Data, mimeType: x.mimeType }));
+    }
+  }
+
+  const res = await callApi('adminUpdateRecord', { token: CURRENT_TOKEN, payload }, true, 'กำลังบันทึกการแก้ไข...');
+  if (!res.success) return Swal.fire('บันทึกไม่สำเร็จ', res.message || '', 'error');
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('adminEditModal')).hide();
+  await loadDashboardData(true);
+  Swal.fire('สำเร็จ', 'บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว', 'success');
 }
 
 async function saveAnnouncementUI() {
@@ -2869,6 +3183,7 @@ async function saveAnnouncementUI() {
   }, true, 'กำลังบันทึกประกาศ...');
   if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
   await loadDashboardData(true);
+  await loadPublicData();
   Swal.fire('สำเร็จ', 'อัปเดตข้อความประกาศเรียบร้อยแล้ว', 'success');
 }
 
@@ -2932,6 +3247,9 @@ async function permDeleteTrashUI(type, id) {
 // ==================== App Bootstrap ====================
 async function initApp() {
   renderNavbar();
+  renderEvalQuestionsTable();
+  const hrsEl = document.getElementById('p12_hours');
+  if (hrsEl) hrsEl.addEventListener('input', () => { hrsEl.dataset.touched = '1'; });
   initSignaturePad('p12_sig_canvas');
   startMaintenanceSync();
   await loadPublicData();
@@ -2939,6 +3257,7 @@ async function initApp() {
     const res = await callApi('getDashboard', { token: CURRENT_TOKEN }, false);
     if (res && res.success) {
       CURRENT_USER = res.user;
+      if (res.registrar_name) REGISTRAR_NAME = res.registrar_name;
       await enterDashboardMode();
     } else {
       CURRENT_TOKEN = '';
@@ -2949,3 +3268,4 @@ async function initApp() {
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
+```
