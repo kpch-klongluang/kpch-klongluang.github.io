@@ -1,4 +1,3 @@
-```javascript
 const API_URL = 'https://script.google.com/macros/s/AKfycbwuuQeFT7Ikjcr4GeTrwdY_7I4hJ-Ksgs4dWWYV1us8lOe02233vtOgv0TTyPwgM9Vu/exec';
 const GARUDA_URL = 'garuda.png';
 
@@ -83,9 +82,11 @@ function formatThaiDateWithLabel(dateInput) {
   if (!dateInput) return '......เดือน............พ.ศ.........';
   const parts = String(dateInput).split(' ')[0].split('-');
   if (parts.length === 3) {
-    const y = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, d = parseInt(parts[2], 10);
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
     if (!isNaN(y) && !isNaN(m) && !isNaN(d) && months[m]) {
-      return `${d} เดือน ${months[m]} พ.ศ. ${y < 2400 ? y + 543 : y}`;
+      return d + ' เดือน ' + months[m] + ' พ.ศ. ' + (y < 2400 ? y + 543 : y);
     }
   }
   return String(dateInput);
@@ -97,9 +98,11 @@ function formatShortThaiDate(dateInput) {
   const datePart = String(dateInput).split(' ')[0];
   const parts = datePart.split('-');
   if (parts.length === 3) {
-    const y = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, d = parseInt(parts[2], 10);
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
     if (!isNaN(y) && !isNaN(m) && !isNaN(d) && shortMonths[m]) {
-      return `${d} ${shortMonths[m]} ${y < 2400 ? y + 543 : y}`;
+      return d + ' ' + shortMonths[m] + ' ' + (y < 2400 ? y + 543 : y);
     }
   }
   return datePart;
@@ -109,7 +112,8 @@ function parseTermParts(termVal) {
   const raw = String(termVal || '').replace(/^'/, '').trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
     const p = raw.split(' ')[0].split('-');
-    const y = parseInt(p[0], 10), m = parseInt(p[1], 10);
+    const y = parseInt(p[0], 10);
+    const m = parseInt(p[1], 10);
     return { no: String(m), year: String(y < 2400 ? y + 543 : y) };
   }
   if (raw.includes('/')) {
@@ -121,7 +125,7 @@ function parseTermParts(termVal) {
 
 function formatTermText(termVal) {
   const t = parseTermParts(termVal);
-  return `${t.no}/${t.year}`;
+  return t.no + '/' + t.year;
 }
 
 function getItemTerm(item) {
@@ -134,11 +138,12 @@ function getItemTerm(item) {
   const rawDate = String(item.start_date || item.activity_date || item.created_at || '').split(' ')[0];
   const m = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) {
-    const y = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+    const y = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10);
     const thaiYear = y < 2400 ? y + 543 : y;
-    if (mo >= 5 && mo <= 10) return `1/${thaiYear}`;
-    if (mo >= 11) return `2/${thaiYear}`;
-    return `2/${thaiYear - 1}`;
+    if (mo >= 5 && mo <= 10) return '1/' + thaiYear;
+    if (mo >= 11) return '2/' + thaiYear;
+    return '2/' + (thaiYear - 1);
   }
   return '';
 }
@@ -2738,7 +2743,6 @@ function switchAdminTab(tab) {
 }
 
 function renderAdminPanels() {
-  // Locations
   const locBody = document.getElementById('locationsTableBody');
   if (locBody) {
     locBody.innerHTML = (DASHBOARD_DATA.locations || []).map(l => {
@@ -2756,7 +2760,6 @@ function renderAdminPanels() {
     }).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">ยังไม่มีข้อมูลสถานที่เรียน</td></tr>';
   }
 
-  // Categories
   const catBody = document.getElementById('catTableBody');
   if (catBody) {
     catBody.innerHTML = (DASHBOARD_DATA.categories || []).map(c => {
@@ -2777,7 +2780,6 @@ function renderAdminPanels() {
     }).join('');
   }
 
-  // Users
   const uBody = document.getElementById('usersTableBody');
   if (uBody) {
     uBody.innerHTML = (DASHBOARD_DATA.users || []).map(u => {
@@ -2793,7 +2795,6 @@ function renderAdminPanels() {
     }).join('');
   }
 
-  // System Settings
   const cfg = DASHBOARD_DATA.system_config || SYSTEM_CONFIG;
   const setValIfNotFocused = (id, val) => {
     const el = document.getElementById(id);
@@ -2831,7 +2832,6 @@ function renderAdminPanels() {
     `).join('');
   }
 
-  // Announcement & Google Docs
   const annInput = document.getElementById('annEditInput');
   if (annInput && !annInput.matches(':focus')) {
     annInput.value = extractAnnouncementText(DASHBOARD_DATA.announcement) || document.getElementById('annDashText')?.textContent || '';
@@ -2846,7 +2846,6 @@ function renderAdminPanels() {
     if (s46) s46.innerHTML = tpl.memo46_id ? `<span class="text-success">เชื่อมต่อแล้ว: ${escHtml(tpl.memo46_name || tpl.memo46_id)}</span>` : '<span class="text-muted">ยังไม่ได้เชื่อมต่อ</span>';
   }
 
-  // Maintenance
   const m = DASHBOARD_DATA.maintenance;
   if (m) {
     document.getElementById('maint_enabled').checked = !!m.enabled;
@@ -2856,7 +2855,6 @@ function renderAdminPanels() {
     document.getElementById('maint_last_updated').textContent = m.updated_at ? `${m.updated_at} (${m.updated_by || '-'})` : '-';
   }
 
-  // Logs
   const lBody = document.getElementById('logsTableBody');
   if (lBody) {
     lBody.innerHTML = (DASHBOARD_DATA.logs || []).slice(0, 120).map(l => `
@@ -2869,7 +2867,6 @@ function renderAdminPanels() {
     `).join('');
   }
 
-  // Trash
   const t12 = document.getElementById('trash12TableBody');
   if (t12) {
     t12.innerHTML = (DASHBOARD_DATA.trash12 || []).map(x => `
@@ -3268,4 +3265,3 @@ async function initApp() {
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
-```
