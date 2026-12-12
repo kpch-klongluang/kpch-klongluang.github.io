@@ -150,20 +150,20 @@ function getItemTerm(item) {
 
 function makeDotFlex(val, extraStyle = '') {
   const dotsStr = '.'.repeat(120);
-  const dotSpan = `<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px;">${dotsStr}</span>`;
+  const dotSpan = '<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px;">' + dotsStr + '</span>';
   const clean = escHtml(val);
   return !clean
-    ? `<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; ${extraStyle}">${dotSpan}</span>`
-    : `<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; ${extraStyle}">${dotSpan}<span style="white-space:nowrap; padding:0 6px;">${clean}</span>${dotSpan}</span>`;
+    ? '<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '</span>'
+    : '<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '<span style="white-space:nowrap; padding:0 6px;">' + clean + '</span>' + dotSpan + '</span>';
 }
 
 function makeDotInline(val, extraStyle = '') {
   const dotsStr = '.'.repeat(120);
-  const dotSpan = `<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px;">${dotsStr}</span>`;
+  const dotSpan = '<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px;">' + dotsStr + '</span>';
   const clean = escHtml(val);
   return !clean
-    ? `<span style="display:inline-flex; align-items:center; overflow:hidden; ${extraStyle}">${dotSpan}</span>`
-    : `<span style="display:inline-flex; align-items:center; overflow:hidden; ${extraStyle}">${dotSpan}<span style="white-space:nowrap; padding:0 6px;">${clean}</span>${dotSpan}</span>`;
+    ? '<span style="display:inline-flex; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '</span>'
+    : '<span style="display:inline-flex; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '<span style="white-space:nowrap; padding:0 6px;">' + clean + '</span>' + dotSpan + '</span>';
 }
 
 function markPrintedClient(docType, ids) {
@@ -2729,7 +2729,7 @@ function switchAdminTab(tab) {
     req12: ['ผู้ดูแลระบบ : คำขอ กพช. 1-2', 'จัดการและแก้ไขคำขอทำกิจกรรมล่วงหน้าทั้งหมด'],
     locations: ['จัดการสถานที่เรียน / ศกร.ตำบล', 'เพิ่ม แก้ไข หรือเปิด-ปิดตัวเลือกสถานที่เรียนสำหรับทุกเครื่อง'],
     categories: ['จัดการประเภทกิจกรรม กพช.', 'เพิ่ม แก้ไข โครงการเริ่มต้น และชั่วโมงกิจกรรม'],
-    users: ['จัดการผู้ใช้งานระบบ', 'เพิ่ม/แก้ไขบัญชีครูที่ปรึกษา งานทะเบียน และผู้ดูแลระบบ'],
+    users: ['จัดการผู้ใช้งาน & ดูรหัสผ่าน', 'เพิ่ม/แก้ไขบัญชีครูที่ปรึกษา งานทะเบียน และผู้ดูแลระบบ พร้อมดูรหัสผ่าน'],
     settings: ['ตั้งค่าระบบ & ค่าเริ่มต้นเอกสาร', 'แก้ไขข้อความและค่ามาตรฐานทั้งหมดของระบบให้ตรงกันทุกเครื่อง'],
     ann: ['ประกาศ & ตั้งค่าฟอร์ม Google Docs', 'จัดการประกาศหน้าเว็บและเชื่อมต่อแม่แบบ Google Docs'],
     maint: ['เปิด-ปิดโหมดปรับปรุงระบบ', 'ควบคุมการเข้าถึงระบบแบบเรียลไทม์'],
@@ -2740,6 +2740,19 @@ function switchAdminTab(tab) {
   document.getElementById('desktopPageTitle').textContent = info[0];
   document.getElementById('desktopPageSubtitle').textContent = info[1];
   renderAdminPanels();
+}
+
+function toggleUserPassView(uid) {
+  const el = document.getElementById('upass_' + uid);
+  if (!el) return;
+  const shown = el.dataset.shown === '1';
+  el.textContent = shown ? '••••••••' : (el.dataset.plain || '');
+  el.dataset.shown = shown ? '0' : '1';
+}
+
+function copyUserPass(pwd) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pwd);
+  Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'คัดลอกรหัสผ่านแล้ว', showConfirmButton: false, timer: 1300 });
 }
 
 function renderAdminPanels() {
@@ -2784,8 +2797,17 @@ function renderAdminPanels() {
   if (uBody) {
     uBody.innerHTML = (DASHBOARD_DATA.users || []).map(u => {
       const active = u.status ? u.status === 'ACTIVE' : u.is_active !== false;
+      const hasPlain = !!(u.password_plain);
+      const passCell = hasPlain
+        ? `<div class="d-flex align-items-center gap-1">
+             <code id="upass_${escHtml(u.user_id)}" data-plain="${escHtml(u.password_plain)}" data-shown="0" class="text-dark">••••••••</code>
+             <button type="button" class="btn btn-light btn-sm py-0 px-1 border" onclick="toggleUserPassView('${escHtml(u.user_id)}')" title="ดู/ซ่อนรหัสผ่าน"><i class="bi bi-eye"></i></button>
+             <button type="button" class="btn btn-light btn-sm py-0 px-1 border" onclick="copyUserPass('${escHtml(u.password_plain)}')" title="คัดลอกรหัสผ่าน"><i class="bi bi-clipboard"></i></button>
+           </div>`
+        : '<span class="text-muted" style="font-size:0.75rem;">รหัสเก่า (กดแก้ไขเพื่อตั้งใหม่)</span>';
       return `<tr>
         <td class="fw-semibold">${escHtml(u.username)}</td>
+        <td>${passCell}</td>
         <td>${escHtml(u.full_name)}</td>
         <td><span class="badge bg-indigo-soft">${escHtml(u.role)}</span></td>
         <td>${escHtml(u.group_name || '-')}</td>
@@ -2990,6 +3012,10 @@ function openUserModal(userId = '') {
   document.getElementById('u_id').value = u ? u.user_id : '';
   document.getElementById('u_username').value = u ? u.username : '';
   document.getElementById('u_password').value = '';
+  const hintEl = document.getElementById('u_current_pass_hint');
+  if (hintEl) {
+    hintEl.textContent = (u && u.password_plain) ? 'รหัสผ่านปัจจุบัน: ' + u.password_plain : (u ? 'ยังไม่พบรหัสเดิม (ตั้งรหัสใหม่ด้านบนได้ทันที)' : '');
+  }
   document.getElementById('u_fullname').value = u ? u.full_name : '';
   document.getElementById('u_role').value = u ? u.role : 'TEACHER';
   setStudyGroupValue('u', u ? (u.group_name || '') : '');
