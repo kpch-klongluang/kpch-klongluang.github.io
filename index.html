@@ -6,7 +6,7 @@
   <title>ระบบ กพช. ออนไลน์ | สกร.ระดับอำเภอคลองหลวง</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261221a">
+  <link rel="stylesheet" href="style.css?v=20261221c">
 </head>
 <body>
 
@@ -1024,154 +1024,183 @@
     </div>
   </div>
 
-  <!-- ==================== WORD-LIKE PRINT PREVIEW & EDITOR MODAL ==================== -->
+  <!-- ==================== 2-COLUMN WORD-LIKE PRINT PREVIEW (LEFT CONTROLS / RIGHT FULL A4 PAPER) ==================== -->
   <div class="modal fade no-print" id="printPreviewModal" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-fullscreen">
-      <div class="modal-content border-0">
-        <!-- Top Action Header -->
-        <div class="modal-header bg-dark text-white py-2 px-3 flex-wrap gap-2">
+      <div class="modal-content border-0 d-flex flex-column" style="height: 100vh; overflow: hidden;">
+        <!-- Compact Top Header -->
+        <div class="modal-header bg-dark text-white py-2 px-3 flex-wrap gap-2 flex-shrink-0">
           <div class="d-flex align-items-center gap-2 min-w-0">
-            <i class="bi bi-file-earmark-word-fill text-info fs-5"></i>
+            <span class="badge bg-warning text-dark fw-bold px-2 py-1">สกร.</span>
             <div class="min-w-0">
-              <h6 class="modal-title fw-bold mb-0 text-truncate" id="ppModalTitle">ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์ (โหมดแก้ไขเสมือน Word)</h6>
-              <div class="d-flex align-items-center gap-2">
-                <span id="ppLayoutLockBadge" class="badge bg-success bg-opacity-75" style="font-size: 0.7rem;">ใช้รูปแบบมาตรฐาน (ล็อกไม่ขยับ)</span>
-                <span class="text-white-50 d-none d-md-inline" style="font-size: 0.72rem;">คลิกแก้ข้อความในกระดาษได้ทุกตำแหน่งโดยตรง</span>
+              <h6 class="modal-title fw-bold mb-0 text-truncate" id="ppModalTitle">ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์</h6>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span id="ppLayoutLockBadge" class="badge bg-success" style="font-size: 0.7rem;">ล็อคฟอร์มที่บันทึกแล้ว</span>
+                <span id="ppPaperSummary" class="text-white-50" style="font-size: 0.72rem;">ตัวอย่างกระดาษ A4</span>
               </div>
             </div>
           </div>
-          <div class="d-flex flex-wrap align-items-center gap-1 ms-auto">
-            <button type="button" class="btn btn-outline-light btn-sm" onclick="resetPreviewToStandard()" title="คืนค่าระยะขอบและข้อความเดิม"><i class="bi bi-arrow-counterclockwise me-1"></i>คืนค่ามาตรฐาน</button>
-            <button type="button" id="btnSaveAdminPrintLayout" class="btn btn-warning btn-sm fw-semibold text-dark" onclick="saveAdminPrintLayout()" title="บันทึกค่าหน้ากระดาษนี้ให้ทุกเครื่องใช้งานเหมือนกัน"><i class="bi bi-lock-fill me-1"></i>บันทึกฟอร์มมาตรฐานทุกเครื่อง</button>
-            <button type="button" class="btn btn-outline-info btn-sm" onclick="exportWordFromPreviewModal()"><i class="bi bi-file-earmark-word me-1"></i>โหลด .DOC</button>
-            <button type="button" class="btn btn-success btn-sm fw-semibold px-3" onclick="printFromPreviewModal()"><i class="bi bi-printer-fill me-1"></i>สั่งพิมพ์ (A4)</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+
+          <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+            <div class="d-none d-md-flex align-items-center gap-2 bg-secondary bg-opacity-25 rounded-3 px-2 py-1 small">
+              <span>ซูม:</span>
+              <input type="range" id="ppZoomRange" class="form-range" style="width: 90px;" min="50" max="130" value="95" oninput="adjustPreviewZoom(this.value / 100)">
+              <span id="ppZoomLabel" class="fw-bold text-info" style="min-width: 36px;">95%</span>
+            </div>
+            <button type="button" id="btnSaveAdminPrintLayout" class="btn btn-success btn-sm fw-semibold px-3" onclick="saveAdminPrintLayout()" title="บันทึกรูปแบบหน้ากระดาษนี้ให้ทุกเครื่องใช้งานเหมือนกัน">
+              <i class="bi bi-lock-fill me-1"></i>บันทึกฟอร์ม (ล็อคทุกเครื่อง)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm fw-semibold px-3" onclick="exportWordFromPreviewModal()">
+              <i class="bi bi-file-earmark-word me-1"></i>โหลด .DOC
+            </button>
+            <button type="button" class="btn btn-info text-dark btn-sm fw-bold px-3" onclick="printFromPreviewModal()">
+              <i class="bi bi-printer-fill me-1"></i>พิมพ์ (A4)
+            </button>
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">ปิด</button>
           </div>
         </div>
 
-        <!-- Word-like Ribbon Toolbar -->
-        <div class="word-ribbon border-bottom bg-light px-2 px-md-3 py-2">
-          <!-- Row 1: Text & Paragraph Editing -->
-          <div class="d-flex flex-wrap align-items-center gap-1 pb-2 mb-2 border-bottom">
-            <div class="btn-group btn-group-sm" role="group">
-              <button type="button" class="btn btn-outline-secondary" onclick="execWordCmd('undo')" title="ย้อนกลับ"><i class="bi bi-arrow-90deg-left"></i></button>
-              <button type="button" class="btn btn-outline-secondary" onclick="execWordCmd('redo')" title="ทำซ้ำ"><i class="bi bi-arrow-90deg-right"></i></button>
+        <!-- 2-Column Split Workspace -->
+        <div class="pp-split-workspace flex-grow-1">
+          <!-- LEFT: Controls Sidebar -->
+          <aside id="ppLeftControls" class="pp-left-sidebar bg-light border-end p-2 p-md-3">
+            <!-- Mode & Reset -->
+            <div class="d-grid gap-2 mb-3">
+              <button type="button" id="btnToggleWordUnlock" class="btn btn-warning text-dark btn-sm fw-bold rounded-3" onclick="toggleFreeWordMode()">
+                <i class="bi bi-unlock-fill me-1"></i>กำลังแก้ไขได้อิสระทั้งหน้า (คลิกแก้ในกระดาษได้เลย)
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm rounded-3" onclick="resetPreviewToStandard()">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>ล้างการจัดหน้ากลับค่าเดิม
+              </button>
             </div>
 
-            <select id="ppFontFamily" class="form-select form-select-sm w-auto" onchange="execWordFontFamily(this.value)" title="ฟอนต์เฉพาะส่วนที่เลือก">
-              <option value="TH SarabunPSK">TH SarabunPSK</option>
-              <option value="TH Sarabun New">TH Sarabun New</option>
-              <option value="Sarabun">Sarabun</option>
-            </select>
+            <!-- 1. Free Word & Block Nudging -->
+            <div id="wordFreeToolbar" class="pp-sidebar-card mb-3">
+              <div class="pp-sidebar-title"><i class="bi bi-fonts text-primary me-1"></i>จัดข้อความและขยับตำแหน่งอิสระ</div>
 
-            <select id="ppSelFontSize" class="form-select form-select-sm w-auto" onchange="applySelectionFontSize(this.value)" title="ขนาดตัวอักษรเฉพาะข้อความที่คลุมดำ">
-              <option value="">ขนาดข้อความ...</option>
-              <option value="12pt">12 pt</option>
-              <option value="14pt">14 pt</option>
-              <option value="15pt">15 pt</option>
-              <option value="16pt">16 pt (มาตรฐาน)</option>
-              <option value="18pt">18 pt</option>
-              <option value="20pt">20 pt</option>
-              <option value="22pt">22 pt</option>
-              <option value="24pt">24 pt</option>
-              <option value="28pt">28 pt</option>
-              <option value="29pt">29 pt (หัวบันทึก)</option>
-            </select>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-dark fw-bold" onmousedown="event.preventDefault()" onclick="execWordCmd('bold')" title="ตัวหนา">B</button>
+                  <button type="button" class="btn btn-outline-dark fst-italic" onmousedown="event.preventDefault()" onclick="execWordCmd('italic')" title="ตัวเอียง">I</button>
+                  <button type="button" class="btn btn-outline-dark text-decoration-underline" onmousedown="event.preventDefault()" onclick="execWordCmd('underline')" title="ขีดเส้นใต้">U</button>
+                  <button type="button" class="btn btn-outline-dark text-decoration-line-through" onmousedown="event.preventDefault()" onclick="execWordCmd('strikeThrough')" title="ขีดฆ่า">S</button>
+                </div>
+                <div class="btn-group btn-group-sm ms-auto">
+                  <button type="button" class="btn btn-outline-secondary" onmousedown="event.preventDefault()" onclick="execWordCmd('undo')" title="ย้อนกลับ"><i class="bi bi-arrow-90deg-left"></i></button>
+                  <button type="button" class="btn btn-outline-secondary" onmousedown="event.preventDefault()" onclick="execWordCmd('redo')" title="ทำซ้ำ"><i class="bi bi-arrow-90deg-right"></i></button>
+                </div>
+              </div>
 
-            <div class="btn-group btn-group-sm" role="group">
-              <button type="button" class="btn btn-outline-dark fw-bold" onclick="execWordCmd('bold')" title="ตัวหนา">B</button>
-              <button type="button" class="btn btn-outline-dark fst-italic" onclick="execWordCmd('italic')" title="ตัวเอียง">I</button>
-              <button type="button" class="btn btn-outline-dark text-decoration-underline" onclick="execWordCmd('underline')" title="ขีดเส้นใต้">U</button>
-              <button type="button" class="btn btn-outline-dark text-decoration-line-through" onclick="execWordCmd('strikeThrough')" title="ขีดฆ่า">S</button>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="execWordCmd('justifyLeft')">ซ้าย</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="execWordCmd('justifyCenter')">กลาง</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="execWordCmd('justifyRight')">ขวา</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="execWordCmd('justifyFull')">เต็มแนว</button>
+                <button type="button" class="btn btn-primary btn-sm" onmousedown="event.preventDefault()" onclick="applyBlockJustifyAll()">กระจายเต็มบรรทัด</button>
+              </div>
+
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockLeft(-0.3)">← ซ้าย</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockLeft(0.3)">→ ขวา</button>
+                <button type="button" class="btn btn-outline-warning text-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockIndent(-0.5)">← ย่อหน้า</button>
+                <button type="button" class="btn btn-outline-warning text-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockIndent(0.5)">→ ย่อหน้า</button>
+                <button type="button" class="btn btn-warning text-dark btn-sm fw-semibold" onmousedown="event.preventDefault()" onclick="setBlockIndent(2.5)">ย่อหน้า 2.5ซม.</button>
+              </div>
+
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockTop(-2)">↑ ย้ายขึ้น</button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockTop(2)">↓ ย้ายลง</button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockBottom(-2)">↑ ชิดขึ้น</button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockBottom(2)">↓ ห่างลง</button>
+                <button type="button" class="btn btn-outline-info text-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockLineHeight(-0.05)">บรรทัดจุดนี้ -</button>
+                <button type="button" class="btn btn-outline-info text-dark btn-sm" onmousedown="event.preventDefault()" onclick="nudgeBlockLineHeight(0.05)">บรรทัดจุดนี้ +</button>
+              </div>
+
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="insertTabAtCursor()">+ Tab</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="insertBlankLineAtCursor()">+ บรรทัด</button>
+                <button type="button" class="btn btn-outline-dark btn-sm fw-semibold" onmousedown="event.preventDefault()" onclick="insertPageBreakAtCursor()">+ หน้า A4</button>
+              </div>
+
+              <!-- Compression & Scaling -->
+              <div class="border-top pt-2 mt-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                  <span class="small fw-bold text-secondary">บีบอัดอักษร / ขนาดเฉพาะจุด</span>
+                  <span id="ppLetterSpacingBadge" class="badge bg-light text-primary border">ช่องไฟ: ปกติ</span>
+                </div>
+                <div class="d-flex flex-wrap gap-1 mb-1">
+                  <button type="button" class="btn btn-indigo-solid btn-sm" onmousedown="event.preventDefault()" onclick="adjustLetterSpacing(-0.15)">บีบอัด (-ช่องไฟ)</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="adjustLetterSpacing(0.15)">คลายอัด (+ช่องไฟ)</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="adjustFontSizeDelta(-0.5)">A-</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="adjustFontSizeDelta(0.5)">A+</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="resetSelectionFormat()">↺ ปกติจุดนี้</button>
+                </div>
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" class="btn btn-success btn-sm fw-semibold flex-fill" onmousedown="event.preventDefault()" onclick="normalizeAllFontsOnPage()">อักษรเท่ากันทั้งหน้า</button>
+                  <button type="button" class="btn btn-purple-solid btn-sm fw-semibold flex-fill" onmousedown="event.preventDefault()" onclick="justifyAllParagraphsOnPage()">เต็มแนวทุกย่อหน้า</button>
+                </div>
+              </div>
+
+              <!-- Table Controls -->
+              <div class="border-top pt-2 mt-2">
+                <div class="small fw-bold text-secondary mb-1">ปรับตาราง (คลิกในตารางก่อน)</div>
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" class="btn btn-outline-success btn-sm" onmousedown="event.preventDefault()" onclick="tableAddRow()">+ แถว</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm" onmousedown="event.preventDefault()" onclick="tableDeleteRow()">- ลบแถว</button>
+                  <button type="button" class="btn btn-outline-success btn-sm" onmousedown="event.preventDefault()" onclick="tableAddCol()">+ คอลัมน์</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm" onmousedown="event.preventDefault()" onclick="tableDeleteCol()">- ลบคอลัมน์</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="tableColWidthDelta(20)">↔ +กว้าง</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="tableColWidthDelta(-20)">↔ -แคบ</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="tableCellPadDelta(2)">↕ +โปร่ง</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onmousedown="event.preventDefault()" onclick="tableCellPadDelta(-2)">↕ -กระชับ</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="tableToggleBorders()">▦ เส้นขอบ</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="insertNewTableAtCursor()">+ แทรกตาราง</button>
+                </div>
+              </div>
             </div>
 
-            <div class="btn-group btn-group-sm" role="group">
-              <button type="button" class="btn btn-outline-dark" onclick="execWordCmd('justifyLeft')" title="ชิดซ้าย"><i class="bi bi-text-left"></i></button>
-              <button type="button" class="btn btn-outline-dark" onclick="execWordCmd('justifyCenter')" title="กึ่งกลาง"><i class="bi bi-text-center"></i></button>
-              <button type="button" class="btn btn-outline-dark" onclick="execWordCmd('justifyRight')" title="ชิดขวา"><i class="bi bi-text-right"></i></button>
-              <button type="button" class="btn btn-outline-dark" onclick="execWordCmd('justifyFull')" title="กระจายเต็มแนว"><i class="bi bi-justify"></i></button>
+            <!-- 2. Page Margins & Global Locked Layout -->
+            <div id="ppLayoutPanel" class="pp-sidebar-card">
+              <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
+                <div class="pp-sidebar-title mb-0"><i class="bi bi-sliders2 text-primary me-1"></i>ขอบกระดาษ &amp; ระยะห่างทั้งฉบับ</div>
+                <button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size:0.72rem;" onclick="applySarabunDefaults()">↺ ค่ามาตรฐาน</button>
+              </div>
+              <div class="row g-2 small">
+                <div class="col-6"><div class="pp-param-box"><label>ขนาดอักษร (pt)</label><input type="number" id="pp_font_size" class="form-control form-control-sm" step="0.5" min="10" max="24" value="16" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ระยะห่างบรรทัด</label><input type="number" id="pp_line_height" class="form-control form-control-sm" step="0.02" min="0.85" max="2.5" value="1.35" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ย่อหน้า (มม.)</label><input type="number" id="pp_indent_mm" class="form-control form-control-sm" step="1" min="0" max="50" value="25" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ห่างย่อหน้า (pt)</label><input type="number" id="pp_para_spacing" class="form-control form-control-sm" step="1" min="0" max="30" value="6" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ขอบบน (ซม.)</label><input type="number" id="pp_m_top" class="form-control form-control-sm" step="0.1" min="0.3" max="5" value="1.5" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ขอบล่าง (ซม.)</label><input type="number" id="pp_m_bottom" class="form-control form-control-sm" step="0.1" min="0.3" max="5" value="1.5" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ขอบซ้าย (ซม.)</label><input type="number" id="pp_m_left" class="form-control form-control-sm" step="0.1" min="0.3" max="5" value="2.0" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ขอบขวา (ซม.)</label><input type="number" id="pp_m_right" class="form-control form-control-sm" step="0.1" min="0.3" max="5" value="1.5" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ขนาดครุฑ (ซม.)</label><input type="number" id="pp_garuda_size" class="form-control form-control-sm" step="0.1" min="1.0" max="4.0" value="1.5" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ขอบในตาราง (px)</label><input type="number" id="pp_table_pad" class="form-control form-control-sm" step="1" min="1" max="18" value="4" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ช่องว่างลายเซ็น (pt)</label><input type="number" id="pp_sig_gap" class="form-control form-control-sm" step="1" min="4" max="80" value="24" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>เยื้องลงนาม (%)</label><input type="number" id="pp_sig_offset" class="form-control form-control-sm" step="1" min="0" max="60" value="38" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>เหนือหัวบันทึก (pt)</label><input type="number" id="pp_header_gap" class="form-control form-control-sm" step="1" min="0" max="40" value="8" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-6"><div class="pp-param-box"><label>ช่องไฟทั้งฉบับ (px)</label><input type="number" id="pp_letter_spacing" class="form-control form-control-sm" step="0.05" min="-1.5" max="2" value="0" oninput="onLayoutInputChanged()"></div></div>
+                <div class="col-12">
+                  <div class="pp-param-box">
+                    <div class="form-check mb-0">
+                      <input class="form-check-input" type="checkbox" id="pp_compress_closing" onchange="onLayoutInputChanged()">
+                      <label class="form-check-label fw-semibold mb-0" for="pp_compress_closing">บีบ "จึงเรียนมา..." ให้อยู่ใน 1 บรรทัด</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-muted mt-2" style="font-size: 0.72rem;">
+                <i class="bi bi-lightbulb text-warning me-1"></i>ตอนสั่งพิมพ์ใน Chrome กด <em>More settings → Margins: Default</em> เพื่อให้ขอบตรงเป๊ะ
+              </div>
             </div>
+          </aside>
 
-            <div class="btn-group btn-group-sm" role="group">
-              <button type="button" class="btn btn-outline-dark" onclick="execWordCmd('indent')" title="เพิ่มระยะเยื้อง"><i class="bi bi-text-indent-left"></i></button>
-              <button type="button" class="btn btn-outline-dark" onclick="execWordCmd('outdent')" title="ลดระยะเยื้อง"><i class="bi bi-text-indent-right"></i></button>
-            </div>
-
-            <select id="ppSelLineHeight" class="form-select form-select-sm w-auto" onchange="applySelectionLineHeight(this.value)" title="ระยะห่างบรรทัดเฉพาะย่อหน้าที่เคอร์เซอร์อยู่">
-              <option value="">ระยะบรรทัดเฉพาะจุด...</option>
-              <option value="1.0">1.0 เท่า</option>
-              <option value="1.15">1.15 เท่า</option>
-              <option value="1.25">1.25 เท่า</option>
-              <option value="1.35">1.35 เท่า</option>
-              <option value="1.5">1.5 เท่า</option>
-              <option value="1.8">1.8 เท่า</option>
-              <option value="2.0">2.0 เท่า</option>
-            </select>
-
-            <button type="button" class="btn btn-outline-primary btn-sm" onclick="insertPageBreakAtCursor()" title="แทรกการขึ้นหน้าใหม่ตรงตำแหน่งเคอร์เซอร์"><i class="bi bi-file-break me-1"></i>ขึ้นหน้าใหม่</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="execWordCmd('removeFormat')" title="ล้างการจัดรูปแบบที่เลือก"><i class="bi bi-eraser"></i></button>
-
-            <div class="ms-auto d-flex align-items-center gap-1">
-              <span class="small text-muted">ซูม:</span>
-              <select id="ppZoomSelect" class="form-select form-select-sm w-auto" onchange="adjustPreviewZoom(this.value)">
-                <option value="0.75">75%</option>
-                <option value="0.9">90%</option>
-                <option value="1" selected>100%</option>
-                <option value="1.15">115%</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Row 2: Page Margins & Global Locked Layout Controls -->
-          <div class="row g-2 align-items-center small">
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ขอบบน(ซม.):</label>
-              <input type="number" id="pp_m_top" class="form-control form-control-sm pp-num-input" step="0.1" min="0.3" max="5" value="1.5" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ขอบล่าง:</label>
-              <input type="number" id="pp_m_bottom" class="form-control form-control-sm pp-num-input" step="0.1" min="0.3" max="5" value="1.5" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ขอบซ้าย:</label>
-              <input type="number" id="pp_m_left" class="form-control form-control-sm pp-num-input" step="0.1" min="0.3" max="5" value="2.0" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ขอบขวา:</label>
-              <input type="number" id="pp_m_right" class="form-control form-control-sm pp-num-input" step="0.1" min="0.3" max="5" value="1.5" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ฟอนต์หลัก(pt):</label>
-              <input type="number" id="pp_font_size" class="form-control form-control-sm pp-num-input" step="0.5" min="10" max="24" value="16" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ระยะบรรทัด:</label>
-              <input type="number" id="pp_line_height" class="form-control form-control-sm pp-num-input" step="0.05" min="0.9" max="2.5" value="1.35" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ห่างย่อหน้า(px):</label>
-              <input type="number" id="pp_para_spacing" class="form-control form-control-sm pp-num-input" step="1" min="0" max="30" value="6" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">เยื้องย่อหน้า(ซม.):</label>
-              <input type="number" id="pp_indent_size" class="form-control form-control-sm pp-num-input" step="0.1" min="0" max="5" value="2.5" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ขนาดครุฑ(ซม.):</label>
-              <input type="number" id="pp_garuda_size" class="form-control form-control-sm pp-num-input" step="0.1" min="1.0" max="4.0" value="1.5" oninput="onLayoutInputChanged()">
-            </div>
-            <div class="col-6 col-sm-4 col-md-auto d-flex align-items-center gap-1">
-              <label class="text-nowrap fw-semibold mb-0">ขอบในตาราง(px):</label>
-              <input type="number" id="pp_table_pad" class="form-control form-control-sm pp-num-input" step="1" min="1" max="16" value="4" oninput="onLayoutInputChanged()">
-            </div>
-          </div>
-        </div>
-
-        <!-- Desk / A4 Paper Preview -->
-        <div class="modal-body word-desk p-3 p-md-4">
-          <div id="printPreviewZoomWrap" class="a4-zoom-wrap">
-            <div id="printPreviewPaper" class="a4-paper-preview shadow-lg">
-              <div id="printPreviewEditable" contenteditable="true" spellcheck="false"></div>
+          <!-- RIGHT: Full Height A4 Paper Workspace -->
+          <div class="word-desk flex-grow-1 p-3 p-md-4">
+            <div id="printPreviewZoomWrap" class="a4-zoom-wrap">
+              <div id="printPreviewPaper" class="a4-paper-preview shadow-lg">
+                <div id="printPreviewEditable" contenteditable="true" spellcheck="false"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1183,9 +1212,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="app.js?v=20261221b"></script>
-  <script src="print-editor.js?v=20261221b"></script>
-  <script src="effects.js?v=20261221"></script>
-</body>
+  <script src="app.js?v=20261221c"></script>
+  <script src="print-editor.js?v=20261221c"></script>
+  <script src="effects.js?v=20261221c"></script>
 </body>
 </html>
