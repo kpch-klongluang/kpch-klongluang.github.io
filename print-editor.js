@@ -23,11 +23,15 @@
   let currentOriginalHtml = '';
   let currentPreviewTitle = 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์';
   let currentDocFilename = 'kpch-document';
+  let currentOnPrintCallback = null;
   let previewModalInstance = null;
 
   window.__isPrintingFromPreview = false;
 
-  // 1. Apply Layout to CSS Variables + Dynamic @page rule
+  window.getActivePrintLayout = function () {
+    return { ...activePrintLayout };
+  };
+
   function applyPrintLayoutStyles(layout) {
     const cfg = { ...PRINT_LAYOUT_DEFAULT, ...(layout || {}) };
     const root = document.documentElement;
@@ -96,7 +100,6 @@
     };
   }
 
-  // 2. Load Saved Locked Print Layout (Server Config first -> localStorage fallback)
   window.loadSavedPrintLayout = function (remoteConfigObj) {
     let loaded = null;
     if (remoteConfigObj && typeof remoteConfigObj === 'object') {
@@ -142,7 +145,10 @@
   }
 
   function isCurrentUserAdmin() {
-    if (window.currentUser && window.currentUser.role === 'ADMIN') return true;
+    if (typeof window.getKPCHCurrentUser === 'function') {
+      const u = window.getKPCHCurrentUser();
+      if (u && u.role === 'ADMIN') return true;
+    }
     const adminNav = document.getElementById('sidebarAdminNav');
     if (adminNav && adminNav.style.display !== 'none') return true;
     return false;
@@ -154,12 +160,12 @@
     btn.style.display = isCurrentUserAdmin() ? 'inline-block' : 'none';
   }
 
-  // 3. Open Word-like Print Preview Modal
   window.openPrintPreviewModal = function (htmlContent, options) {
     const opts = options || {};
     currentOriginalHtml = htmlContent || '';
     currentPreviewTitle = opts.title || 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์ (โหมดแก้ไขเสมือน Word)';
     currentDocFilename = opts.filename || 'kpch-document';
+    currentOnPrintCallback = typeof opts.onPrint === 'function' ? opts.onPrint : null;
 
     window.loadSavedPrintLayout();
     syncToolbarInputsFromLayout(activePrintLayout);
@@ -188,38 +194,38 @@
     }
   };
 
-  // Sample template when Admin opens layout setup from Settings
   window.openPrintLayoutSettingsPreview = function () {
+    const gUrl = window.GARUDA_URL || 'garuda.png';
     const sampleHtml = `
       <div class="memo-page">
         <div class="memo-header">
-          <img src="garuda.png" class="memo-garuda" alt="ครุฑ" onerror="this.style.visibility='hidden'">
+          <img src="${gUrl}" class="memo-garuda" alt="ครุฑ" onerror="this.style.visibility='hidden'">
           <div class="memo-title">บันทึกข้อความ</div>
         </div>
-        <div class="memo-field"><strong>ส่วนราชการ</strong> ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
-        <div class="memo-field"><strong>ที่</strong> ศธ 07058.02/ ............ &nbsp;&nbsp;&nbsp; <strong>วันที่</strong> ........................................</div>
-        <div class="memo-field"><strong>เรื่อง</strong> ขออนุมัติดำเนินโครงการกิจกรรมพัฒนาคุณภาพชีวิต (กพช.)</div>
+        <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
+        <div class="memo-field"><b>ที่</b> &nbsp; ศธ 07058.02/ ............ &nbsp;&nbsp;&nbsp; <b>วันที่</b> &nbsp; ........................................</div>
+        <div class="memo-field"><b>เรื่อง</b> &nbsp; ตัวอย่างการจัดหน้ารูปแบบมาตรฐานทุกเครื่อง</div>
         <div class="memo-divider"></div>
-        <div class="memo-field"><strong>เรียน</strong> ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
-        <p class="memo-indent">
-          ตัวอย่างการจัดหน้ามาตรฐานสำหรับทุกเครื่อง สามารถปรับระยะขอบบน-ล่าง-ซ้าย-ขวา ขนาดตัวอักษร ระยะห่างบรรทัด ย่อหน้า และขนาดตราครุฑได้จากแถบเครื่องมือด้านบน จากนั้นกดปุ่ม <strong>"บันทึกฟอร์มมาตรฐานทุกเครื่อง"</strong> เพื่อล็อกให้ทุกเครื่องพิมพ์ตรงกัน
-        </p>
+        <div class="memo-field"><b>เรียน</b> &nbsp; ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
+        <div class="memo-indent">
+          ปรับระยะขอบบน-ล่าง-ซ้าย-ขวา ขนาดตัวอักษร ระยะห่างบรรทัด ย่อหน้า และขนาดตราครุฑจากแถบด้านบน แล้วกดปุ่ม <b>"บันทึกฟอร์มมาตรฐานทุกเครื่อง"</b> เพื่อให้เครื่องครูทุกเครื่องดึงระยะเดียวกันไปพิมพ์โดยไม่ขยับ
+        </div>
         <table class="doc-table">
           <thead>
             <tr><th width="10%">ที่</th><th width="30%">รหัสนักศึกษา</th><th>ชื่อ - นามสกุล</th><th width="20%">ชั่วโมง</th></tr>
           </thead>
           <tbody>
-            <tr><td class="text-center">1</td><td class="text-center">6900000001</td><td>ตัวอย่าง นักศึกษาคนที่ 1</td><td class="text-center">25</td></tr>
+            <tr><td style="text-align:center;">1</td><td style="text-align:center;">6900000001</td><td>ตัวอย่าง นักศึกษาคนที่ 1</td><td style="text-align:center;">25</td></tr>
           </tbody>
         </table>
       </div>
     `;
     window.openPrintPreviewModal(sampleHtml, {
-      title: 'ตั้งค่ารูปแบบหน้ากระดาษและระยะขอบมาตรฐาน (สำหรับ Admin)'
+      title: 'ตั้งค่ารูปแบบหน้ากระดาษและระยะขอบมาตรฐาน (สำหรับ Admin)',
+      filename: 'KPCH_Layout_Sample'
     });
   };
 
-  // 4. Live Toolbar Controls
   window.onLayoutInputChanged = function () {
     activePrintLayout = readLayoutFromToolbarInputs();
     applyPrintLayoutStyles(activePrintLayout);
@@ -243,9 +249,9 @@
       return;
     }
     const newLayout = readLayoutFromToolbarInputs();
-    const now = new Date();
-    newLayout.updatedAt = now.toLocaleString('th-TH');
-    newLayout.updatedBy = (window.currentUser && window.currentUser.fullname) ? window.currentUser.fullname : 'ADMIN';
+    const u = typeof window.getKPCHCurrentUser === 'function' ? window.getKPCHCurrentUser() : null;
+    newLayout.updatedAt = new Date().toLocaleString('th-TH');
+    newLayout.updatedBy = u ? (u.full_name || u.username || 'ADMIN') : 'ADMIN';
 
     lockedPrintLayout = { ...newLayout };
     activePrintLayout = { ...newLayout };
@@ -256,33 +262,30 @@
 
     applyPrintLayoutStyles(lockedPrintLayout);
 
-    // Sync to server if hook or SYSTEM_CONFIG api is wired in app.js
-    let syncedRemote = false;
-    try {
-      if (typeof window.saveGlobalPrintLayoutToServer === 'function') {
-        await window.saveGlobalPrintLayoutToServer(lockedPrintLayout);
-        syncedRemote = true;
-      } else if (typeof window.apiCall === 'function') {
-        await window.apiCall('savePrintLayoutConfig', { print_layout_config: JSON.stringify(lockedPrintLayout) });
-        syncedRemote = true;
+    if (typeof window.saveGlobalPrintLayoutToServer === 'function') {
+      try {
+        const res = await window.saveGlobalPrintLayoutToServer(lockedPrintLayout);
+        if (res && res.print_layout_config) {
+          lockedPrintLayout = { ...PRINT_LAYOUT_DEFAULT, ...res.print_layout_config };
+          activePrintLayout = { ...lockedPrintLayout };
+          localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(lockedPrintLayout));
+        }
+      } catch (err) {
+        Swal.fire('ซิงค์เซิร์ฟเวอร์ไม่สำเร็จ', err.message || 'กรุณาตรวจสอบการเชื่อมต่อ', 'error');
+        return;
       }
-    } catch (err) {
-      console.warn('Remote print layout sync failed, saved locally:', err);
     }
 
     updateLayoutBadge(true);
     Swal.fire({
       icon: 'success',
-      title: 'บันทึกรูปแบบฟอร์มมาตรฐานแล้ว',
-      text: syncedRemote
-        ? 'ทุกเครื่องที่เปิดใช้งานและกดรีเฟรชจะดึงรูปแบบหน้ากระดาษนี้ไปใช้อัตโนมัติ ไม่ขยับจนกว่าจะบันทึกใหม่'
-        : 'บันทึกในเครื่องนี้เรียบร้อยแล้ว (หากต้องการซิงค์ข้ามเครื่อง กรุณาเชื่อมต่อ API savePrintLayoutConfig ใน app.js)',
+      title: 'บันทึกรูปแบบฟอร์มมาตรฐานทุกเครื่องแล้ว',
+      text: 'ครูและทุกเครื่องจะใช้ระยะขอบ ฟอนต์ และเลย์เอาต์เดียวกันทั้งหมดจนกว่าแอดมินจะบันทึกใหม่',
       timer: 2600,
       showConfirmButton: false
     });
   };
 
-  // 5. Word-like Rich Text Commands
   window.execWordCmd = function (cmd, value) {
     const editable = document.getElementById('printPreviewEditable');
     if (editable) editable.focus();
@@ -359,7 +362,6 @@
     wrap.style.transform = `scale(${s})`;
   };
 
-  // 6. Print & Word Export from Preview Modal
   window.printFromPreviewModal = function () {
     const editable = document.getElementById('printPreviewEditable');
     const printContainer = document.getElementById('printOnlyContainer');
@@ -368,22 +370,56 @@
     applyPrintLayoutStyles(activePrintLayout);
     printContainer.innerHTML = editable.innerHTML;
 
-    window.__isPrintingFromPreview = true;
-    setTimeout(() => {
-      try {
-        window.print();
-      } finally {
-        setTimeout(() => {
-          window.__isPrintingFromPreview = false;
-        }, 400);
-      }
-    }, 100);
+    if (typeof currentOnPrintCallback === 'function') {
+      try { currentOnPrintCallback(); } catch (e) {}
+    }
+
+    const imgs = Array.from(printContainer.querySelectorAll('img'));
+    const waits = imgs.map(img => new Promise(resolve => {
+      if (img.complete) return resolve();
+      img.onload = resolve;
+      img.onerror = resolve;
+      setTimeout(resolve, 2500);
+    }));
+
+    Promise.all(waits).then(() => {
+      window.__isPrintingFromPreview = true;
+      setTimeout(() => {
+        try {
+          window.print();
+        } finally {
+          setTimeout(() => {
+            window.__isPrintingFromPreview = false;
+          }, 400);
+        }
+      }, 150);
+    });
   };
 
-  window.exportWordFromPreviewModal = function () {
+  window.exportWordFromPreviewModal = async function () {
     const editable = document.getElementById('printPreviewEditable');
     if (!editable) return;
+    if (typeof currentOnPrintCallback === 'function') {
+      try { currentOnPrintCallback(); } catch (e) {}
+    }
     const cfg = activePrintLayout;
+    const clone = editable.cloneNode(true);
+    const imgList = [];
+    const imgs = Array.from(clone.querySelectorAll('img'));
+    imgs.forEach((img, idx) => {
+      const src = img.getAttribute('src');
+      if (src) {
+        const cid = `preview_img_${idx}`;
+        imgList.push({ cid, url: src });
+        img.setAttribute('src', `cid:${cid}`);
+      }
+    });
+
+    if (typeof window.downloadWordMhtml === 'function') {
+      await window.downloadWordMhtml(currentDocFilename, clone.innerHTML, imgList);
+      return;
+    }
+
     const docHtml = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office"
             xmlns:w="urn:schemas-microsoft-com:office:word"
@@ -391,16 +427,8 @@
       <head>
         <meta charset="utf-8">
         <style>
-          @page {
-            size: A4;
-            margin: ${cfg.marginTop}cm ${cfg.marginRight}cm ${cfg.marginBottom}cm ${cfg.marginLeft}cm;
-          }
-          body, p, td, th, div {
-            font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif;
-            font-size: ${cfg.fontSize}pt;
-            line-height: ${cfg.lineHeight};
-            color: #000000;
-          }
+          @page { size: A4; margin: ${cfg.marginTop}cm ${cfg.marginRight}cm ${cfg.marginBottom}cm ${cfg.marginLeft}cm; }
+          body, p, td, th, div { font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif; font-size: ${cfg.fontSize}pt; line-height: ${cfg.lineHeight}; color: #000000; }
           table { border-collapse: collapse; width: 100%; }
           th, td { border: 1px solid #000000; padding: ${cfg.tablePad}px ${Math.max(4, Math.round(cfg.tablePad * 1.75))}px; }
           .memo-indent { text-indent: ${cfg.indentSize}cm; text-align: justify; }
@@ -424,7 +452,6 @@
     URL.revokeObjectURL(url);
   };
 
-  // 7. Intercept direct window.print() calls from legacy app.js to open Preview Editor first
   const _nativePrint = window.print.bind(window);
   window.print = function () {
     if (window.__isPrintingFromPreview) {
@@ -440,23 +467,20 @@
     return _nativePrint();
   };
 
-  // 8. Global Refresh Button Handler (no full browser reload needed)
   window.refreshAppEverything = async function (btnEl) {
     const icon = btnEl ? btnEl.querySelector('i') : null;
     if (icon) icon.classList.add('spin-refreshing');
     if (btnEl) btnEl.disabled = true;
 
     try {
+      if (typeof window.loadPublicData === 'function') {
+        await window.loadPublicData();
+      }
+      if (typeof window.loadDashboardData === 'function' && typeof window.getKPCHCurrentUser === 'function' && window.getKPCHCurrentUser()) {
+        await window.loadDashboardData(true);
+      }
       if (typeof window.checkSystemStatusNow === 'function') {
-        await window.checkSystemStatusNow(true);
-      }
-      if (typeof window.loadPublicConfig === 'function') {
-        await window.loadPublicConfig();
-      } else if (typeof window.initApp === 'function') {
-        await window.initApp();
-      }
-      if (typeof window.loadDashboardData === 'function' && window.currentUser) {
-        await window.loadDashboardData();
+        await window.checkSystemStatusNow(false);
       }
       window.loadSavedPrintLayout();
 
@@ -478,7 +502,6 @@
     }
   };
 
-  // Initialize locked layout immediately on page load
   document.addEventListener('DOMContentLoaded', function () {
     window.loadSavedPrintLayout();
   });
