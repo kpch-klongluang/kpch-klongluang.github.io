@@ -1,6 +1,6 @@
-/* ==================== print-editor.js ==================== */
+/* ==================== print-editor.js (Word-like Free Editor + Global Lock) ==================== */
 (function () {
-  const STORAGE_KEY_LAYOUT = 'kpch_locked_print_layout_v1';
+  const STORAGE_KEY_LAYOUT = 'kpch_locked_print_layout_v2';
 
   const PRINT_LAYOUT_DEFAULT = {
     marginTop: 1.5,
@@ -9,10 +9,16 @@
     marginLeft: 2.0,
     fontSize: 16,
     lineHeight: 1.35,
-    paraSpacing: 6,
+    indentMm: 25,
     indentSize: 2.5,
+    paraSpacing: 6,
     garudaSize: 1.5,
     tablePad: 4,
+    sigGapPt: 24,
+    sigOffsetPct: 38,
+    headerGapPt: 8,
+    letterSpacingPx: 0,
+    compressClosing: false,
     fontFamily: "'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif",
     updatedAt: '',
     updatedBy: ''
@@ -24,7 +30,8 @@
   let currentPreviewTitle = 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์';
   let currentDocFilename = 'kpch-document';
   let currentOnPrintCallback = null;
-  let previewModalInstance = null;
+  let isFreeWordUnlocked = false;
+  let lastSavedRange = null;
 
   window.__isPrintingFromPreview = false;
 
@@ -32,8 +39,80 @@
     return { ...activePrintLayout };
   };
 
+  function saveCurrentSelection() {
+    const editable = document.getElementById('printPreviewEditable');
+    const sel = window.getSelection();
+    if (!editable || !sel || sel.rangeCount === 0) return;
+    const r = sel.getRangeAt(0);
+    if (editable.contains(r.commonAncestorContainer)) {
+      lastSavedRange = r.cloneRange();
+    }
+  }
+
+  function restoreLastSelection() {
+    if (!lastSavedRange) return null;
+    const sel = window.getSelection();
+    if (!sel) return null;
+    sel.removeAllRanges();
+    sel.addRange(lastSavedRange);
+    return lastSavedRange;
+  }
+
+  function getActiveEditableBlock() {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return null;
+    const sel = window.getSelection();
+    let node = sel && sel.rangeCount > 0 ? sel.anchorNode : (lastSavedRange ? lastSavedRange.startContainer : null);
+    while (node && node !== editable) {
+      if (node.nodeType === 1 && /^(P|DIV|LI|TD|TH|H[1-6])$/.test(node.tagName)) {
+        if (!node.classList.contains('memo-page') && !node.classList.contains('memo-header')) {
+          return node;
+        }
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function getActiveTableContext() {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return null;
+    const sel = window.getSelection();
+    let node = sel && sel.rangeCount > 0 ? sel.anchorNode : (lastSavedRange ? lastSavedRange.startContainer : null);
+    let cell = null;
+    let row = null;
+    let table = null;
+    while (node && node !== editable) {
+      if (node.nodeType === 1) {
+        if (!cell && (node.tagName === 'TD' || node.tagName === 'TH')) cell = node;
+        if (!row && node.tagName === 'TR') row = node;
+        if (!table && node.tagName === 'TABLE') { table = node; break; }
+      }
+      node = node.parentNode;
+    }
+    if (!table) return null;
+    return { table, row, cell };
+  }
+
+  function applyCompressClosingOption(enabled) {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    const blocks = editable.querySelectorAll('.memo-indent, p, div');
+    blocks.forEach(el => {
+      if (el.children.length === 0 || (el.classList && el.classList.contains('memo-indent'))) {
+        const txt = (el.textContent || '').trim();
+        if (txt.includes('จึงเรียนมา')) {
+          el.classList.toggle('pp-compress-line', !!enabled);
+        }
+      }
+    });
+  }
+
   function applyPrintLayoutStyles(layout) {
     const cfg = { ...PRINT_LAYOUT_DEFAULT, ...(layout || {}) };
+    const indentCm = cfg.indentMm !== undefined ? (Number(cfg.indentMm) / 10) : Number(cfg.indentSize || 2.5);
+    cfg.indentSize = indentCm;
+
     const root = document.documentElement;
     root.style.setProperty('--p-margin-top', cfg.marginTop + 'cm');
     root.style.setProperty('--p-margin-right', cfg.marginRight + 'cm');
@@ -41,11 +120,15 @@
     root.style.setProperty('--p-margin-left', cfg.marginLeft + 'cm');
     root.style.setProperty('--p-font-size', cfg.fontSize + 'pt');
     root.style.setProperty('--p-line-height', String(cfg.lineHeight));
-    root.style.setProperty('--p-para-spacing', cfg.paraSpacing + 'px');
-    root.style.setProperty('--p-indent-size', cfg.indentSize + 'cm');
+    root.style.setProperty('--p-para-spacing', cfg.paraSpacing + 'pt');
+    root.style.setProperty('--p-indent-size', indentCm + 'cm');
     root.style.setProperty('--p-garuda-size', cfg.garudaSize + 'cm');
     root.style.setProperty('--p-table-pad-y', cfg.tablePad + 'px');
     root.style.setProperty('--p-table-pad-x', Math.max(4, Math.round(cfg.tablePad * 1.75)) + 'px');
+    root.style.setProperty('--p-sig-gap', cfg.sigGapPt + 'pt');
+    root.style.setProperty('--p-sig-offset', cfg.sigOffsetPct + '%');
+    root.style.setProperty('--p-header-gap', cfg.headerGapPt + 'pt');
+    root.style.setProperty('--p-letter-spacing', cfg.letterSpacingPx + 'px');
     root.style.setProperty('--p-font-family', cfg.fontFamily || PRINT_LAYOUT_DEFAULT.fontFamily);
 
     let styleTag = document.getElementById('dynamicPrintLayoutStyle');
@@ -60,6 +143,8 @@
         margin: ${cfg.marginTop}cm ${cfg.marginRight}cm ${cfg.marginBottom}cm ${cfg.marginLeft}cm;
       }
     `;
+
+    applyCompressClosingOption(!!cfg.compressClosing);
   }
 
   function syncToolbarInputsFromLayout(layout) {
@@ -67,16 +152,23 @@
       const el = document.getElementById(id);
       if (el) el.value = val;
     };
-    setVal('pp_m_top', layout.marginTop);
-    setVal('pp_m_bottom', layout.marginBottom);
-    setVal('pp_m_left', layout.marginLeft);
-    setVal('pp_m_right', layout.marginRight);
+    const indentMm = layout.indentMm !== undefined ? layout.indentMm : Math.round((layout.indentSize || 2.5) * 10);
     setVal('pp_font_size', layout.fontSize);
     setVal('pp_line_height', layout.lineHeight);
+    setVal('pp_indent_mm', indentMm);
     setVal('pp_para_spacing', layout.paraSpacing);
-    setVal('pp_indent_size', layout.indentSize);
+    setVal('pp_m_top', layout.marginTop);
+    setVal('pp_m_left', layout.marginLeft);
+    setVal('pp_m_right', layout.marginRight);
+    setVal('pp_m_bottom', layout.marginBottom);
     setVal('pp_garuda_size', layout.garudaSize);
     setVal('pp_table_pad', layout.tablePad);
+    setVal('pp_sig_gap', layout.sigGapPt ?? 24);
+    setVal('pp_sig_offset', layout.sigOffsetPct ?? 38);
+    setVal('pp_header_gap', layout.headerGapPt ?? 8);
+    setVal('pp_letter_spacing', layout.letterSpacingPx ?? 0);
+    const chk = document.getElementById('pp_compress_closing');
+    if (chk) chk.checked = !!layout.compressClosing;
   }
 
   function readLayoutFromToolbarInputs() {
@@ -85,18 +177,26 @@
       const v = el ? parseFloat(el.value) : NaN;
       return isNaN(v) ? fallback : v;
     };
+    const indentMm = num('pp_indent_mm', 25);
+    const chk = document.getElementById('pp_compress_closing');
     return {
       ...activePrintLayout,
-      marginTop: num('pp_m_top', PRINT_LAYOUT_DEFAULT.marginTop),
-      marginBottom: num('pp_m_bottom', PRINT_LAYOUT_DEFAULT.marginBottom),
-      marginLeft: num('pp_m_left', PRINT_LAYOUT_DEFAULT.marginLeft),
-      marginRight: num('pp_m_right', PRINT_LAYOUT_DEFAULT.marginRight),
       fontSize: num('pp_font_size', PRINT_LAYOUT_DEFAULT.fontSize),
       lineHeight: num('pp_line_height', PRINT_LAYOUT_DEFAULT.lineHeight),
+      indentMm: indentMm,
+      indentSize: indentMm / 10,
       paraSpacing: num('pp_para_spacing', PRINT_LAYOUT_DEFAULT.paraSpacing),
-      indentSize: num('pp_indent_size', PRINT_LAYOUT_DEFAULT.indentSize),
+      marginTop: num('pp_m_top', PRINT_LAYOUT_DEFAULT.marginTop),
+      marginLeft: num('pp_m_left', PRINT_LAYOUT_DEFAULT.marginLeft),
+      marginRight: num('pp_m_right', PRINT_LAYOUT_DEFAULT.marginRight),
+      marginBottom: num('pp_m_bottom', PRINT_LAYOUT_DEFAULT.marginBottom),
       garudaSize: num('pp_garuda_size', PRINT_LAYOUT_DEFAULT.garudaSize),
-      tablePad: num('pp_table_pad', PRINT_LAYOUT_DEFAULT.tablePad)
+      tablePad: num('pp_table_pad', PRINT_LAYOUT_DEFAULT.tablePad),
+      sigGapPt: num('pp_sig_gap', PRINT_LAYOUT_DEFAULT.sigGapPt),
+      sigOffsetPct: num('pp_sig_offset', PRINT_LAYOUT_DEFAULT.sigOffsetPct),
+      headerGapPt: num('pp_header_gap', PRINT_LAYOUT_DEFAULT.headerGapPt),
+      letterSpacingPx: num('pp_letter_spacing', PRINT_LAYOUT_DEFAULT.letterSpacingPx),
+      compressClosing: chk ? !!chk.checked : false
     };
   }
 
@@ -135,13 +235,21 @@
     const badge = document.getElementById('ppLayoutLockBadge');
     if (!badge) return;
     if (isLockedMatch) {
-      const info = lockedPrintLayout.updatedAt ? ` (บันทึกล่าสุด ${lockedPrintLayout.updatedAt})` : '';
-      badge.className = 'badge bg-success bg-opacity-75';
-      badge.textContent = 'ใช้รูปแบบมาตรฐานกลาง' + info;
+      const info = lockedPrintLayout.updatedAt ? ` (${lockedPrintLayout.updatedAt})` : '';
+      badge.className = 'badge bg-success-subtle text-success border border-success-subtle px-2 py-2 rounded-3';
+      badge.innerHTML = `<i class="bi bi-check2-square me-1"></i>ล็อคฟอร์มที่บันทึกแล้ว${info}`;
     } else {
-      badge.className = 'badge bg-warning text-dark';
-      badge.textContent = 'ปรับแต่งชั่วคราว (ยังไม่บันทึกเป็นค่ามาตรฐาน)';
+      badge.className = 'badge bg-warning-subtle text-dark border border-warning px-2 py-2 rounded-3';
+      badge.innerHTML = `<i class="bi bi-exclamation-circle me-1"></i>กำลังปรับแก้ (กด "บันทึกฟอร์ม" เพื่อล็อค)`;
     }
+  }
+
+  function updatePaperSummary() {
+    const el = document.getElementById('ppPaperSummary');
+    const editable = document.getElementById('printPreviewEditable');
+    if (!el || !editable) return;
+    const pages = Math.max(1, editable.querySelectorAll('.memo-page, .page-break-before, .word-manual-break').length + 1);
+    el.textContent = `ตัวอย่างกระดาษ A4 • ประมาณ ${pages} หน้า`;
   }
 
   function isCurrentUserAdmin() {
@@ -154,22 +262,47 @@
     return false;
   }
 
-  function updateAdminSaveButtonVisibility() {
-    const btn = document.getElementById('btnSaveAdminPrintLayout');
-    if (!btn) return;
-    btn.style.display = isCurrentUserAdmin() ? 'inline-block' : 'none';
+  function setFreeWordMode(unlocked) {
+    isFreeWordUnlocked = !!unlocked;
+    const editable = document.getElementById('printPreviewEditable');
+    const toolbar = document.getElementById('wordFreeToolbar');
+    const btn = document.getElementById('btnToggleWordUnlock');
+    if (editable) editable.setAttribute('contenteditable', isFreeWordUnlocked ? 'true' : 'false');
+    if (toolbar) toolbar.style.display = isFreeWordUnlocked ? 'block' : 'none';
+    if (btn) {
+      if (isFreeWordUnlocked) {
+        btn.className = 'btn btn-warning text-dark btn-sm fw-bold rounded-3';
+        btn.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>กำลังจัดอิสระทั้งหน้า (กดเพื่อล็อคกลับ)';
+      } else {
+        btn.className = 'btn btn-primary btn-sm fw-semibold rounded-3';
+        btn.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>ปลดล็อคจัดอิสระทั้งหน้า (เหมือน Word)';
+      }
+    }
   }
+
+  window.toggleFreeWordMode = function () {
+    setFreeWordMode(!isFreeWordUnlocked);
+    if (isFreeWordUnlocked) {
+      const editable = document.getElementById('printPreviewEditable');
+      if (editable) editable.focus();
+    }
+  };
+
+  window.toggleLayoutPanel = function () {
+    const panel = document.getElementById('ppLayoutPanel');
+    if (!panel) return;
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  };
 
   window.openPrintPreviewModal = function (htmlContent, options) {
     const opts = options || {};
     currentOriginalHtml = htmlContent || '';
-    currentPreviewTitle = opts.title || 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์ (โหมดแก้ไขเสมือน Word)';
+    currentPreviewTitle = opts.title || 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์';
     currentDocFilename = opts.filename || 'kpch-document';
     currentOnPrintCallback = typeof opts.onPrint === 'function' ? opts.onPrint : null;
 
     window.loadSavedPrintLayout();
     syncToolbarInputsFromLayout(activePrintLayout);
-    applyPrintLayoutStyles(activePrintLayout);
 
     const titleEl = document.getElementById('ppModalTitle');
     if (titleEl) titleEl.textContent = currentPreviewTitle;
@@ -179,18 +312,26 @@
       editable.innerHTML = currentOriginalHtml;
     }
 
-    const zoomEl = document.getElementById('ppZoomSelect');
-    if (zoomEl) {
-      zoomEl.value = '1';
-      window.adjustPreviewZoom('1');
+    applyPrintLayoutStyles(activePrintLayout);
+    updatePaperSummary();
+
+    const zoomRange = document.getElementById('ppZoomRange');
+    if (zoomRange) {
+      zoomRange.value = '90';
+      window.adjustPreviewZoom(0.9);
     }
 
-    updateAdminSaveButtonVisibility();
+    // Show Admin Lock button to Admin; allow teachers to adjust locally if needed
+    const saveBtn = document.getElementById('btnSaveAdminPrintLayout');
+    if (saveBtn) saveBtn.style.display = isCurrentUserAdmin() ? 'inline-block' : 'none';
+
+    setFreeWordMode(false);
+    const panel = document.getElementById('ppLayoutPanel');
+    if (panel) panel.style.display = 'block';
 
     const modalEl = document.getElementById('printPreviewModal');
     if (modalEl && window.bootstrap) {
-      previewModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
-      previewModalInstance.show();
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
   };
 
@@ -208,20 +349,14 @@
         <div class="memo-divider"></div>
         <div class="memo-field"><b>เรียน</b> &nbsp; ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
         <div class="memo-indent">
-          ปรับระยะขอบบน-ล่าง-ซ้าย-ขวา ขนาดตัวอักษร ระยะห่างบรรทัด ย่อหน้า และขนาดตราครุฑจากแถบด้านบน แล้วกดปุ่ม <b>"บันทึกฟอร์มมาตรฐานทุกเครื่อง"</b> เพื่อให้เครื่องครูทุกเครื่องดึงระยะเดียวกันไปพิมพ์โดยไม่ขยับ
+          ปรับระยะขอบบน-ล่าง-ซ้าย-ขวา ขนาดตัวอักษร ระยะห่างบรรทัด ย่อหน้า ระยะบล็อกลงนาม และขนาดตราครุฑจากแผงตั้งค่าด้านบน แล้วกดปุ่ม <b>"บันทึกฟอร์ม (ล็อคทุกเครื่อง)"</b> เพื่อให้ครูทุกเครื่องดึงค่าเดียวกันไปพิมพ์โดยไม่ขยับ
         </div>
-        <table class="doc-table">
-          <thead>
-            <tr><th width="10%">ที่</th><th width="30%">รหัสนักศึกษา</th><th>ชื่อ - นามสกุล</th><th width="20%">ชั่วโมง</th></tr>
-          </thead>
-          <tbody>
-            <tr><td style="text-align:center;">1</td><td style="text-align:center;">6900000001</td><td>ตัวอย่าง นักศึกษาคนที่ 1</td><td style="text-align:center;">25</td></tr>
-          </tbody>
-        </table>
+        <div class="memo-indent">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</div>
+        <div class="sig-center">ลงชื่อ..................................................<br>(ตัวอย่าง ครูประจำกลุ่ม)<br>ตำแหน่ง บรรณารักษ์ / ครูประจำกลุ่ม</div>
       </div>
     `;
     window.openPrintPreviewModal(sampleHtml, {
-      title: 'ตั้งค่ารูปแบบหน้ากระดาษและระยะขอบมาตรฐาน (สำหรับ Admin)',
+      title: 'ตั้งค่ารูปแบบหน้ากระดาษและระยะขอบมาตรฐาน (Admin)',
       filename: 'KPCH_Layout_Sample'
     });
   };
@@ -232,15 +367,44 @@
     updateLayoutBadge(false);
   };
 
+  window.applySarabunDefaults = function () {
+    const std = {
+      ...PRINT_LAYOUT_DEFAULT,
+      marginTop: 2.0,
+      marginRight: 2.0,
+      marginBottom: 2.0,
+      marginLeft: 2.5,
+      fontSize: 16,
+      lineHeight: 1.28,
+      indentMm: 25,
+      indentSize: 2.5,
+      paraSpacing: 6,
+      garudaSize: 1.5,
+      tablePad: 4,
+      sigGapPt: 24,
+      sigOffsetPct: 38,
+      headerGapPt: 8,
+      letterSpacingPx: 0,
+      compressClosing: false
+    };
+    activePrintLayout = std;
+    syncToolbarInputsFromLayout(std);
+    applyPrintLayoutStyles(std);
+    updateLayoutBadge(false);
+  };
+
   window.resetPreviewToStandard = function () {
     window.loadSavedPrintLayout();
     syncToolbarInputsFromLayout(lockedPrintLayout);
-    applyPrintLayoutStyles(lockedPrintLayout);
     const editable = document.getElementById('printPreviewEditable');
     if (editable && currentOriginalHtml) {
       editable.innerHTML = currentOriginalHtml;
     }
+    applyPrintLayoutStyles(lockedPrintLayout);
+    updatePaperSummary();
     updateLayoutBadge(true);
+    const badge = document.getElementById('ppLetterSpacingBadge');
+    if (badge) badge.textContent = 'ช่องไฟ: ปกติ';
   };
 
   window.saveAdminPrintLayout = async function () {
@@ -276,64 +440,94 @@
       }
     }
 
+    setFreeWordMode(false);
     updateLayoutBadge(true);
     Swal.fire({
       icon: 'success',
-      title: 'บันทึกรูปแบบฟอร์มมาตรฐานทุกเครื่องแล้ว',
-      text: 'ครูและทุกเครื่องจะใช้ระยะขอบ ฟอนต์ และเลย์เอาต์เดียวกันทั้งหมดจนกว่าแอดมินจะบันทึกใหม่',
+      title: 'ล็อคและบันทึกรูปแบบฟอร์มทุกเครื่องแล้ว',
+      text: 'ครูและทุกเครื่องจะใช้ระยะขอบ ฟอนต์ และเลย์เอาต์เดียวกันทั้งหมด ไม่ขยับจนกว่าแอดมินจะบันทึกใหม่',
       timer: 2600,
       showConfirmButton: false
     });
   };
 
+  // ==================== Word-like Text & Block Nudging Commands ====================
   window.execWordCmd = function (cmd, value) {
     const editable = document.getElementById('printPreviewEditable');
     if (editable) editable.focus();
+    restoreLastSelection();
     document.execCommand(cmd, false, value || null);
+    saveCurrentSelection();
   };
 
-  window.execWordFontFamily = function (fontName) {
+  window.applyBlockJustifyAll = function () {
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    blk.style.textAlign = 'justify';
+    blk.style.textAlignLast = 'justify';
+  };
+
+  window.nudgeBlockLeft = function (deltaCm) {
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    const cur = parseFloat(blk.dataset.nudgeLeftCm || '0') || 0;
+    const next = Math.round((cur + deltaCm) * 100) / 100;
+    blk.dataset.nudgeLeftCm = String(next);
+    blk.style.marginLeft = next + 'cm';
+  };
+
+  window.nudgeBlockIndent = function (deltaCm) {
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    const cur = blk.dataset.indentCm !== undefined
+      ? parseFloat(blk.dataset.indentCm)
+      : (blk.classList.contains('memo-indent') ? (activePrintLayout.indentSize || 2.5) : 0);
+    const next = Math.max(0, Math.round((cur + deltaCm) * 100) / 100);
+    blk.dataset.indentCm = String(next);
+    blk.style.textIndent = next + 'cm';
+  };
+
+  window.setBlockIndent = function (cmVal) {
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    blk.dataset.indentCm = String(cmVal);
+    blk.style.textIndent = cmVal + 'cm';
+  };
+
+  window.nudgeBlockBottom = function (deltaPx) {
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    const cur = parseFloat(blk.dataset.nudgeBottomPx || getComputedStyle(blk).marginBottom || '0') || 0;
+    const next = Math.max(0, cur + deltaPx);
+    blk.dataset.nudgeBottomPx = String(next);
+    blk.style.marginBottom = next + 'px';
+  };
+
+  window.nudgeBlockTop = function (deltaPx) {
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    const cur = parseFloat(blk.dataset.nudgeTopPx || getComputedStyle(blk).marginTop || '0') || 0;
+    const next = cur + deltaPx;
+    blk.dataset.nudgeTopPx = String(next);
+    blk.style.marginTop = next + 'px';
+  };
+
+  window.insertTabAtCursor = function () {
     const editable = document.getElementById('printPreviewEditable');
     if (!editable) return;
     editable.focus();
-    document.execCommand('fontName', false, fontName);
+    restoreLastSelection();
+    document.execCommand('insertHTML', false, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;');
+    saveCurrentSelection();
   };
 
-  window.applySelectionFontSize = function (ptVal) {
-    if (!ptVal) return;
-    const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
-      Swal.fire('กรุณาคลุมดำข้อความ', 'ลากคลุมข้อความที่ต้องการปรับขนาดก่อนเลือกขนาดตัวอักษร', 'info');
-      document.getElementById('ppSelFontSize').value = '';
-      return;
-    }
-    const range = sel.getRangeAt(0);
-    const span = document.createElement('span');
-    span.style.fontSize = ptVal;
-    try {
-      span.appendChild(range.extractContents());
-      range.insertNode(span);
-      sel.removeAllRanges();
-    } catch (e) {
-      console.error(e);
-    }
-    document.getElementById('ppSelFontSize').value = '';
-  };
-
-  window.applySelectionLineHeight = function (lhVal) {
-    if (!lhVal) return;
-    const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0) {
-      let node = sel.anchorNode;
-      while (node && node.id !== 'printPreviewEditable') {
-        if (node.nodeType === 1 && /^(P|DIV|TD|TH|LI|H[1-6])$/.test(node.tagName)) {
-          node.style.lineHeight = lhVal;
-          break;
-        }
-        node = node.parentNode;
-      }
-    }
-    document.getElementById('ppSelLineHeight').value = '';
+  window.insertBlankLineAtCursor = function () {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    editable.focus();
+    restoreLastSelection();
+    document.execCommand('insertHTML', false, '<div style="height:1em;">&nbsp;</div>');
+    saveCurrentSelection();
   };
 
   window.insertPageBreakAtCursor = function () {
@@ -353,13 +547,222 @@
     range.collapse(true);
     sel.removeAllRanges();
     sel.addRange(range);
+    updatePaperSummary();
   };
 
+  // ==================== Letter Spacing & Font Normalization ====================
+  window.adjustLetterSpacing = function (deltaPx) {
+    const sel = window.getSelection();
+    const badge = document.getElementById('ppLetterSpacingBadge');
+    if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+      const range = sel.getRangeAt(0);
+      const parent = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentNode;
+      if (parent && parent.dataset && parent.dataset.ppSpan === '1') {
+        const cur = parseFloat(parent.dataset.ls || '0') || 0;
+        const next = Math.round((cur + deltaPx) * 100) / 100;
+        parent.dataset.ls = String(next);
+        parent.style.letterSpacing = next + 'px';
+        if (badge) badge.textContent = `ช่องไฟ: ${next === 0 ? 'ปกติ' : next + 'px'}`;
+        return;
+      }
+      const span = document.createElement('span');
+      span.dataset.ppSpan = '1';
+      span.dataset.ls = String(deltaPx);
+      span.style.letterSpacing = deltaPx + 'px';
+      try {
+        span.appendChild(range.extractContents());
+        range.insertNode(span);
+        sel.removeAllRanges();
+        const r2 = document.createRange();
+        r2.selectNodeContents(span);
+        sel.addRange(r2);
+        saveCurrentSelection();
+        if (badge) badge.textContent = `ช่องไฟ: ${deltaPx}px`;
+      } catch (e) {}
+      return;
+    }
+
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    const cur = parseFloat(blk.dataset.ls || '0') || 0;
+    const next = Math.round((cur + deltaPx) * 100) / 100;
+    blk.dataset.ls = String(next);
+    blk.style.letterSpacing = next + 'px';
+    if (badge) badge.textContent = `ช่องไฟ: ${next === 0 ? 'ปกติ' : next + 'px'}`;
+  };
+
+  window.adjustFontSizeDelta = function (deltaPt) {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+      const range = sel.getRangeAt(0);
+      const parent = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentNode;
+      const basePt = parseFloat((parent && parent.dataset && parent.dataset.fs) || activePrintLayout.fontSize || 16);
+      const next = Math.max(8, Math.min(36, basePt + deltaPt));
+      if (parent && parent.dataset && parent.dataset.ppSpan === '1') {
+        parent.dataset.fs = String(next);
+        parent.style.fontSize = next + 'pt';
+        return;
+      }
+      const span = document.createElement('span');
+      span.dataset.ppSpan = '1';
+      span.dataset.fs = String(next);
+      span.style.fontSize = next + 'pt';
+      try {
+        span.appendChild(range.extractContents());
+        range.insertNode(span);
+        sel.removeAllRanges();
+      } catch (e) {}
+      return;
+    }
+
+    const blk = getActiveEditableBlock();
+    if (!blk) return;
+    const cur = parseFloat(blk.dataset.fs || activePrintLayout.fontSize || 16);
+    const next = Math.max(8, Math.min(36, cur + deltaPt));
+    blk.dataset.fs = String(next);
+    blk.style.fontSize = next + 'pt';
+  };
+
+  window.resetSelectionFormat = function () {
+    const badge = document.getElementById('ppLetterSpacingBadge');
+    const blk = getActiveEditableBlock();
+    if (blk) {
+      blk.style.letterSpacing = '';
+      blk.style.fontSize = '';
+      blk.style.marginLeft = '';
+      blk.style.marginTop = '';
+      blk.style.marginBottom = '';
+      blk.style.textIndent = '';
+      blk.style.textAlignLast = '';
+      delete blk.dataset.ls;
+      delete blk.dataset.fs;
+      delete blk.dataset.nudgeLeftCm;
+      delete blk.dataset.nudgeTopPx;
+      delete blk.dataset.nudgeBottomPx;
+      delete blk.dataset.indentCm;
+    }
+    if (badge) badge.textContent = 'ช่องไฟ: ปกติ';
+  };
+
+  window.normalizeAllFontsOnPage = function () {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    const baseSize = activePrintLayout.fontSize || 16;
+    editable.querySelectorAll('*').forEach(el => {
+      if (el.classList.contains('memo-title') || el.classList.contains('doc-title-center')) return;
+      if (el.tagName === 'TABLE' || el.closest('table')) return;
+      el.style.fontFamily = '';
+      if (el.style.fontSize && !el.closest('.memo-title')) {
+        el.style.fontSize = baseSize + 'pt';
+      }
+    });
+    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `ปรับอักษรเท่ากัน ${baseSize}pt ทั้งหน้าแล้ว`, showConfirmButton: false, timer: 1400 });
+  };
+
+  window.justifyAllParagraphsOnPage = function () {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    editable.querySelectorAll('.memo-indent, .doc-section-indent, p').forEach(el => {
+      el.style.textAlign = 'justify';
+    });
+    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'จัดเต็มแนวทุกย่อหน้าแล้ว', showConfirmButton: false, timer: 1400 });
+  };
+
+  // ==================== Table Manipulation Controls ====================
+  window.tableAddRow = function () {
+    const ctx = getActiveTableContext();
+    if (!ctx || !ctx.row) return Swal.fire('วางเคอร์เซอร์ในตารางก่อน', 'คลิกในช่องตารางที่ต้องการเพิ่มแถว', 'info');
+    const newRow = ctx.row.cloneNode(true);
+    newRow.querySelectorAll('td, th').forEach(c => { c.innerHTML = '&nbsp;'; });
+    ctx.row.parentNode.insertBefore(newRow, ctx.row.nextSibling);
+  };
+
+  window.tableDeleteRow = function () {
+    const ctx = getActiveTableContext();
+    if (!ctx || !ctx.row) return Swal.fire('วางเคอร์เซอร์ในตารางก่อน', 'คลิกในช่องตารางที่ต้องการลบแถว', 'info');
+    if (ctx.table.rows.length <= 1) return Swal.fire('ลบไม่ได้', 'ต้องเหลืออย่างน้อย 1 แถวในตาราง', 'warning');
+    ctx.row.remove();
+  };
+
+  window.tableAddCol = function () {
+    const ctx = getActiveTableContext();
+    if (!ctx) return Swal.fire('วางเคอร์เซอร์ในตารางก่อน', 'คลิกในช่องตารางที่ต้องการเพิ่มคอลัมน์', 'info');
+    const colIdx = ctx.cell ? ctx.cell.cellIndex : -1;
+    Array.from(ctx.table.rows).forEach((r, rIdx) => {
+      const tag = (rIdx === 0 && r.querySelector('th')) ? 'th' : 'td';
+      const newCell = document.createElement(tag);
+      newCell.innerHTML = '&nbsp;';
+      if (colIdx >= 0 && colIdx < r.cells.length - 1) {
+        r.insertBefore(newCell, r.cells[colIdx + 1]);
+      } else {
+        r.appendChild(newCell);
+      }
+    });
+  };
+
+  window.tableDeleteCol = function () {
+    const ctx = getActiveTableContext();
+    if (!ctx || !ctx.cell) return Swal.fire('วางเคอร์เซอร์ในตารางก่อน', 'คลิกในคอลัมน์ที่ต้องการลบ', 'info');
+    const colIdx = ctx.cell.cellIndex;
+    if (ctx.row && ctx.row.cells.length <= 1) return Swal.fire('ลบไม่ได้', 'ต้องเหลืออย่างน้อย 1 คอลัมน์', 'warning');
+    Array.from(ctx.table.rows).forEach(r => {
+      if (r.cells[colIdx]) r.deleteCell(colIdx);
+    });
+  };
+
+  window.tableColWidthDelta = function (deltaPx) {
+    const ctx = getActiveTableContext();
+    if (!ctx || !ctx.cell) return Swal.fire('วางเคอร์เซอร์ในตารางก่อน', 'คลิกในคอลัมน์ที่ต้องการปรับความกว้าง', 'info');
+    const colIdx = ctx.cell.cellIndex;
+    const curW = ctx.cell.getBoundingClientRect().width;
+    const nextW = Math.max(28, Math.round(curW + deltaPx));
+    Array.from(ctx.table.rows).forEach(r => {
+      if (r.cells[colIdx]) r.cells[colIdx].style.width = nextW + 'px';
+    });
+  };
+
+  window.tableCellPadDelta = function (deltaPx) {
+    const ctx = getActiveTableContext();
+    if (!ctx) return Swal.fire('วางเคอร์เซอร์ในตารางก่อน', 'คลิกในตารางที่ต้องการปรับความโปร่ง/กระชับ', 'info');
+    const cur = parseFloat(ctx.table.dataset.cellPad || activePrintLayout.tablePad || 4);
+    const next = Math.max(1, Math.min(20, cur + deltaPx));
+    ctx.table.dataset.cellPad = String(next);
+    ctx.table.querySelectorAll('th, td').forEach(c => {
+      c.style.padding = `${next}px ${Math.max(4, Math.round(next * 1.75))}px`;
+    });
+  };
+
+  window.tableToggleBorders = function () {
+    const ctx = getActiveTableContext();
+    if (!ctx) return Swal.fire('วางเคอร์เซอร์ในตารางก่อน', 'คลิกในตารางที่ต้องการซ่อน/แสดงเส้นขอบ', 'info');
+    const noBorder = ctx.table.dataset.noBorder === '1';
+    ctx.table.dataset.noBorder = noBorder ? '0' : '1';
+    ctx.table.querySelectorAll('th, td').forEach(c => {
+      c.style.setProperty('border', noBorder ? '1px solid #000000' : 'none', 'important');
+    });
+  };
+
+  window.insertNewTableAtCursor = function () {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    editable.focus();
+    restoreLastSelection();
+    const tblHtml = `
+      <table class="doc-table" style="width:100%; border-collapse:collapse; margin:8px 0;">
+        <thead><tr><th>หัวข้อ 1</th><th>หัวข้อ 2</th><th>หัวข้อ 3</th></tr></thead>
+        <tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody>
+      </table><p>&nbsp;</p>`;
+    document.execCommand('insertHTML', false, tblHtml);
+    saveCurrentSelection();
+  };
+
+  // ==================== Zoom, Print & Word Export ====================
   window.adjustPreviewZoom = function (scale) {
     const wrap = document.getElementById('printPreviewZoomWrap');
-    if (!wrap) return;
-    const s = parseFloat(scale) || 1;
-    wrap.style.transform = `scale(${s})`;
+    const lbl = document.getElementById('ppZoomLabel');
+    const s = Math.max(0.4, Math.min(1.5, parseFloat(scale) || 1));
+    if (wrap) wrap.style.transform = `scale(${s})`;
+    if (lbl) lbl.textContent = Math.round(s * 100) + '%';
   };
 
   window.printFromPreviewModal = function () {
@@ -452,6 +855,7 @@
     URL.revokeObjectURL(url);
   };
 
+  // ==================== Intercept legacy window.print() ====================
   const _nativePrint = window.print.bind(window);
   window.print = function () {
     if (window.__isPrintingFromPreview) {
@@ -460,13 +864,14 @@
     const container = document.getElementById('printOnlyContainer');
     if (container && container.innerHTML && container.innerHTML.trim() !== '') {
       window.openPrintPreviewModal(container.innerHTML, {
-        title: 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์ (โหมดแก้ไขเสมือน Word)'
+        title: 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์'
       });
       return;
     }
     return _nativePrint();
   };
 
+  // ==================== Global Refresh Button Handler ====================
   window.refreshAppEverything = async function (btnEl) {
     const icon = btnEl ? btnEl.querySelector('i') : null;
     if (icon) icon.classList.add('spin-refreshing');
@@ -504,5 +909,10 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     window.loadSavedPrintLayout();
+    const editable = document.getElementById('printPreviewEditable');
+    if (editable) {
+      editable.addEventListener('mouseup', saveCurrentSelection);
+      editable.addEventListener('keyup', saveCurrentSelection);
+    }
   });
 })();
