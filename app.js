@@ -1,5 +1,6 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbwuuQeFT7Ikjcr4GeTrwdY_7I4hJ-Ksgs4dWWYV1us8lOe02233vtOgv0TTyPwgM9Vu/exec';
 const GARUDA_URL = 'garuda.png';
+window.GARUDA_URL = GARUDA_URL;
 
 let SYSTEM_CONFIG = {
   site_title: 'ระบบ กพช. ออนไลน์',
@@ -32,7 +33,8 @@ let SYSTEM_CONFIG = {
     'ท่านมีความรู้ในเรื่องการวางแผน และประโยชน์ของการวางแผนในระดับใด',
     'ท่านมีความรู้ในเรื่องมนุษยสัมพันธ์ในระดับใด',
     'ท่านได้รับความรู้ในเรื่องการเขียนโครงการในระดับใด'
-  ]
+  ],
+  print_layout_config: null
 };
 
 let SCHOOL_NAME_TH = SYSTEM_CONFIG.school_name;
@@ -75,7 +77,8 @@ let DOC56_ITEMS = [];
 let DOC57_ITEMS = [];
 let DOC_TEMPLATES_READY = { has_memo56: false, has_memo46: false };
 let MAINT_POLL_TIMER = null;
-const SIGNATURE_PADS = {};
+
+window.getKPCHCurrentUser = () => CURRENT_USER;
 
 function formatThaiDateWithLabel(dateInput) {
   const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -150,20 +153,20 @@ function getItemTerm(item) {
 
 function makeDotFlex(val, extraStyle = '') {
   const dotsStr = '.'.repeat(120);
-  const dotSpan = '<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px;">' + dotsStr + '</span>';
+  const dotSpan = '<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px; color:#000000;">' + dotsStr + '</span>';
   const clean = escHtml(val);
   return !clean
-    ? '<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '</span>'
-    : '<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '<span style="white-space:nowrap; padding:0 6px;">' + clean + '</span>' + dotSpan + '</span>';
+    ? '<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; color:#000000; ' + extraStyle + '">' + dotSpan + '</span>'
+    : '<span style="display:flex; flex:1; min-width:0; align-items:center; overflow:hidden; color:#000000; ' + extraStyle + '">' + dotSpan + '<span style="white-space:nowrap; padding:0 6px; color:#000000;">' + clean + '</span>' + dotSpan + '</span>';
 }
 
 function makeDotInline(val, extraStyle = '') {
   const dotsStr = '.'.repeat(120);
-  const dotSpan = '<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px;">' + dotsStr + '</span>';
+  const dotSpan = '<span style="flex:1; min-width:12px; overflow:hidden; white-space:nowrap; letter-spacing:1px; color:#000000;">' + dotsStr + '</span>';
   const clean = escHtml(val);
   return !clean
-    ? '<span style="display:inline-flex; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '</span>'
-    : '<span style="display:inline-flex; align-items:center; overflow:hidden; ' + extraStyle + '">' + dotSpan + '<span style="white-space:nowrap; padding:0 6px;">' + clean + '</span>' + dotSpan + '</span>';
+    ? '<span style="display:inline-flex; align-items:center; overflow:hidden; color:#000000; ' + extraStyle + '">' + dotSpan + '</span>'
+    : '<span style="display:inline-flex; align-items:center; overflow:hidden; color:#000000; ' + extraStyle + '">' + dotSpan + '<span style="white-space:nowrap; padding:0 6px; color:#000000;">' + clean + '</span>' + dotSpan + '</span>';
 }
 
 function markPrintedClient(docType, ids) {
@@ -254,11 +257,6 @@ function escHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function toThaiDigits(str) {
-  const th = ['๐', '๑', '๒', '๓', '๔', '๕', '๖', '๗', '๘', '๙'];
-  return String(str == null ? '' : str).replace(/\d/g, d => th[Number(d)]);
 }
 
 function formatThaiDate(val) {
@@ -398,7 +396,7 @@ async function handleImagesSelect(input, previewId, mode) {
   }
 }
 
-// ==================== Word MHTML & Print Helpers ====================
+// ==================== Word MHTML & Print Preview Gateway ====================
 async function fetchImageAsBase64(url) {
   if (!url) return null;
   if (url.startsWith('data:image/')) {
@@ -427,6 +425,10 @@ async function fetchImageAsBase64(url) {
 async function downloadWordMhtml(filename, htmlBody, imgList = []) {
   showLoading(true, 'กำลังสร้างไฟล์ Word (.doc)...');
   try {
+    const cfg = typeof window.getActivePrintLayout === 'function' ? window.getActivePrintLayout() : {
+      marginTop: 1.5, marginRight: 1.5, marginBottom: 1.5, marginLeft: 2.0,
+      fontSize: 16, lineHeight: 1.35, garudaSize: 1.5, tablePad: 4, indentSize: 2.5
+    };
     const boundary = '----=_NextPart_KPCH_001';
     const parts = [];
     for (let i = 0; i < imgList.length; i++) {
@@ -444,28 +446,28 @@ async function downloadWordMhtml(filename, htmlBody, imgList = []) {
       }
     }
     const fullHtml = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>
-      @page { size: A4; margin: 1.5cm 2cm; }
-      body { font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif; font-size: 16pt; color: #000; line-height: 1.32; }
+      @page { size: A4; margin: ${cfg.marginTop}cm ${cfg.marginRight}cm ${cfg.marginBottom}cm ${cfg.marginLeft}cm; }
+      body, p, div, td, th, span { font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif; font-size: ${cfg.fontSize}pt; color: #000000; line-height: ${cfg.lineHeight}; }
       .memo-page, .doc-page { page-break-after: always; }
       .memo-page:last-child, .doc-page:last-child { page-break-after: auto; }
       .page-break-before { page-break-before: always; }
       .memo-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 10px; }
-      .memo-garuda { width: 52px; height: auto; }
-      .memo-title { font-size: 26pt; font-weight: bold; text-align: center; flex: 1; padding-right: 52px; line-height: 1; }
-      .memo-field { margin-bottom: 4px; }
-      .memo-divider { border-bottom: 1px solid #000; margin: 6px 0 10px; }
-      .memo-indent { text-indent: 2.5cm; text-align: justify; margin-bottom: 6px; }
-      .batch-table, .doc-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 14pt; }
-      .batch-table th, .batch-table td, .doc-table th, .doc-table td { border: 1px solid #000; padding: 3px 5px; }
+      .memo-garuda { width: ${cfg.garudaSize}cm; height: auto; }
+      .memo-title { font-size: 29pt; font-weight: bold; text-align: center; flex: 1; padding-right: ${cfg.garudaSize}cm; line-height: 1; color: #000000; }
+      .memo-field { margin-bottom: 4px; color: #000000; }
+      .memo-divider { border-bottom: 1.5px solid #000000; margin: 6px 0 10px; }
+      .memo-indent { text-indent: ${cfg.indentSize}cm; text-align: justify; margin-bottom: 6px; color: #000000; }
+      .batch-table, .doc-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: ${Math.max(12, cfg.fontSize - 2)}pt; color: #000000; }
+      .batch-table th, .batch-table td, .doc-table th, .doc-table td { border: 1px solid #000000; padding: ${cfg.tablePad}px ${Math.max(4, Math.round(cfg.tablePad * 1.75))}px; color: #000000; }
       .batch-table th, .doc-table th { text-align: center; font-weight: bold; }
-      .kpch-box-tag { float: right; border: 1px solid #000; padding: 2px 14px; font-weight: bold; font-size: 15pt; }
-      .doc-title-center { text-align: center; font-weight: bold; font-size: 18pt; clear: both; margin-bottom: 8px; }
-      .doc-section-indent { margin-left: 1.2cm; }
+      .kpch-box-tag { float: right; border: 1.5px solid #000000; padding: 2px 14px; font-weight: bold; font-size: ${cfg.fontSize}pt; color: #000000; }
+      .doc-title-center { text-align: center; font-weight: bold; font-size: ${cfg.fontSize + 2}pt; clear: both; margin-bottom: 8px; color: #000000; }
+      .doc-section-indent { margin-left: 1.2cm; color: #000000; }
       .sig-row-2 { display: flex; justify-content: space-between; margin-top: 18px; }
       .sig-col { width: 47%; text-align: center; }
       .sig-center { text-align: center; margin-top: 16px; }
       .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-      .photo-grid img { width: 100%; height: 240px; object-fit: cover; border: 1px solid #444; }
+      .photo-grid img { width: 100%; height: 240px; object-fit: cover; border: 1px solid #000000; }
     </style></head><body>${htmlBody}</body></html>`;
     const mhtml =
       `MIME-Version: 1.0\r\n` +
@@ -488,26 +490,37 @@ async function downloadWordMhtml(filename, htmlBody, imgList = []) {
   }
 }
 
-function printHtmlDocument(htmlContent) {
+function printHtmlDocument(htmlContent, opts = {}) {
+  if (typeof window.openPrintPreviewModal === 'function') {
+    window.openPrintPreviewModal(htmlContent, opts);
+    return;
+  }
   const container = document.getElementById('printOnlyContainer');
   if (!container) return;
   container.innerHTML = htmlContent;
-  const imgs = Array.from(container.querySelectorAll('img'));
-  const waits = imgs.map(img => new Promise(resolve => {
-    if (img.complete) return resolve();
-    img.onload = resolve;
-    img.onerror = resolve;
-    setTimeout(resolve, 2500);
-  }));
-  Promise.all(waits).then(() => {
-    setTimeout(() => window.print(), 180);
-  });
+  window.print();
 }
+
+// ==================== Global Print Layout Sync (Admin -> All Devices) ====================
+window.saveGlobalPrintLayoutToServer = async function (layoutObj) {
+  if (!CURRENT_TOKEN || !CURRENT_USER || CURRENT_USER.role !== 'ADMIN') {
+    throw new Error('เฉพาะผู้ดูแลระบบ (ADMIN) เท่านั้นที่บันทึกฟอร์มมาตรฐานกลางได้');
+  }
+  const res = await callApi('savePrintLayoutConfig', {
+    token: CURRENT_TOKEN,
+    print_layout_config: layoutObj
+  }, true, 'กำลังบันทึกรูปแบบหน้ากระดาษมาตรฐานทุกเครื่อง...');
+  if (!res.success) throw new Error(res.message || 'บันทึกไม่สำเร็จ');
+  if (res.config_version) CURRENT_CONFIG_VERSION = res.config_version;
+  if (res.system_config) applySystemConfig(res.system_config);
+  return res;
+};
 
 // ==================== Real-Time Sync Across Devices ====================
 function applySystemConfig(cfg) {
   if (!cfg || typeof cfg !== 'object') return;
   SYSTEM_CONFIG = { ...SYSTEM_CONFIG, ...cfg };
+  window.SYSTEM_CONFIG = SYSTEM_CONFIG;
   SCHOOL_NAME_TH = SYSTEM_CONFIG.school_name || SCHOOL_NAME_TH;
   SCHOOL_NAME = SCHOOL_NAME_TH;
   DIRECTOR_NAME = SYSTEM_CONFIG.director_name || DIRECTOR_NAME;
@@ -517,6 +530,10 @@ function applySystemConfig(cfg) {
   if (SYSTEM_CONFIG.registrar_name) REGISTRAR_NAME = SYSTEM_CONFIG.registrar_name;
   if (Array.isArray(SYSTEM_CONFIG.eval_questions) && SYSTEM_CONFIG.eval_questions.length === 10) {
     EVAL_QUESTIONS_12 = [...SYSTEM_CONFIG.eval_questions];
+  }
+
+  if (typeof window.loadSavedPrintLayout === 'function' && SYSTEM_CONFIG.print_layout_config) {
+    window.loadSavedPrintLayout(SYSTEM_CONFIG.print_layout_config);
   }
 
   const title = SYSTEM_CONFIG.site_title || 'ระบบ กพช. ออนไลน์';
@@ -591,8 +608,7 @@ async function checkSystemStatusNow(manual = false) {
       if (CURRENT_TOKEN && CURRENT_USER) await loadDashboardData(true);
     }
     if (manual && (!res.maintenance || !res.maintenance.enabled)) {
-      Swal.fire('ระบบเปิดให้บริการแล้ว', 'กำลังรีเฟรชข้อมูลล่าสุด', 'success');
-      loadPublicData();
+      await loadPublicData();
     }
   }
 }
@@ -671,186 +687,6 @@ async function generateDocFromTemplateUI(docKind, outputFormat) {
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
-}
-
-// ==================== Signature Pad Engine ====================
-function updateSigPadStatus(canvasId) {
-  const pad = SIGNATURE_PADS[canvasId];
-  const map = { p12_sig_canvas: 'p12_sig_status', se_sig_canvas: 'se_sig_status', ae_sig_canvas: 'ae_sig_status' };
-  const el = document.getElementById(map[canvasId]);
-  if (!el) return;
-  el.innerHTML = (pad && pad.hasData)
-    ? '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>มีลายเซ็นพร้อมใช้งานแล้ว</span>'
-    : '<span class="text-muted">ยังไม่ได้ลงลายเซ็น</span>';
-}
-
-function initSignaturePad(canvasId) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  if (SIGNATURE_PADS[canvasId] && SIGNATURE_PADS[canvasId].initialized) return;
-  const rect = canvas.getBoundingClientRect();
-  const w = Math.max(rect.width || 400, 300);
-  const h = 140;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 2.4;
-  ctx.strokeStyle = '#0f172a';
-  const state = { canvas, ctx, dpr, width: w, height: h, drawing: false, hasData: false, cleared: false, initialized: true };
-  SIGNATURE_PADS[canvasId] = state;
-  const getPos = e => {
-    const r = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) * state.width) / (r.width || state.width),
-      y: ((e.clientY - r.top) * state.height) / (r.height || state.height)
-    };
-  };
-  canvas.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    canvas.setPointerCapture(e.pointerId);
-    const p = getPos(e);
-    state.drawing = true;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x + 0.01, p.y + 0.01);
-    ctx.stroke();
-    state.hasData = true;
-    state.cleared = false;
-    updateSigPadStatus(canvasId);
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (!state.drawing) return;
-    e.preventDefault();
-    const p = getPos(e);
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-  });
-  const stopDraw = () => {
-    if (!state.drawing) return;
-    state.drawing = false;
-    ctx.closePath();
-  };
-  canvas.addEventListener('pointerup', stopDraw);
-  canvas.addEventListener('pointercancel', stopDraw);
-}
-
-function clearSignaturePad(canvasId) {
-  const state = SIGNATURE_PADS[canvasId];
-  if (!state) return;
-  state.ctx.save();
-  state.ctx.setTransform(1, 0, 0, 1, 0, 0);
-  state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
-  state.ctx.restore();
-  state.hasData = false;
-  state.cleared = true;
-  const upMap = { p12_sig_canvas: 'p12_sig_upload', se_sig_canvas: 'se_sig_upload', ae_sig_canvas: 'ae_sig_upload' };
-  const up = document.getElementById(upMap[canvasId]);
-  if (up) up.value = '';
-  updateSigPadStatus(canvasId);
-}
-
-function loadSignatureToPad(canvasId, dataUrl) {
-  initSignaturePad(canvasId);
-  clearSignaturePad(canvasId);
-  const state = SIGNATURE_PADS[canvasId];
-  if (state) state.cleared = false;
-  if (!dataUrl || !String(dataUrl).startsWith('data:image/')) return;
-  if (!state) return;
-  const img = new Image();
-  img.onload = () => {
-    const padRatio = Math.min((state.width - 24) / img.width, (state.height - 20) / img.height);
-    const dw = img.width * padRatio;
-    const dh = img.height * padRatio;
-    state.ctx.drawImage(img, (state.width - dw) / 2, (state.height - dh) / 2, dw, dh);
-    state.hasData = true;
-    updateSigPadStatus(canvasId);
-  };
-  img.src = dataUrl;
-}
-
-function handleSignatureImageUpload(input, canvasId) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  initSignaturePad(canvasId);
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const tmp = document.createElement('canvas');
-      const maxDim = 420;
-      const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
-      tmp.width = Math.max(1, Math.round(img.width * scale));
-      tmp.height = Math.max(1, Math.round(img.height * scale));
-      const tctx = tmp.getContext('2d');
-      tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
-      const imgData = tctx.getImageData(0, 0, tmp.width, tmp.height);
-      const px = imgData.data;
-      for (let i = 0; i < px.length; i += 4) {
-        if (px[i] > 210 && px[i + 1] > 210 && px[i + 2] > 210) px[i + 3] = 0;
-      }
-      tctx.putImageData(imgData, 0, 0);
-      clearSignaturePad(canvasId);
-      const state = SIGNATURE_PADS[canvasId];
-      if (!state) return;
-      const fit = Math.min((state.width - 20) / tmp.width, (state.height - 16) / tmp.height);
-      const dw = tmp.width * fit;
-      const dh = tmp.height * fit;
-      state.ctx.drawImage(tmp, (state.width - dw) / 2, (state.height - dh) / 2, dw, dh);
-      state.hasData = true;
-      state.cleared = false;
-      updateSigPadStatus(canvasId);
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function exportSignatureDataUrl(canvasId) {
-  const state = SIGNATURE_PADS[canvasId];
-  if (!state || !state.hasData) return '';
-  const { canvas } = state;
-  const w = canvas.width, h = canvas.height;
-  const rawCtx = canvas.getContext('2d');
-  const data = rawCtx.getImageData(0, 0, w, h).data;
-  let minX = w, minY = h, maxX = -1, maxY = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (data[(y * w + x) * 4 + 3] > 8) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  if (maxX < minX || maxY < minY) return '';
-  const pad = 8;
-  minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
-  maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
-  const cw = maxX - minX + 1, ch = maxY - minY + 1;
-  const out = document.createElement('canvas');
-  const targetW = Math.min(cw, 360);
-  const targetH = Math.max(1, Math.round((ch * targetW) / cw));
-  out.width = targetW; out.height = targetH;
-  out.getContext('2d').drawImage(canvas, minX, minY, cw, ch, 0, 0, targetW, targetH);
-  let pngUrl = out.toDataURL('image/png');
-  if (pngUrl.length > 42000) {
-    const sm = document.createElement('canvas');
-    sm.width = Math.round(targetW * 0.7); sm.height = Math.round(targetH * 0.7);
-    sm.getContext('2d').drawImage(out, 0, 0, sm.width, sm.height);
-    pngUrl = sm.toDataURL('image/png');
-  }
-  return pngUrl;
-}
-
-function renderStudentSigHtml(sigDataUrl, heightPx = 38, wordCid = '') {
-  if (!sigDataUrl || !String(sigDataUrl).startsWith('data:image/')) return '';
-  const src = wordCid ? `cid:${wordCid}` : sigDataUrl;
-  return `<div style="line-height:1; margin: 2px 0 -4px 0;"><img src="${src}" alt="ลายเซ็นนักศึกษา" style="height:${heightPx}px; max-width:165px; object-fit:contain; display:inline-block;"></div>`;
 }
 
 // ==================== Study Group & Location Dropdown Helpers ====================
@@ -998,13 +834,12 @@ function switchPublicTab(tab) {
     if (mb) mb.classList.toggle('active', k === tab);
   });
   const titles = {
-    pre12: ['ยื่นขออนุมัติทำกิจกรรม (กพช. 1-2)', 'กรอกข้อมูลล่วงหน้าและลงลายเซ็นก่อนเริ่มทำกิจกรรมพัฒนาคุณภาพชีวิต'],
+    pre12: ['ยื่นขออนุมัติทำกิจกรรม (กพช. 1-2)', 'กรอกข้อมูลล่วงหน้าก่อนเริ่มทำกิจกรรมพัฒนาคุณภาพชีวิต'],
     submit: ['ส่งหลักฐานผลการทำกิจกรรม (กพช. 4)', 'ตรวจสอบสิทธิ์จาก กพช. 1-2 และแนบภาพถ่ายผลการปฏิบัติกิจกรรม'],
     status: ['ตรวจสอบสถานะ / แก้ไขข้อมูล', 'ค้นหาด้วยรหัสนักศึกษา ชื่อ-นามสกุล หรือเลขที่คำขอ พร้อมพิมพ์เอกสาร']
   };
   document.getElementById('desktopPageTitle').textContent = titles[tab][0];
   document.getElementById('desktopPageSubtitle').textContent = titles[tab][1];
-  if (tab === 'pre12') setTimeout(() => initSignaturePad('p12_sig_canvas'), 40);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1169,10 +1004,6 @@ async function handlePre12Submit(e) {
     }
     evalScores.push(checked.value);
   }
-  const sigDataUrl = exportSignatureDataUrl('p12_sig_canvas');
-  if (!sigDataUrl) {
-    return Swal.fire('กรุณาลงลายเซ็น', 'กรุณาเซ็นชื่อในกรอบลายเซ็นหรืออัปโหลดรูปลายเซ็นก่อนยื่นคำขอ', 'warning');
-  }
   if (!evalOk) {
     return Swal.fire('กรุณายืนยัน', 'กรุณาติ๊กถูกช่องรับรองข้อมูลด้านล่างก่อนยื่นคำขอ', 'warning');
   }
@@ -1180,7 +1011,7 @@ async function handlePre12Submit(e) {
     student_id: sid, student_name: sname, level: lvl, teacher_id: tid,
     group_name: grp, term, category: cat, activity_name: actName, hours, role_note: roleNote,
     plan_start_date: sd, plan_end_date: ed, location: loc,
-    eval_scores: evalScores, self_eval_ok: true, student_signature: sigDataUrl
+    eval_scores: evalScores, self_eval_ok: true
   };
   const res = await callApi('submitPreApproval12', { payload }, true, 'กำลังบันทึกคำขอ กพช. 1-2...');
   if (!res.success) {
@@ -1190,7 +1021,6 @@ async function handlePre12Submit(e) {
   document.getElementById('pre12Form').reset();
   setStudyGroupValue('p12', '');
   populateSelectOptions();
-  clearSignaturePad('p12_sig_canvas');
   Swal.fire({
     icon: 'success',
     title: 'ยื่นคำขอ กพช. 1-2 สำเร็จ!',
@@ -1303,18 +1133,17 @@ async function searchMyStatus() {
     html += `<h6 class="fw-bold mb-2 text-primary"><i class="bi bi-file-earmark-text me-1"></i>คำขออนุมัติล่วงหน้า (กพช. 1-2) (${list12.length} รายการ)</h6>`;
     html += list12.map((it, idx) => {
       const canEdit = ['WAIT_TEACHER_12', 'REJECTED_12', 'PENDING_TEACHER', 'REJECTED'].includes(it.status);
-      const hasSig = it.student_signature && String(it.student_signature).startsWith('data:image/');
       return `<div class="cute-card p-3 mb-3">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-          <div><span class="badge bg-light text-dark border me-1">${escHtml(it.id)}</span>${statusBadge12(it.status)}${hasSig ? '<span class="badge bg-info-subtle text-info-emphasis ms-1"><i class="bi bi-pen me-1"></i>มีลายเซ็น</span>' : ''}</div>
+          <div><span class="badge bg-light text-dark border me-1">${escHtml(it.id)}</span>${statusBadge12(it.status)}</div>
           <div class="small text-muted">${escHtml(it.student_id)} • ${escHtml(it.student_name)}</div>
         </div>
         <div class="fw-bold mb-1">${escHtml(it.activity_name)} <span class="badge bg-indigo-soft ms-1">${escHtml(it.hours)} ชม.</span></div>
         <div class="small text-muted mb-2">ประเภท: ${escHtml(it.category)} | ศกร.: ${escHtml(it.group_name || '-')} | วันที่: ${formatDateRangeThai(it.start_date, it.end_date)} | สถานที่: ${escHtml(it.location)}</div>
         ${it.teacher_comment ? `<div class="alert alert-light border py-2 px-3 small mb-2"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
         <div class="d-flex flex-wrap gap-2 mt-2">
-          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printMySelf12(${idx})"><i class="bi bi-printer me-1"></i>พิมพ์ / โหลด Word (กพช. 1-2)</button>
-          ${canEdit ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openStudentEditModal('12', ${idx})"><i class="bi bi-pencil-square me-1"></i>แก้ไขข้อมูล / รหัส นศ. / ลายเซ็น</button>` : `<span class="small text-muted align-self-center"><i class="bi bi-info-circle me-1"></i>หากต้องการแก้ข้อมูลหลังอนุมัติ กรุณาแจ้งครู/Admin</span>`}
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printMySelf12(${idx})"><i class="bi bi-eye me-1"></i>ตรวจสอบ / แก้ไข / พิมพ์ (กพช. 1-2)</button>
+          ${canEdit ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openStudentEditModal('12', ${idx})"><i class="bi bi-pencil-square me-1"></i>แก้ไขข้อมูล / รหัส นศ.</button>` : `<span class="small text-muted align-self-center"><i class="bi bi-info-circle me-1"></i>หากต้องการแก้ข้อมูลหลังอนุมัติ กรุณาแจ้งครู/Admin</span>`}
         </div>
       </div>`;
     }).join('');
@@ -1332,7 +1161,7 @@ async function searchMyStatus() {
         <div class="small text-muted mb-2">ประเภท: ${escHtml(it.category)} | ภาคเรียน: ${escHtml(it.term_year || '-')} | วันที่: ${formatDateRangeThai(it.start_date, it.end_date)}</div>
         ${it.teacher_comment ? `<div class="alert alert-light border py-2 px-3 small mb-2"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
         <div class="d-flex flex-wrap gap-2 mt-2">
-          <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="printMySelf4(${idx})"><i class="bi bi-printer me-1"></i>พิมพ์ / โหลด Word (กพช. 4)</button>
+          <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="printMySelf4(${idx})"><i class="bi bi-eye me-1"></i>ตรวจสอบ / แก้ไข / พิมพ์ (กพช. 4)</button>
           ${canEdit ? `<button type="button" class="btn btn-warning btn-sm rounded-3" onclick="openStudentEditModal('sub', ${idx})"><i class="bi bi-pencil-square me-1"></i>แก้ไขข้อมูล / รหัส นศ.</button>` : ''}
         </div>
       </div>`;
@@ -1341,50 +1170,22 @@ async function searchMyStatus() {
   area.innerHTML = html;
 }
 
-async function askPrintOrWordChoice(title) {
-  const result = await Swal.fire({
-    title: title || 'เลือกรูปแบบเอกสาร',
-    text: 'ต้องการพิมพ์ PDF หรือดาวน์โหลดเป็นไฟล์ Word (.doc)',
-    icon: 'question',
-    showCancelButton: true,
-    showDenyButton: true,
-    confirmButtonText: '<i class="bi bi-printer me-1"></i> พิมพ์ / PDF (A4)',
-    denyButtonText: '<i class="bi bi-file-earmark-word me-1"></i> โหลด Word (.doc)',
-    cancelButtonText: 'ยกเลิก',
-    confirmButtonColor: '#4f46e5',
-    denyButtonColor: '#0ea5e9'
-  });
-  if (result.isConfirmed) return 'print';
-  if (result.isDenied) return 'word';
-  return null;
-}
-
-async function printMySelf12(idx) {
+function printMySelf12(idx) {
   const item = CURRENT_STATUS_DATA.approvals12[idx];
   if (!item) return;
-  const mode = await askPrintOrWordChoice('เอกสาร กพช. 1-2');
-  if (!mode) return;
-  if (mode === 'word') {
-    const imgs = item.student_signature ? [{ cid: 'sig_stu_0', url: item.student_signature }] : [];
-    await downloadWordMhtml(`KPCH12_${item.student_id}`, buildKPCH12Html([item], true), imgs);
-  } else {
-    printHtmlDocument(buildKPCH12Html([item], false));
-  }
+  printHtmlDocument(buildKPCH12Html([item]), {
+    title: `ตรวจสอบและแก้ไขก่อนพิมพ์ กพช. 1-2 (${item.student_name})`,
+    filename: `KPCH12_${item.student_id}`
+  });
 }
 
-async function printMySelf4(idx) {
+function printMySelf4(idx) {
   const item = CURRENT_STATUS_DATA.submissions[idx];
   if (!item) return;
-  const mode = await askPrintOrWordChoice('เอกสาร กพช. 4');
-  if (!mode) return;
-  if (mode === 'word') {
-    const imgs = [];
-    if (item.student_signature) imgs.push({ cid: 'sig_stu_0', url: item.student_signature });
-    (item.images || []).slice(0, 4).forEach((u, i) => imgs.push({ cid: `photo_0_${i}`, url: getDriveDirectImgUrl(u) }));
-    await downloadWordMhtml(`KPCH4_${item.student_id}`, buildKPCH4StandaloneWithPhotos(item, true, 0), imgs);
-  } else {
-    printHtmlDocument(buildKPCH4StandaloneWithPhotos(item, false, 0));
-  }
+  printHtmlDocument(buildKPCH4StandaloneWithPhotos(item, false, 0), {
+    title: `ตรวจสอบและแก้ไขก่อนพิมพ์ กพช. 4 (${item.student_name})`,
+    filename: `KPCH4_${item.student_id}`
+  });
 }
 
 function openStudentEditModal(type, idx) {
@@ -1407,7 +1208,6 @@ function openStudentEditModal(type, idx) {
   setLocationValue('se', item.location || '');
   const is12 = type === '12';
   document.getElementById('se_p12_wrap').style.display = is12 ? 'block' : 'none';
-  document.getElementById('se_sig_wrap').style.display = is12 ? 'block' : 'none';
   document.getElementById('se_role_wrap').style.display = is12 ? 'block' : 'none';
   document.getElementById('se_k4_wrap').style.display = is12 ? 'none' : 'block';
   if (!is12) {
@@ -1421,7 +1221,6 @@ function openStudentEditModal(type, idx) {
     document.getElementById('se_imagePreviewBox').innerHTML = (item.images || []).map(u => `<img src="${escHtml(getDriveDirectImgUrl(u))}" class="thumb-preview" alt="existing">`).join('');
   }
   bootstrap.Modal.getOrCreateInstance(document.getElementById('studentEditModal')).show();
-  if (is12) setTimeout(() => loadSignatureToPad('se_sig_canvas', item.student_signature || ''), 180);
 }
 
 async function saveStudentEdit(e) {
@@ -1450,8 +1249,6 @@ async function saveStudentEdit(e) {
   if (type === '12') {
     payload.plan_start_date = sd;
     payload.plan_end_date = ed;
-    const sig = exportSignatureDataUrl('se_sig_canvas');
-    if (sig) payload.student_signature = sig;
   } else {
     const det = document.getElementById('se_detail').value.trim();
     payload.k4_plan = document.getElementById('se_k4_plan').value.trim();
@@ -1471,8 +1268,8 @@ async function saveStudentEdit(e) {
   searchMyStatus();
 }
 
-// ==================== KPCH 1-2 Official Form Builder ====================
-function buildKPCH12Html(items, forWord = false) {
+// ==================== KPCH 1-2 Official Form Builder (Pure Black) ====================
+function buildKPCH12Html(items) {
   return items.map((item, idx) => {
     const nameParts = (item.student_name || '').trim().split(/\s+/);
     const firstName = nameParts[0] || '';
@@ -1494,10 +1291,9 @@ function buildKPCH12Html(items, forWord = false) {
     `).join('');
     const passChecked = item.status !== 'REJECTED_12' && item.status !== 'REJECTED';
     const rejectChecked = item.status === 'REJECTED_12' || item.status === 'REJECTED';
-    const sigHtml = renderStudentSigHtml(item.student_signature, 36, forWord ? `sig_stu_${idx}` : '');
     const pageBreakClass = idx === items.length - 1 ? '' : 'memo-page';
     return `
-      <div class="memo-page" style="padding: 10px 16px; line-height: 1.85; font-size: 16pt; font-family: 'TH SarabunPSK', 'Sarabun', sans-serif; color:#000;">
+      <div class="memo-page" style="padding: 10px 16px; line-height: 1.85; color:#000000;">
         <div style="text-align:right; font-weight:bold; margin-bottom:12px;">กพช. 1</div>
         <div style="text-align:center; font-weight:bold; font-size:18pt; margin-bottom:12px;">แบบลงทะเบียนกิจกรรมพัฒนาคุณภาพชีวิต (รายบุคคล)</div>
         <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:8px;"><b>สถานศึกษา</b>${makeDotInline(SCHOOL_NAME, 'width:390px;')}</div>
@@ -1506,7 +1302,6 @@ function buildKPCH12Html(items, forWord = false) {
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;"><span>ระดับ</span>${makeDotFlex(item.level)}<span>กลุ่ม/กศน.ตำบล</span>${makeDotFlex(item.group_name || '-', 'flex:1.3;')}</div>
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:32px;"><span>ครูรับผิดชอบ</span>${makeDotFlex(item.teacher_name)}</div>
         <div style="text-align:center; margin-bottom:52px;">
-          ${sigHtml}
           <div>ลงชื่อ${makeDotInline('', 'width:200px; margin:0 6px;')}นักศึกษา</div>
           <div>( ${escHtml(item.student_name)} )</div>
           <div>${blankDateLine}</div>
@@ -1516,7 +1311,7 @@ function buildKPCH12Html(items, forWord = false) {
           <div style="width:48%;">ลงชื่อ${makeDotInline('', 'width:140px; margin:0 6px;')}นายทะเบียน<br>( ${regNameDisplay} )<br>${blankDateLine}</div>
         </div>
       </div>
-      <div class="${pageBreakClass}" style="padding: 4px 8px; line-height: 1.38; font-family: 'TH SarabunPSK', 'Sarabun', sans-serif; color:#000;">
+      <div class="${pageBreakClass}" style="padding: 4px 8px; line-height: 1.38; color:#000000;">
         <div style="text-align:right; font-weight:bold; font-size:15pt;">กพช. 2</div>
         <div style="text-align:center; font-weight:bold; font-size:17pt; margin-bottom:6px;">แบบประเมินตนเองกิจกรรมพัฒนาคุณภาพชีวิต</div>
         <div style="font-weight:bold; font-size:15pt; margin-bottom:4px;">ส่วนที่ 1 สำหรับผู้เรียน</div>
@@ -1533,15 +1328,14 @@ function buildKPCH12Html(items, forWord = false) {
           </thead>
           <tbody>${evalRowsHtml}</tbody>
         </table>
-        <div style="text-align:center; margin:10px 0; font-size:15pt;">
-          ${sigHtml}
+        <div style="text-align:center; margin:14px 0; font-size:15pt;">
           <div>ลงชื่อ${makeDotInline('', 'width:190px; margin:0 6px;')}ผู้เรียน</div>
           <div>( ${escHtml(item.student_name)} )</div>
         </div>
         <div style="display:flex; align-items:center; gap:10px; font-size:15pt; margin-bottom:10px;">
           <b>ส่วนที่ 2 สำหรับสถานศึกษา</b>
-          <span><span style="display:inline-block; width:16px; height:16px; border:1px solid #000; text-align:center;">${passChecked ? '✓' : '&nbsp;'}</span> ผ่าน</span>
-          <span><span style="display:inline-block; width:16px; height:16px; border:1px solid #000; text-align:center;">${rejectChecked ? '✓' : '&nbsp;'}</span> เพิ่มเติมในเรื่อง</span>
+          <span><span style="display:inline-block; width:16px; height:16px; border:1px solid #000000; text-align:center;">${passChecked ? '✓' : '&nbsp;'}</span> ผ่าน</span>
+          <span><span style="display:inline-block; width:16px; height:16px; border:1px solid #000000; text-align:center;">${rejectChecked ? '✓' : '&nbsp;'}</span> เพิ่มเติมในเรื่อง</span>
           ${makeDotFlex(rejectChecked ? item.teacher_comment : '', 'min-width:150px;')}
         </div>
         <div style="text-align:center; font-size:15pt;">ลงชื่อ${makeDotInline('', 'width:190px; margin:0 6px;')}ครูผู้รับผิดชอบ<br>( ${escHtml(item.teacher_name)} )</div>
@@ -1763,7 +1557,7 @@ function renderReq12Table() {
     batchBar.innerHTML = `
       <button type="button" class="btn btn-success btn-sm rounded-3" onclick="batchApprove12UI()"><i class="bi bi-check2-all me-1"></i>อนุมัติที่เลือก</button>
       <button type="button" class="btn btn-danger btn-sm rounded-3" onclick="batchReject12UI()"><i class="bi bi-x-circle me-1"></i>ไม่อนุมัติที่เลือก</button>
-      <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printBatch12UI()"><i class="bi bi-printer me-1"></i>พิมพ์ / Word กพช. 1-2</button>
+      <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printBatch12UI()"><i class="bi bi-eye me-1"></i>ตรวจ/แก้ไข/พิมพ์ กพช. 1-2</button>
       <button type="button" class="btn btn-primary btn-sm rounded-3" onclick="openDoc56ModalSelected()"><i class="bi bi-file-earmark-richtext me-1"></i>บันทึกข้อความ กพช. 3</button>
     `;
   }
@@ -1774,28 +1568,25 @@ function renderReq12Table() {
     return;
   }
   if (tbody) {
-    tbody.innerHTML = list.map(r => {
-      const hasSig = r.student_signature && String(r.student_signature).startsWith('data:image/');
-      return `<tr>
-        <td><input type="checkbox" class="form-check-input chk-12" value="${escHtml(r.id)}" onchange="update12SelectedCount()"></td>
-        <td>
-          <div class="fw-bold">${escHtml(r.student_id)} ${hasSig ? '<i class="bi bi-pen text-info ms-1" title="มีลายเซ็นออนไลน์"></i>' : ''}</div>
-          <div>${escHtml(r.student_name)}</div>
-          <div class="text-muted" style="font-size:0.74rem;">${escHtml(r.id)}</div>
-        </td>
-        <td>
-          <div class="fw-semibold">${escHtml(r.activity_name)}</div>
-          <div class="text-muted" style="font-size:0.75rem;">${escHtml(r.category)}</div>
-        </td>
-        <td class="text-center fw-bold">${escHtml(r.hours)}</td>
-        <td><div>${escHtml(r.teacher_name || '-')}</div><div class="text-muted" style="font-size:0.74rem;">${escHtml(r.group_name || '-')}</div></td>
-        <td>${statusBadge12(r.status)}</td>
-        <td class="text-end text-nowrap">
-          ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm rounded-3 me-1" onclick="openAdminEditModal('12', '${escHtml(r.id)}')" title="Admin แก้ไข"><i class="bi bi-pencil-square"></i> แก้ไข</button>` : ''}
-          <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="open12DetailModal('${escHtml(r.id)}')"><i class="bi bi-eye me-1"></i>ดู / จัดการ</button>
-        </td>
-      </tr>`;
-    }).join('');
+    tbody.innerHTML = list.map(r => `<tr>
+      <td><input type="checkbox" class="form-check-input chk-12" value="${escHtml(r.id)}" onchange="update12SelectedCount()"></td>
+      <td>
+        <div class="fw-bold">${escHtml(r.student_id)}</div>
+        <div>${escHtml(r.student_name)}</div>
+        <div class="text-muted" style="font-size:0.74rem;">${escHtml(r.id)}</div>
+      </td>
+      <td>
+        <div class="fw-semibold">${escHtml(r.activity_name)}</div>
+        <div class="text-muted" style="font-size:0.75rem;">${escHtml(r.category)}</div>
+      </td>
+      <td class="text-center fw-bold">${escHtml(r.hours)}</td>
+      <td><div>${escHtml(r.teacher_name || '-')}</div><div class="text-muted" style="font-size:0.74rem;">${escHtml(r.group_name || '-')}</div></td>
+      <td>${statusBadge12(r.status)}</td>
+      <td class="text-end text-nowrap">
+        ${isAdmin ? `<button type="button" class="btn btn-warning btn-sm rounded-3 me-1" onclick="openAdminEditModal('12', '${escHtml(r.id)}')" title="Admin แก้ไข"><i class="bi bi-pencil-square"></i> แก้ไข</button>` : ''}
+        <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="open12DetailModal('${escHtml(r.id)}')"><i class="bi bi-eye me-1"></i>ดู / จัดการ</button>
+      </td>
+    </tr>`).join('');
   }
   if (mbox) {
     mbox.innerHTML = list.map(r => `
@@ -1852,9 +1643,6 @@ function open12DetailModal(id) {
   const isAdmin = CURRENT_USER && CURRENT_USER.role === 'ADMIN';
   const canApprove = CURRENT_USER && (CURRENT_USER.role === 'TEACHER' || isAdmin);
   const isWaiting = it.status === 'WAIT_TEACHER_12' || it.status === 'PENDING_TEACHER';
-  const sigImg = it.student_signature && String(it.student_signature).startsWith('data:image/')
-    ? `<img src="${it.student_signature}" alt="ลายเซ็น" style="max-height:64px; border:1px dashed #cbd5e1; padding:4px; border-radius:8px; background:#fff;">`
-    : '<span class="text-muted small">ไม่มีลายเซ็นแนบ</span>';
   document.getElementById('detail12Body').innerHTML = `
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <span class="badge bg-light text-dark border fs-6">${escHtml(it.id)}</span>
@@ -1873,11 +1661,10 @@ function open12DetailModal(id) {
     </div>
     <div class="mb-2"><div class="small fw-bold mb-1">วัตถุประสงค์ / แผนดำเนินงาน</div><div class="detail-text-box">${escHtml(it.plan_detail || '-')}</div></div>
     <div class="mb-2"><div class="small fw-bold mb-1">ผลที่คาดว่าจะได้รับ</div><div class="detail-text-box">${escHtml(it.expected_outcome || '-')}</div></div>
-    <div class="mb-2"><div class="small fw-bold mb-1">ลายเซ็นนักศึกษาผู้ยื่น</div><div>${sigImg}</div></div>
     ${it.teacher_comment ? `<div class="alert alert-light border small mt-2 mb-0"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
   `;
   let footer = `
-    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printForm12('${escHtml(it.id)}')"><i class="bi bi-printer me-1"></i>พิมพ์ / Word (กพช. 1-2)</button>
+    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printForm12('${escHtml(it.id)}')"><i class="bi bi-eye me-1"></i>ตรวจสอบ / พิมพ์ (กพช. 1-2)</button>
     <button type="button" class="btn btn-outline-info btn-sm rounded-3" onclick="openDoc56ModalSingle('${escHtml(it.id)}')"><i class="bi bi-file-earmark-richtext me-1"></i>บันทึก กพช. 3</button>
   `;
   if (isAdmin) {
@@ -1905,33 +1692,24 @@ function openDoc56ModalSingle(id) {
   openDoc56ModalWithItems([it]);
 }
 
-async function printForm12(id) {
+function printForm12(id) {
   const it = DASHBOARD_DATA.requests12.find(r => r.id === id);
   if (!it) return;
-  const mode = await askPrintOrWordChoice('เอกสาร กพช. 1-2');
-  if (!mode) return;
-  if (mode === 'word') {
-    const imgs = it.student_signature ? [{ cid: 'sig_stu_0', url: it.student_signature }] : [];
-    await downloadWordMhtml(`KPCH12_${it.student_id}`, buildKPCH12Html([it], true), imgs);
-  } else {
-    printHtmlDocument(buildKPCH12Html([it], false));
-  }
+  printHtmlDocument(buildKPCH12Html([it]), {
+    title: `ตรวจสอบและแก้ไขก่อนพิมพ์ กพช. 1-2 (${it.student_name})`,
+    filename: `KPCH12_${it.student_id}`,
+    onPrint: () => markPrintedClient('12', [it.id])
+  });
 }
 
-async function printBatch12UI() {
+function printBatch12UI() {
   const items = getSelected12Items();
   if (!items.length) return Swal.fire('กรุณาเลือกรายการ', 'ติ๊กเลือกคำขอ กพช. 1-2 อย่างน้อย 1 รายการ', 'warning');
-  const mode = await askPrintOrWordChoice(`เอกสาร กพช. 1-2 (${items.length} ชุด)`);
-  if (!mode) return;
-  if (mode === 'word') {
-    const imgs = [];
-    items.forEach((it, idx) => {
-      if (it.student_signature) imgs.push({ cid: `sig_stu_${idx}`, url: it.student_signature });
-    });
-    await downloadWordMhtml(`KPCH12_Batch_${items.length}`, buildKPCH12Html(items, true), imgs);
-  } else {
-    printHtmlDocument(buildKPCH12Html(items, false));
-  }
+  printHtmlDocument(buildKPCH12Html(items), {
+    title: `ตรวจสอบและแก้ไขก่อนพิมพ์ กพช. 1-2 (${items.length} ชุด)`,
+    filename: `KPCH12_Batch_${items.length}`,
+    onPrint: () => markPrintedClient('12', items.map(x => x.id))
+  });
 }
 
 async function process12Single(id, decision) {
@@ -2056,7 +1834,6 @@ function buildDoc56Html(forWord = false) {
   const isGroup = items.length > 1;
   const leader = items.find(i => (i.role_note || '').includes('ประธาน')) || items[0];
   const garudaSrc = forWord ? 'cid:garuda_img' : GARUDA_URL;
-  const sigLeaderHtml = renderStudentSigHtml(leader.student_signature, 34, forWord ? 'sig_stu_0' : '');
   const rowsHtml = items.map((s, idx) => `
     <tr>
       <td style="text-align:center;">${idx + 1}</td>
@@ -2084,7 +1861,7 @@ function buildDoc56Html(forWord = false) {
     </div>`;
 
   const k3Html = `
-    <div style="line-height:1.28; font-size:14.5pt;">
+    <div style="line-height:1.28; font-size:14.5pt; color:#000000;">
       <div class="kpch-box-tag">กพช. 3</div>
       <div class="doc-title-center" style="font-size:17pt !important;">แบบเสนอโครงการกิจกรรมพัฒนาคุณภาพชีวิต (สำหรับผู้เรียน)</div>
       <div style="margin-top:4px;"><b>ส่วนที่ 1 สำหรับผู้เรียน</b> &nbsp;|&nbsp; เสนอต่อสถานศึกษา <b>${escHtml(SCHOOL_NAME)}</b></div>
@@ -2103,7 +1880,6 @@ function buildDoc56Html(forWord = false) {
       <table class="doc-table" style="font-size:14pt !important;"><thead><tr><th style="width:40px;">ที่</th><th>ชื่อ - สกุล</th><th style="width:125px;">รหัสนักศึกษา</th><th style="width:105px;">หมายเหตุ</th><th style="width:105px;">ระดับ</th></tr></thead><tbody>${rowsHtml}</tbody></table>
       <div style="margin-top:6px;"><b>12. ที่ปรึกษาโครงการ</b> &nbsp;&nbsp; 1. ${escHtml(cfg.advisor)}</div>
       <div class="sig-center" style="margin-left:38%; margin-top:10px;">
-        ${sigLeaderHtml}
         <div>ลงชื่อ..................................................ผู้เสนอ/ประธานโครงการ</div>
         <div>(${escHtml(leader.student_name)})</div>
       </div>
@@ -2132,20 +1908,22 @@ async function executeOutputDoc56(mode) {
   const html = buildDoc56Html(mode === 'word');
   if (!html) return;
   bootstrap.Modal.getOrCreateInstance(document.getElementById('doc56Modal')).hide();
-  markPrintedClient('3', DOC56_ITEMS.map(x => x.req12_id || x.id));
+  const ids = DOC56_ITEMS.map(x => x.req12_id || x.id);
   if (mode === 'word') {
-    const leader = DOC56_ITEMS.find(i => (i.role_note || '').includes('ประธาน')) || DOC56_ITEMS[0];
-    const imgs = [{ cid: 'garuda_img', url: GARUDA_URL }];
-    if (leader && leader.student_signature) imgs.push({ cid: 'sig_stu_0', url: leader.student_signature });
-    await downloadWordMhtml('Memo_KPCH3', html, imgs);
+    markPrintedClient('3', ids);
+    await downloadWordMhtml('Memo_KPCH3', html, [{ cid: 'garuda_img', url: GARUDA_URL }]);
   } else {
-    printHtmlDocument(html);
+    printHtmlDocument(html, {
+      title: 'ตรวจสอบและแก้ไขก่อนพิมพ์ บันทึกข้อความ + กพช. 3',
+      filename: 'Memo_KPCH3',
+      onPrint: () => markPrintedClient('3', ids)
+    });
   }
 }
 
-// ==================== KPCH 5 & KPCH 4 Builders ====================
+// ==================== KPCH 5 & KPCH 4 Builders (Pure Black) ====================
 function buildKPCH5Html(item, isLastInPrint, imagesBase64 = [], directorNameOverride = '', forWord = false) {
-  const chkBox = '<span style="display:inline-block; width:13px; height:13px; border:1px solid #000; vertical-align:-2px; margin-right:5px;"></span>';
+  const chkBox = '<span style="display:inline-block; width:13px; height:13px; border:1px solid #000000; vertical-align:-2px; margin-right:5px;"></span>';
   const row5 = 'display:flex; align-items:center; gap:8px; margin-bottom:4px; line-height:1.3;';
   const phaseRow = (label) => `<div style="${row5} margin-top:4px;"><span style="white-space:nowrap;">${label}</span><span>เมื่อวันที่</span>${makeDotInline('', 'width:50px;')}<span>เดือน</span>${makeDotInline('', 'width:95px;')}<span>พ.ศ.</span>${makeDotFlex('', 'min-width:50px;')}</div><div style="padding-left:22px; margin-bottom:4px;">${chkBox}ผ่าน &nbsp;&nbsp;&nbsp;&nbsp; ${chkBox}ปรับปรุง</div><div style="${row5} padding-left:22px; margin-bottom:6px;"><span>เหตุผลประกอบการประเมิน</span>${makeDotFlex('')}</div>`;
   const startTxt = (item.start_date || item.activity_date) ? formatShortThaiDate(item.start_date || item.activity_date) : '';
@@ -2153,7 +1931,7 @@ function buildKPCH5Html(item, isLastInPrint, imagesBase64 = [], directorNameOver
   const dirDisplay = escHtml(directorNameOverride || DIRECTOR_NAME);
   const photoPage = imagesBase64.length > 0 ? `<div class="${isLastInPrint ? '' : 'memo-page'}"><div style="text-align:center; font-weight:bold; font-size:16.5pt; margin-bottom:8px;">ภาพถ่ายประกอบการดำเนินกิจกรรม (${escHtml(item.student_name)})</div><div style="text-align:center; font-size:14pt; margin-bottom:10px;">โครงการ: ${escHtml(item.activity_name)} | รหัสอ้างอิง: ${escHtml(item.id || item.req_id)}</div><div class="photo-grid">${imagesBase64.map((b, pIdx) => `<img src="${forWord ? `cid:photo_k5_${pIdx}` : b}">`).join('')}</div></div>` : '';
   return `
-    <div class="memo-page" style="font-size:14.5pt; line-height:1.35;">
+    <div class="memo-page" style="font-size:14.5pt; line-height:1.35; color:#000000;">
       <div style="text-align:right; font-size:14.5pt; margin-bottom:2px;">กพช. 5</div>
       <div style="text-align:center; font-weight:bold; font-size:16.5pt; margin-bottom:10px;">แบบประเมินผลการปฏิบัติโครงการกิจกรรมพัฒนาคุณภาพชีวิต</div>
       <div style="${row5}"><span>ชื่อโครงการที่ประเมิน</span>${makeDotFlex(item.activity_name)}</div>
@@ -2177,7 +1955,7 @@ function buildKPCH5Html(item, isLastInPrint, imagesBase64 = [], directorNameOver
         </tbody>
       </table>
     </div>
-    <div class="${(isLastInPrint && !photoPage) ? '' : 'memo-page'}" style="font-size:15pt; line-height:1.5;">
+    <div class="${(isLastInPrint && !photoPage) ? '' : 'memo-page'}" style="font-size:15pt; line-height:1.5; color:#000000;">
       <div style="text-align:center; margin-bottom:10px;">- 2 -</div>
       <div style="font-weight:bold; margin-bottom:8px;">ความเห็นของคณะกรรมการ</div>
       <div style="display:flex; margin-bottom:10px;">${makeDotFlex('')}</div><div style="display:flex; margin-bottom:10px;">${makeDotFlex('')}</div><div style="display:flex; margin-bottom:26px;">${makeDotFlex('')}</div>
@@ -2201,21 +1979,20 @@ function buildKPCH4StandaloneWithPhotos(it, forWord = false, itemIdx = 0) {
   return k4 + `<div class="memo-page"><div style="text-align:center; font-weight:bold; font-size:16.5pt; margin-bottom:8px;">ภาพถ่ายประกอบการดำเนินกิจกรรม (${escHtml(it.student_name)})</div><div style="text-align:center; font-size:14pt; margin-bottom:10px;">โครงการ: ${escHtml(it.activity_name)} | รหัสอ้างอิง: ${escHtml(it.id || it.req_id)}</div><div class="photo-grid">${cells}</div></div>`;
 }
 
-function buildKPCH4Html(itemsOrItem, cfgOrForWord, forWordOpt = false, itemIdxOpt = 0) {
-  let items, cfg, forWord, itemIdx;
+function buildKPCH4Html(itemsOrItem, cfgOrForWord, forWordOpt = false) {
+  let items, cfg;
   if (Array.isArray(itemsOrItem)) {
-    items = itemsOrItem; cfg = cfgOrForWord || {}; forWord = forWordOpt; itemIdx = itemIdxOpt;
+    items = itemsOrItem; cfg = cfgOrForWord || {};
   } else {
-    const it = itemsOrItem; items = [it]; forWord = !!cfgOrForWord; itemIdx = typeof forWordOpt === 'number' ? forWordOpt : 0;
+    const it = itemsOrItem; items = [it];
     cfg = { projName: it.activity_name || '', sDate: formatThaiDateWithLabel(it.start_date || it.activity_date), eDate: formatThaiDateWithLabel(it.end_date || it.activity_end_date), loc: it.location || '', tName: it.teacher_name || '' };
   }
   const first = items[0] || {};
   const isGroup = items.length > 1;
   const termText = getItemTerm(first) || '-';
-  const sigHtml = renderStudentSigHtml(first.student_signature, 34, forWord ? `sig_stu_${itemIdx}` : '');
   const groupTable = isGroup ? `<div style="margin-top:6px; font-weight:bold;">รายชื่อผู้ปฏิบัติโครงการ (กรณีรายกลุ่ม)</div><table class="doc-table"><thead><tr><th style="width:40px;">ที่</th><th>ชื่อ - สกุล</th><th style="width:125px;">รหัสประจำตัว</th><th style="width:90px;">ระดับ</th><th style="width:125px;">ลายมือชื่อ</th></tr></thead><tbody>${items.map((x, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escHtml(x.student_name)}</td><td style="text-align:center;">${escHtml(x.student_id)}</td><td style="text-align:center;">${escHtml(x.level || '')}</td><td></td></tr>`).join('')}</tbody></table>` : '';
   return `
-    <div class="memo-page">
+    <div class="memo-page" style="color:#000000;">
       <div class="kpch-box-tag">กพช. 4</div>
       <div class="doc-title-center">แบบรายงานผลสำเร็จของโครงการกิจกรรมพัฒนาคุณภาพชีวิต<br>(สำหรับผู้เรียน)</div>
       <div style="margin-top:8px;"><b>1. ชื่อโครงการที่ปฏิบัติ</b> &nbsp; ${escHtml(cfg.projName)}</div>
@@ -2237,7 +2014,7 @@ function buildKPCH4Html(itemsOrItem, cfgOrForWord, forWordOpt = false, itemIdxOp
         </div>
       </div>
       <div><b>5. การนำไปใช้ในการพัฒนาคุณภาพชีวิต</b><div class="doc-section-indent">${escHtml(first.k4_apply || '-').replace(/\n/g, '<br>')}</div></div>
-      <div class="sig-center" style="margin-left:38%;">${sigHtml}<div>ลงชื่อ..................................................ผู้ดำเนินงาน/ประธานโครงการ</div><div>(${escHtml(first.student_name)})</div></div>
+      <div class="sig-center" style="margin-left:38%;"><div>ลงชื่อ..................................................ผู้ดำเนินงาน/ประธานโครงการ</div><div>(${escHtml(first.student_name)})</div></div>
       <div style="page-break-inside:avoid; margin-top:18px;">
         <div><b>ขอรับรองว่า ได้ให้คำแนะนำ และให้คำปรึกษาตลอดระยะเวลาการดำเนินโครงการจริง</b></div>
         <div class="sig-center" style="margin-left:35%; margin-top:16px;">
@@ -2286,7 +2063,7 @@ function renderSubmissionsTable() {
       btns += `<button type="button" class="btn btn-success btn-sm rounded-3" onclick="batchCompleteRegistrarUI()"><i class="bi bi-award me-1"></i>บันทึกทะเบียนที่เลือก</button>
                <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="exportRegistrarCSV()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV</button>`;
     }
-    btns += `<button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printBatchKPCH4()"><i class="bi bi-printer me-1"></i>พิมพ์ / Word กพช. 4</button>
+    btns += `<button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printBatchKPCH4()"><i class="bi bi-eye me-1"></i>ตรวจ/แก้ไข/พิมพ์ กพช. 4</button>
              <button type="button" class="btn btn-primary btn-sm rounded-3" onclick="openDoc57ModalSelected()"><i class="bi bi-file-earmark-check me-1"></i>บันทึกข้อความ กพช. 4-6</button>`;
     batchBar.innerHTML = btns;
   }
@@ -2373,9 +2150,6 @@ function openDetailModal(id) {
   const imgsHtml = (it.images || []).length
     ? (it.images || []).map(u => `<a href="${escHtml(getDriveDirectImgUrl(u))}" target="_blank" rel="noopener noreferrer"><img src="${escHtml(getDriveDirectImgUrl(u))}" class="thumb-preview" alt="photo"></a>`).join('')
     : '<span class="text-muted small">ไม่มีภาพถ่ายแนบ</span>';
-  const sigImg = it.student_signature && String(it.student_signature).startsWith('data:image/')
-    ? `<img src="${it.student_signature}" alt="ลายเซ็น" style="max-height:58px; border:1px dashed #cbd5e1; padding:4px; border-radius:8px; background:#fff;">`
-    : '<span class="text-muted small">ไม่มีลายเซ็นจาก กพช. 1-2</span>';
 
   document.getElementById('detailSubBody').innerHTML = `
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -2400,12 +2174,11 @@ function openDetailModal(id) {
       <div class="col-md-6"><div class="small fw-bold mb-1">4. ปัญหาและแนวทางแก้ไข</div><div class="detail-text-box">${escHtml(it.k4_problem || '-')}</div></div>
       <div class="col-md-6"><div class="small fw-bold mb-1">5. การนำไปประยุกต์ใช้</div><div class="detail-text-box">${escHtml(it.k4_apply || '-')}</div></div>
     </div>
-    <div class="mb-2"><div class="small fw-bold mb-1">ลายเซ็นนักศึกษา</div><div>${sigImg}</div></div>
     <div class="mb-2"><div class="small fw-bold mb-1">ภาพถ่ายประกอบกิจกรรม</div><div class="d-flex flex-wrap gap-2">${imgsHtml}</div></div>
     ${it.teacher_comment ? `<div class="alert alert-light border small mt-2 mb-0"><strong>ความเห็นครู:</strong> ${escHtml(it.teacher_comment)}</div>` : ''}
   `;
   let footer = `
-    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printSingleKPCH4('${escHtml(it.id)}')"><i class="bi bi-printer me-1"></i>พิมพ์ / Word (กพช. 4)</button>
+    <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="printSingleKPCH4('${escHtml(it.id)}')"><i class="bi bi-eye me-1"></i>ตรวจสอบ / พิมพ์ (กพช. 4)</button>
     <button type="button" class="btn btn-outline-info btn-sm rounded-3" onclick="openDoc57ModalSingle('${escHtml(it.id)}')"><i class="bi bi-file-earmark-check me-1"></i>บันทึก กพช. 4-6</button>
   `;
   if (isAdmin) {
@@ -2455,37 +2228,22 @@ async function staffPromptFixStudentId(itemType, id) {
 }
 
 // ==================== Submissions Actions, Print & Doc 5-7 ====================
-async function printSingleKPCH4(id) {
+function printSingleKPCH4(id) {
   const it = DASHBOARD_DATA.submissions.find(s => s.id === id);
   if (!it) return;
-  const mode = await askPrintOrWordChoice('เอกสาร กพช. 4');
-  if (!mode) return;
-  if (mode === 'word') {
-    const imgs = [];
-    if (it.student_signature) imgs.push({ cid: 'sig_stu_0', url: it.student_signature });
-    (it.images || []).slice(0, 4).forEach((u, pIdx) => imgs.push({ cid: `photo_0_${pIdx}`, url: getDriveDirectImgUrl(u) }));
-    await downloadWordMhtml(`KPCH4_${it.student_id}`, buildKPCH4StandaloneWithPhotos(it, true, 0), imgs);
-  } else {
-    printHtmlDocument(buildKPCH4StandaloneWithPhotos(it, false, 0));
-  }
+  printHtmlDocument(buildKPCH4StandaloneWithPhotos(it, false, 0), {
+    title: `ตรวจสอบและแก้ไขก่อนพิมพ์ กพช. 4 (${it.student_name})`,
+    filename: `KPCH4_${it.student_id}`
+  });
 }
 
-async function printBatchKPCH4() {
+function printBatchKPCH4() {
   const items = getSelectedSubItems();
   if (!items.length) return Swal.fire('กรุณาเลือกรายการ', 'ติ๊กเลือกรายการ กพช. 4 อย่างน้อย 1 รายการ', 'warning');
-  const mode = await askPrintOrWordChoice(`เอกสาร กพช. 4 (${items.length} ชุด)`);
-  if (!mode) return;
-  if (mode === 'word') {
-    const imgs = [];
-    const html = items.map((it, idx) => {
-      if (it.student_signature) imgs.push({ cid: `sig_stu_${idx}`, url: it.student_signature });
-      (it.images || []).slice(0, 4).forEach((u, pIdx) => imgs.push({ cid: `photo_${idx}_${pIdx}`, url: getDriveDirectImgUrl(u) }));
-      return buildKPCH4StandaloneWithPhotos(it, true, idx);
-    }).join('');
-    await downloadWordMhtml(`KPCH4_Batch_${items.length}`, html, imgs);
-  } else {
-    printHtmlDocument(items.map((it, idx) => buildKPCH4StandaloneWithPhotos(it, false, idx)).join(''));
-  }
+  printHtmlDocument(items.map((it, idx) => buildKPCH4StandaloneWithPhotos(it, false, idx)).join(''), {
+    title: `ตรวจสอบและแก้ไขก่อนพิมพ์ กพช. 4 (${items.length} ชุด)`,
+    filename: `KPCH4_Batch_${items.length}`
+  });
 }
 
 async function processSubSingle(id, decision) {
@@ -2631,7 +2389,7 @@ function buildDoc57Html(items, uniqueImgs, forWord = false) {
   const garudaSrc = forWord ? 'cid:garuda_img' : GARUDA_URL;
 
   const memoHtml = `
-    <div class="memo-page">
+    <div class="memo-page" style="color:#000000;">
       <div class="memo-header"><img src="${garudaSrc}" class="memo-garuda" onerror="this.style.display='none'"><div class="memo-title">บันทึกข้อความ</div></div>
       <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ${escHtml(SCHOOL_NAME)} &nbsp;&nbsp;&nbsp; <b>โทร.</b> ${escHtml(SYSTEM_CONFIG.school_phone || '02 524 0645')}</div>
       <div class="memo-field" style="display:flex; justify-content:space-between;"><span><b>ที่</b> &nbsp; ${escHtml(docNo)}</span><span><b>วันที่</b> &nbsp; ${escHtml(docDate)} &nbsp;&nbsp;&nbsp;&nbsp;</span></div>
@@ -2647,10 +2405,10 @@ function buildDoc57Html(items, uniqueImgs, forWord = false) {
       <div style="margin-top:20px;"><b>สำหรับงานทะเบียน</b><br>&nbsp;&nbsp;&nbsp;&nbsp;บันทึกผลลงในระบบเมื่อวันที่........เดือน............พ.ศ. ............<br><br><div style="margin-left:18%;">(..................................................)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;เจ้าหน้าที่งานทะเบียน</div></div>
     </div>`;
 
-  const k4Html = buildKPCH4Html(items, { projName, sDate, eDate, loc, tName }, forWord, 0);
+  const k4Html = buildKPCH4Html(items, { projName, sDate, eDate, loc, tName }, forWord);
   const k5Html = buildKPCH5Html(first, false, uniqueImgs, director, forWord);
   const k6Html = items.map((s, idx) => `
-    <div class="${idx === items.length - 1 ? '' : 'memo-page'}">
+    <div class="${idx === items.length - 1 ? '' : 'memo-page'}" style="color:#000000;">
       <div class="kpch-box-tag">กพช. 6</div>
       <div class="doc-title-center">ใบแจ้งผลกิจกรรมพัฒนาคุณภาพชีวิต<br>(สำหรับสถานศึกษา)</div>
       <div style="margin-top:14px; line-height:1.6;">
@@ -2694,14 +2452,17 @@ async function executeOutputDoc57(mode) {
   const items = batchData.map(b => normSub(b.item));
   const uniqueImgs = Array.from(new Set(batchData.flatMap(b => b.imagesBase64 || [])));
   const html = buildDoc57Html(items, uniqueImgs, mode === 'word');
-  markPrintedClient('46', targetIds);
   if (mode === 'word') {
+    markPrintedClient('46', targetIds);
     const imgs = [{ cid: 'garuda_img', url: GARUDA_URL }];
-    if (items[0] && items[0].student_signature) imgs.push({ cid: 'sig_stu_0', url: items[0].student_signature });
     uniqueImgs.forEach((b, pIdx) => imgs.push({ cid: `photo_k5_${pIdx}`, url: b }));
     await downloadWordMhtml('Memo_KPCH4_6', html, imgs);
   } else {
-    printHtmlDocument(html);
+    printHtmlDocument(html, {
+      title: 'ตรวจสอบและแก้ไขก่อนพิมพ์ บันทึกข้อความ + กพช. 4-6',
+      filename: 'Memo_KPCH4_6',
+      onPrint: () => markPrintedClient('46', targetIds)
+    });
   }
 }
 
@@ -3068,7 +2829,8 @@ async function saveSystemConfigUI() {
     default_material: document.getElementById('cfg_default_material').value.trim(),
     default_labor: document.getElementById('cfg_default_labor').value.trim(),
     default_teacher_opinion: document.getElementById('cfg_default_teacher_opinion').value.trim(),
-    eval_questions: evalQs
+    eval_questions: evalQs,
+    print_layout_config: SYSTEM_CONFIG.print_layout_config
   };
   const res = await callApi('saveSystemConfig', { token: CURRENT_TOKEN, config }, true, 'กำลังบันทึกและซิงค์ทุกเครื่อง...');
   if (!res.success) return Swal.fire('ไม่สำเร็จ', res.message || '', 'error');
@@ -3141,7 +2903,6 @@ function openAdminEditModal(type, id) {
   }
 
   bootstrap.Modal.getOrCreateInstance(document.getElementById('adminEditModal')).show();
-  if (is12) setTimeout(() => loadSignatureToPad('ae_sig_canvas', item.student_signature || ''), 180);
 }
 
 async function saveAdminEdit(e) {
@@ -3173,13 +2934,6 @@ async function saveAdminEdit(e) {
   if (type === '12') {
     payload.plan_detail = document.getElementById('ae_plan_detail').value.trim();
     payload.expected_outcome = document.getElementById('ae_expected_outcome').value.trim();
-    const padState = SIGNATURE_PADS['ae_sig_canvas'];
-    if (padState && padState.cleared && !padState.hasData) {
-      payload.clear_signature = true;
-    } else {
-      const sig = exportSignatureDataUrl('ae_sig_canvas');
-      if (sig) payload.student_signature = sig;
-    }
   } else {
     payload.k4_plan = document.getElementById('ae_k4_plan').value.trim();
     payload.activity_detail = document.getElementById('ae_detail').value.trim();
@@ -3273,7 +3027,6 @@ async function initApp() {
   renderEvalQuestionsTable();
   const hrsEl = document.getElementById('p12_hours');
   if (hrsEl) hrsEl.addEventListener('input', () => { hrsEl.dataset.touched = '1'; });
-  initSignaturePad('p12_sig_canvas');
   startMaintenanceSync();
   await loadPublicData();
   if (CURRENT_TOKEN) {
@@ -3291,3 +3044,518 @@ async function initApp() {
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
+```
+
+---
+
+### 2. ไฟล์ใหม่ `print-editor.js` (วางในโฟลเดอร์เดียวกับ `index.html`)
+
+```javascript
+/* ==================== print-editor.js ==================== */
+(function () {
+  const STORAGE_KEY_LAYOUT = 'kpch_locked_print_layout_v1';
+
+  const PRINT_LAYOUT_DEFAULT = {
+    marginTop: 1.5,
+    marginRight: 1.5,
+    marginBottom: 1.5,
+    marginLeft: 2.0,
+    fontSize: 16,
+    lineHeight: 1.35,
+    paraSpacing: 6,
+    indentSize: 2.5,
+    garudaSize: 1.5,
+    tablePad: 4,
+    fontFamily: "'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif",
+    updatedAt: '',
+    updatedBy: ''
+  };
+
+  let lockedPrintLayout = { ...PRINT_LAYOUT_DEFAULT };
+  let activePrintLayout = { ...PRINT_LAYOUT_DEFAULT };
+  let currentOriginalHtml = '';
+  let currentPreviewTitle = 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์';
+  let currentDocFilename = 'kpch-document';
+  let currentOnPrintCallback = null;
+  let previewModalInstance = null;
+
+  window.__isPrintingFromPreview = false;
+
+  window.getActivePrintLayout = function () {
+    return { ...activePrintLayout };
+  };
+
+  function applyPrintLayoutStyles(layout) {
+    const cfg = { ...PRINT_LAYOUT_DEFAULT, ...(layout || {}) };
+    const root = document.documentElement;
+    root.style.setProperty('--p-margin-top', cfg.marginTop + 'cm');
+    root.style.setProperty('--p-margin-right', cfg.marginRight + 'cm');
+    root.style.setProperty('--p-margin-bottom', cfg.marginBottom + 'cm');
+    root.style.setProperty('--p-margin-left', cfg.marginLeft + 'cm');
+    root.style.setProperty('--p-font-size', cfg.fontSize + 'pt');
+    root.style.setProperty('--p-line-height', String(cfg.lineHeight));
+    root.style.setProperty('--p-para-spacing', cfg.paraSpacing + 'px');
+    root.style.setProperty('--p-indent-size', cfg.indentSize + 'cm');
+    root.style.setProperty('--p-garuda-size', cfg.garudaSize + 'cm');
+    root.style.setProperty('--p-table-pad-y', cfg.tablePad + 'px');
+    root.style.setProperty('--p-table-pad-x', Math.max(4, Math.round(cfg.tablePad * 1.75)) + 'px');
+    root.style.setProperty('--p-font-family', cfg.fontFamily || PRINT_LAYOUT_DEFAULT.fontFamily);
+
+    let styleTag = document.getElementById('dynamicPrintLayoutStyle');
+    if (!styleTag) {
+      styleTag = document.createElement('style');
+      styleTag.id = 'dynamicPrintLayoutStyle';
+      document.head.appendChild(styleTag);
+    }
+    styleTag.textContent = `
+      @page {
+        size: A4 portrait;
+        margin: ${cfg.marginTop}cm ${cfg.marginRight}cm ${cfg.marginBottom}cm ${cfg.marginLeft}cm;
+      }
+    `;
+  }
+
+  function syncToolbarInputsFromLayout(layout) {
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    };
+    setVal('pp_m_top', layout.marginTop);
+    setVal('pp_m_bottom', layout.marginBottom);
+    setVal('pp_m_left', layout.marginLeft);
+    setVal('pp_m_right', layout.marginRight);
+    setVal('pp_font_size', layout.fontSize);
+    setVal('pp_line_height', layout.lineHeight);
+    setVal('pp_para_spacing', layout.paraSpacing);
+    setVal('pp_indent_size', layout.indentSize);
+    setVal('pp_garuda_size', layout.garudaSize);
+    setVal('pp_table_pad', layout.tablePad);
+  }
+
+  function readLayoutFromToolbarInputs() {
+    const num = (id, fallback) => {
+      const el = document.getElementById(id);
+      const v = el ? parseFloat(el.value) : NaN;
+      return isNaN(v) ? fallback : v;
+    };
+    return {
+      ...activePrintLayout,
+      marginTop: num('pp_m_top', PRINT_LAYOUT_DEFAULT.marginTop),
+      marginBottom: num('pp_m_bottom', PRINT_LAYOUT_DEFAULT.marginBottom),
+      marginLeft: num('pp_m_left', PRINT_LAYOUT_DEFAULT.marginLeft),
+      marginRight: num('pp_m_right', PRINT_LAYOUT_DEFAULT.marginRight),
+      fontSize: num('pp_font_size', PRINT_LAYOUT_DEFAULT.fontSize),
+      lineHeight: num('pp_line_height', PRINT_LAYOUT_DEFAULT.lineHeight),
+      paraSpacing: num('pp_para_spacing', PRINT_LAYOUT_DEFAULT.paraSpacing),
+      indentSize: num('pp_indent_size', PRINT_LAYOUT_DEFAULT.indentSize),
+      garudaSize: num('pp_garuda_size', PRINT_LAYOUT_DEFAULT.garudaSize),
+      tablePad: num('pp_table_pad', PRINT_LAYOUT_DEFAULT.tablePad)
+    };
+  }
+
+  window.loadSavedPrintLayout = function (remoteConfigObj) {
+    let loaded = null;
+    if (remoteConfigObj && typeof remoteConfigObj === 'object') {
+      loaded = remoteConfigObj;
+    } else if (window.SYSTEM_CONFIG && window.SYSTEM_CONFIG.print_layout_config) {
+      try {
+        loaded = typeof window.SYSTEM_CONFIG.print_layout_config === 'string'
+          ? JSON.parse(window.SYSTEM_CONFIG.print_layout_config)
+          : window.SYSTEM_CONFIG.print_layout_config;
+      } catch (e) { loaded = null; }
+    }
+
+    if (!loaded) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LAYOUT);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (e) { loaded = null; }
+    }
+
+    lockedPrintLayout = { ...PRINT_LAYOUT_DEFAULT, ...(loaded || {}) };
+    activePrintLayout = { ...lockedPrintLayout };
+
+    try {
+      localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(lockedPrintLayout));
+    } catch (e) {}
+
+    applyPrintLayoutStyles(lockedPrintLayout);
+    updateLayoutBadge(true);
+    return lockedPrintLayout;
+  };
+
+  function updateLayoutBadge(isLockedMatch) {
+    const badge = document.getElementById('ppLayoutLockBadge');
+    if (!badge) return;
+    if (isLockedMatch) {
+      const info = lockedPrintLayout.updatedAt ? ` (บันทึกล่าสุด ${lockedPrintLayout.updatedAt})` : '';
+      badge.className = 'badge bg-success bg-opacity-75';
+      badge.textContent = 'ใช้รูปแบบมาตรฐานกลาง' + info;
+    } else {
+      badge.className = 'badge bg-warning text-dark';
+      badge.textContent = 'ปรับแต่งชั่วคราว (ยังไม่บันทึกเป็นค่ามาตรฐาน)';
+    }
+  }
+
+  function isCurrentUserAdmin() {
+    if (typeof window.getKPCHCurrentUser === 'function') {
+      const u = window.getKPCHCurrentUser();
+      if (u && u.role === 'ADMIN') return true;
+    }
+    const adminNav = document.getElementById('sidebarAdminNav');
+    if (adminNav && adminNav.style.display !== 'none') return true;
+    return false;
+  }
+
+  function updateAdminSaveButtonVisibility() {
+    const btn = document.getElementById('btnSaveAdminPrintLayout');
+    if (!btn) return;
+    btn.style.display = isCurrentUserAdmin() ? 'inline-block' : 'none';
+  }
+
+  window.openPrintPreviewModal = function (htmlContent, options) {
+    const opts = options || {};
+    currentOriginalHtml = htmlContent || '';
+    currentPreviewTitle = opts.title || 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์ (โหมดแก้ไขเสมือน Word)';
+    currentDocFilename = opts.filename || 'kpch-document';
+    currentOnPrintCallback = typeof opts.onPrint === 'function' ? opts.onPrint : null;
+
+    window.loadSavedPrintLayout();
+    syncToolbarInputsFromLayout(activePrintLayout);
+    applyPrintLayoutStyles(activePrintLayout);
+
+    const titleEl = document.getElementById('ppModalTitle');
+    if (titleEl) titleEl.textContent = currentPreviewTitle;
+
+    const editable = document.getElementById('printPreviewEditable');
+    if (editable) {
+      editable.innerHTML = currentOriginalHtml;
+    }
+
+    const zoomEl = document.getElementById('ppZoomSelect');
+    if (zoomEl) {
+      zoomEl.value = '1';
+      window.adjustPreviewZoom('1');
+    }
+
+    updateAdminSaveButtonVisibility();
+
+    const modalEl = document.getElementById('printPreviewModal');
+    if (modalEl && window.bootstrap) {
+      previewModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+      previewModalInstance.show();
+    }
+  };
+
+  window.openPrintLayoutSettingsPreview = function () {
+    const gUrl = window.GARUDA_URL || 'garuda.png';
+    const sampleHtml = `
+      <div class="memo-page">
+        <div class="memo-header">
+          <img src="${gUrl}" class="memo-garuda" alt="ครุฑ" onerror="this.style.visibility='hidden'">
+          <div class="memo-title">บันทึกข้อความ</div>
+        </div>
+        <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
+        <div class="memo-field"><b>ที่</b> &nbsp; ศธ 07058.02/ ............ &nbsp;&nbsp;&nbsp; <b>วันที่</b> &nbsp; ........................................</div>
+        <div class="memo-field"><b>เรื่อง</b> &nbsp; ตัวอย่างการจัดหน้ารูปแบบมาตรฐานทุกเครื่อง</div>
+        <div class="memo-divider"></div>
+        <div class="memo-field"><b>เรียน</b> &nbsp; ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
+        <div class="memo-indent">
+          ปรับระยะขอบบน-ล่าง-ซ้าย-ขวา ขนาดตัวอักษร ระยะห่างบรรทัด ย่อหน้า และขนาดตราครุฑจากแถบด้านบน แล้วกดปุ่ม <b>"บันทึกฟอร์มมาตรฐานทุกเครื่อง"</b> เพื่อให้เครื่องครูทุกเครื่องดึงระยะเดียวกันไปพิมพ์โดยไม่ขยับ
+        </div>
+        <table class="doc-table">
+          <thead>
+            <tr><th width="10%">ที่</th><th width="30%">รหัสนักศึกษา</th><th>ชื่อ - นามสกุล</th><th width="20%">ชั่วโมง</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="text-align:center;">1</td><td style="text-align:center;">6900000001</td><td>ตัวอย่าง นักศึกษาคนที่ 1</td><td style="text-align:center;">25</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    window.openPrintPreviewModal(sampleHtml, {
+      title: 'ตั้งค่ารูปแบบหน้ากระดาษและระยะขอบมาตรฐาน (สำหรับ Admin)',
+      filename: 'KPCH_Layout_Sample'
+    });
+  };
+
+  window.onLayoutInputChanged = function () {
+    activePrintLayout = readLayoutFromToolbarInputs();
+    applyPrintLayoutStyles(activePrintLayout);
+    updateLayoutBadge(false);
+  };
+
+  window.resetPreviewToStandard = function () {
+    window.loadSavedPrintLayout();
+    syncToolbarInputsFromLayout(lockedPrintLayout);
+    applyPrintLayoutStyles(lockedPrintLayout);
+    const editable = document.getElementById('printPreviewEditable');
+    if (editable && currentOriginalHtml) {
+      editable.innerHTML = currentOriginalHtml;
+    }
+    updateLayoutBadge(true);
+  };
+
+  window.saveAdminPrintLayout = async function () {
+    if (!isCurrentUserAdmin()) {
+      Swal.fire('เฉพาะผู้ดูแลระบบ', 'สิทธิ์การบันทึกฟอร์มมาตรฐานกลางสงวนไว้สำหรับ Admin เท่านั้น', 'warning');
+      return;
+    }
+    const newLayout = readLayoutFromToolbarInputs();
+    const u = typeof window.getKPCHCurrentUser === 'function' ? window.getKPCHCurrentUser() : null;
+    newLayout.updatedAt = new Date().toLocaleString('th-TH');
+    newLayout.updatedBy = u ? (u.full_name || u.username || 'ADMIN') : 'ADMIN';
+
+    lockedPrintLayout = { ...newLayout };
+    activePrintLayout = { ...newLayout };
+
+    try {
+      localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(lockedPrintLayout));
+    } catch (e) {}
+
+    applyPrintLayoutStyles(lockedPrintLayout);
+
+    if (typeof window.saveGlobalPrintLayoutToServer === 'function') {
+      try {
+        const res = await window.saveGlobalPrintLayoutToServer(lockedPrintLayout);
+        if (res && res.print_layout_config) {
+          lockedPrintLayout = { ...PRINT_LAYOUT_DEFAULT, ...res.print_layout_config };
+          activePrintLayout = { ...lockedPrintLayout };
+          localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(lockedPrintLayout));
+        }
+      } catch (err) {
+        Swal.fire('ซิงค์เซิร์ฟเวอร์ไม่สำเร็จ', err.message || 'กรุณาตรวจสอบการเชื่อมต่อ', 'error');
+        return;
+      }
+    }
+
+    updateLayoutBadge(true);
+    Swal.fire({
+      icon: 'success',
+      title: 'บันทึกรูปแบบฟอร์มมาตรฐานทุกเครื่องแล้ว',
+      text: 'ครูและทุกเครื่องจะใช้ระยะขอบ ฟอนต์ และเลย์เอาต์เดียวกันทั้งหมดจนกว่าแอดมินจะบันทึกใหม่',
+      timer: 2600,
+      showConfirmButton: false
+    });
+  };
+
+  window.execWordCmd = function (cmd, value) {
+    const editable = document.getElementById('printPreviewEditable');
+    if (editable) editable.focus();
+    document.execCommand(cmd, false, value || null);
+  };
+
+  window.execWordFontFamily = function (fontName) {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    editable.focus();
+    document.execCommand('fontName', false, fontName);
+  };
+
+  window.applySelectionFontSize = function (ptVal) {
+    if (!ptVal) return;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+      Swal.fire('กรุณาคลุมดำข้อความ', 'ลากคลุมข้อความที่ต้องการปรับขนาดก่อนเลือกขนาดตัวอักษร', 'info');
+      document.getElementById('ppSelFontSize').value = '';
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    const span = document.createElement('span');
+    span.style.fontSize = ptVal;
+    try {
+      span.appendChild(range.extractContents());
+      range.insertNode(span);
+      sel.removeAllRanges();
+    } catch (e) {
+      console.error(e);
+    }
+    document.getElementById('ppSelFontSize').value = '';
+  };
+
+  window.applySelectionLineHeight = function (lhVal) {
+    if (!lhVal) return;
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      let node = sel.anchorNode;
+      while (node && node.id !== 'printPreviewEditable') {
+        if (node.nodeType === 1 && /^(P|DIV|TD|TH|LI|H[1-6])$/.test(node.tagName)) {
+          node.style.lineHeight = lhVal;
+          break;
+        }
+        node = node.parentNode;
+      }
+    }
+    document.getElementById('ppSelLineHeight').value = '';
+  };
+
+  window.insertPageBreakAtCursor = function () {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    editable.focus();
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    const brDiv = document.createElement('div');
+    brDiv.className = 'word-manual-break';
+    brDiv.style.pageBreakBefore = 'always';
+    brDiv.innerHTML = '&nbsp;';
+    range.collapse(false);
+    range.insertNode(brDiv);
+    range.setStartAfter(brDiv);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  };
+
+  window.adjustPreviewZoom = function (scale) {
+    const wrap = document.getElementById('printPreviewZoomWrap');
+    if (!wrap) return;
+    const s = parseFloat(scale) || 1;
+    wrap.style.transform = `scale(${s})`;
+  };
+
+  window.printFromPreviewModal = function () {
+    const editable = document.getElementById('printPreviewEditable');
+    const printContainer = document.getElementById('printOnlyContainer');
+    if (!editable || !printContainer) return;
+
+    applyPrintLayoutStyles(activePrintLayout);
+    printContainer.innerHTML = editable.innerHTML;
+
+    if (typeof currentOnPrintCallback === 'function') {
+      try { currentOnPrintCallback(); } catch (e) {}
+    }
+
+    const imgs = Array.from(printContainer.querySelectorAll('img'));
+    const waits = imgs.map(img => new Promise(resolve => {
+      if (img.complete) return resolve();
+      img.onload = resolve;
+      img.onerror = resolve;
+      setTimeout(resolve, 2500);
+    }));
+
+    Promise.all(waits).then(() => {
+      window.__isPrintingFromPreview = true;
+      setTimeout(() => {
+        try {
+          window.print();
+        } finally {
+          setTimeout(() => {
+            window.__isPrintingFromPreview = false;
+          }, 400);
+        }
+      }, 150);
+    });
+  };
+
+  window.exportWordFromPreviewModal = async function () {
+    const editable = document.getElementById('printPreviewEditable');
+    if (!editable) return;
+    if (typeof currentOnPrintCallback === 'function') {
+      try { currentOnPrintCallback(); } catch (e) {}
+    }
+    const cfg = activePrintLayout;
+    const clone = editable.cloneNode(true);
+    const imgList = [];
+    const imgs = Array.from(clone.querySelectorAll('img'));
+    imgs.forEach((img, idx) => {
+      const src = img.getAttribute('src');
+      if (src) {
+        const cid = `preview_img_${idx}`;
+        imgList.push({ cid, url: src });
+        img.setAttribute('src', `cid:${cid}`);
+      }
+    });
+
+    if (typeof window.downloadWordMhtml === 'function') {
+      await window.downloadWordMhtml(currentDocFilename, clone.innerHTML, imgList);
+      return;
+    }
+
+    const docHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:w="urn:schemas-microsoft-com:office:word"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="utf-8">
+        <style>
+          @page { size: A4; margin: ${cfg.marginTop}cm ${cfg.marginRight}cm ${cfg.marginBottom}cm ${cfg.marginLeft}cm; }
+          body, p, td, th, div { font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif; font-size: ${cfg.fontSize}pt; line-height: ${cfg.lineHeight}; color: #000000; }
+          table { border-collapse: collapse; width: 100%; }
+          th, td { border: 1px solid #000000; padding: ${cfg.tablePad}px ${Math.max(4, Math.round(cfg.tablePad * 1.75))}px; }
+          .memo-indent { text-indent: ${cfg.indentSize}cm; text-align: justify; }
+          .memo-garuda { width: ${cfg.garudaSize}cm; height: auto; }
+          .memo-divider { border-top: 1.5px solid #000000; margin: 6px 0 10px 0; }
+          .page-break-before, .word-manual-break { page-break-before: always; }
+          .memo-page { page-break-after: always; }
+        </style>
+      </head>
+      <body>${editable.innerHTML}</body>
+      </html>
+    `;
+    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = currentDocFilename + '.doc';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const _nativePrint = window.print.bind(window);
+  window.print = function () {
+    if (window.__isPrintingFromPreview) {
+      return _nativePrint();
+    }
+    const container = document.getElementById('printOnlyContainer');
+    if (container && container.innerHTML && container.innerHTML.trim() !== '') {
+      window.openPrintPreviewModal(container.innerHTML, {
+        title: 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์ (โหมดแก้ไขเสมือน Word)'
+      });
+      return;
+    }
+    return _nativePrint();
+  };
+
+  window.refreshAppEverything = async function (btnEl) {
+    const icon = btnEl ? btnEl.querySelector('i') : null;
+    if (icon) icon.classList.add('spin-refreshing');
+    if (btnEl) btnEl.disabled = true;
+
+    try {
+      if (typeof window.loadPublicData === 'function') {
+        await window.loadPublicData();
+      }
+      if (typeof window.loadDashboardData === 'function' && typeof window.getKPCHCurrentUser === 'function' && window.getKPCHCurrentUser()) {
+        await window.loadDashboardData(true);
+      }
+      if (typeof window.checkSystemStatusNow === 'function') {
+        await window.checkSystemStatusNow(false);
+      }
+      window.loadSavedPrintLayout();
+
+      if (window.Swal) {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: 'รีเฟรชข้อมูลและรูปแบบฟอร์มล่าสุดแล้ว',
+          showConfirmButton: false,
+          timer: 1800
+        });
+      }
+    } catch (err) {
+      console.error('Refresh error:', err);
+    } finally {
+      if (icon) icon.classList.remove('spin-refreshing');
+      if (btnEl) btnEl.disabled = false;
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    window.loadSavedPrintLayout();
+  });
+})();
