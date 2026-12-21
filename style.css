@@ -521,19 +521,49 @@ body {
   margin: 0 auto 14px;
 }
 
-/* ==================== Word-like Print Preview & Free Editor Workspace ==================== */
-.word-ribbon {
-  position: sticky;
-  top: 0;
-  z-index: 25;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
-  max-height: 46vh;
-  overflow-y: auto;
+/* ==================== 2-Column Word-like Split Editor (Left Controls / Right A4) ==================== */
+.pp-split-workspace {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  height: 100%;
 }
 
-.word-free-toolbar .btn {
-  font-size: 0.78rem;
-  padding: 3px 8px;
+.pp-left-sidebar {
+  width: 360px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  background: #f1f5f9 !important;
+}
+
+.pp-left-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pp-left-sidebar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 99px;
+}
+
+.pp-sidebar-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.pp-sidebar-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.pp-left-sidebar .btn-sm {
+  font-size: 0.74rem;
+  padding: 3px 7px;
 }
 
 .btn-indigo-solid {
@@ -559,18 +589,18 @@ body {
 }
 
 .pp-param-box {
-  background: #ffffff;
+  background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 6px 8px;
+  border-radius: 8px;
+  padding: 5px 7px;
 }
 
 .pp-param-box label {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: #475569;
   font-weight: 600;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -578,15 +608,32 @@ body {
 
 .pp-param-box input[type="number"] {
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  padding: 2px 6px;
 }
 
 .word-desk {
+  flex: 1;
+  height: 100%;
   background: #cbd5e1;
   overflow: auto;
   display: flex;
   justify-content: center;
   align-items: flex-start;
+}
+
+@media (max-width: 991.98px) {
+  .pp-split-workspace {
+    flex-direction: column;
+  }
+
+  .pp-left-sidebar {
+    width: 100%;
+    height: auto;
+    max-height: 44vh;
+    border-end: none !important;
+    border-bottom: 2px solid #cbd5e1;
+  }
 }
 
 .a4-zoom-wrap {
@@ -613,7 +660,11 @@ body {
 
 #printPreviewEditable[contenteditable="true"] {
   border: 1.5px dashed #3b82f6;
-  background: rgba(239, 246, 255, 0.18);
+}
+
+#printPreviewEditable .pp-active-block {
+  outline: 1.5px dashed rgba(79, 70, 229, 0.55) !important;
+  background-color: rgba(238, 242, 255, 0.35) !important;
 }
 
 /* Visual Page Break marker in Preview (hidden on print) */
