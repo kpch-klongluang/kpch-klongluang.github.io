@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 :root {
   --org-sidebar-w: 276px;
@@ -10,6 +10,20 @@
   --org-border: #e2e8f0;
   --org-text: #1e293b;
   --org-muted: #64748b;
+
+  /* Locked Standard Print Layout Variables */
+  --p-margin-top: 1.5cm;
+  --p-margin-right: 1.5cm;
+  --p-margin-bottom: 1.5cm;
+  --p-margin-left: 2.0cm;
+  --p-font-size: 16pt;
+  --p-line-height: 1.35;
+  --p-para-spacing: 6px;
+  --p-indent-size: 2.5cm;
+  --p-garuda-size: 1.5cm;
+  --p-table-pad-y: 4px;
+  --p-table-pad-x: 7px;
+  --p-font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif;
 }
 
 * {
@@ -44,6 +58,16 @@ body {
 .bg-indigo-soft {
   background-color: var(--org-primary-soft) !important;
   color: var(--org-primary-dark) !important;
+}
+
+@keyframes spinOnce360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-refreshing {
+  display: inline-block;
+  animation: spinOnce360 0.7s linear infinite;
 }
 
 /* ==================== App Shell & Sidebar ==================== */
@@ -443,28 +467,6 @@ body {
   color: #334155;
 }
 
-/* ==================== Signature Pad (Online Student Signature) ==================== */
-.sig-pad-wrap {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 12px;
-}
-
-.sig-pad-canvas {
-  display: block;
-  width: 100%;
-  max-width: 420px;
-  height: 140px;
-  border: 1.5px dashed #94a3b8;
-  border-radius: 10px;
-  background: #ffffff;
-  cursor: crosshair;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
 /* ==================== Google Docs Tag Chips ==================== */
 .tpl-tag-chip {
   display: inline-block;
@@ -532,14 +534,307 @@ body {
   margin: 0 auto 14px;
 }
 
+/* ==================== Word-like Print Preview & Editor Workspace ==================== */
+.word-ribbon {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+.pp-num-input {
+  width: 68px !important;
+  text-align: center;
+  padding: 2px 4px !important;
+}
+
+.word-desk {
+  background: #cbd5e1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.a4-zoom-wrap {
+  transform-origin: top center;
+  transition: transform 0.15s ease;
+  padding-bottom: 40px;
+}
+
+.a4-paper-preview {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff !important;
+  padding: var(--p-margin-top) var(--p-margin-right) var(--p-margin-bottom) var(--p-margin-left);
+  border: 1px solid #94a3b8;
+  color: #000000 !important;
+}
+
+#printPreviewEditable {
+  outline: none;
+  min-height: 250mm;
+}
+
+#printPreviewEditable:focus {
+  box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.25);
+}
+
+/* Visual Page Break marker in Preview (hidden on print) */
+#printPreviewEditable .memo-page,
+#printPreviewEditable .page-break-before,
+#printPreviewEditable .word-manual-break {
+  position: relative;
+}
+
+#printPreviewEditable .page-break-before::before,
+#printPreviewEditable .word-manual-break::before {
+  content: "--- แบ่งขึ้นหน้ากระดาษใหม่ (A4) ---";
+  display: block;
+  text-align: center;
+  font-family: 'Prompt', sans-serif !important;
+  font-size: 11px !important;
+  color: #2563eb !important;
+  border-top: 2px dashed #60a5fa;
+  margin: 14px 0 10px 0;
+  padding-top: 4px;
+  user-select: none;
+}
+
+/* ==================== Shared Official Print Typography (Preview + Actual Print = Pure Black) ==================== */
+#printPreviewPaper,
+#printPreviewPaper *,
+#printOnlyContainer,
+#printOnlyContainer * {
+  font-family: var(--p-font-family) !important;
+  color: #000000 !important;
+  opacity: 1 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+#printPreviewPaper,
+#printOnlyContainer {
+  font-size: var(--p-font-size) !important;
+  line-height: var(--p-line-height) !important;
+}
+
+#printPreviewPaper p,
+#printOnlyContainer p {
+  margin-top: 0;
+  margin-bottom: var(--p-para-spacing);
+}
+
+#printPreviewPaper .memo-header,
+#printOnlyContainer .memo-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+/* Official Garuda: Crisp solid black & accurate scale */
+#printPreviewPaper .memo-garuda,
+#printOnlyContainer .memo-garuda {
+  width: var(--p-garuda-size) !important;
+  height: auto !important;
+  display: block;
+  flex-shrink: 0;
+  filter: grayscale(100%) contrast(1200%) brightness(0.8) !important;
+  mix-blend-mode: multiply;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+#printPreviewPaper .memo-title,
+#printOnlyContainer .memo-title {
+  font-size: 29pt !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  flex: 1;
+  text-align: center;
+  padding-right: var(--p-garuda-size);
+  color: #000000 !important;
+}
+
+#printPreviewPaper .memo-field,
+#printOnlyContainer .memo-field {
+  margin-bottom: calc(var(--p-para-spacing) * 0.6);
+  font-size: var(--p-font-size) !important;
+}
+
+#printPreviewPaper .memo-divider,
+#printOnlyContainer .memo-divider {
+  border-top: 1.5px solid #000000 !important;
+  margin: 6px 0 10px 0;
+}
+
+#printPreviewPaper .memo-indent,
+#printOnlyContainer .memo-indent {
+  text-indent: var(--p-indent-size);
+  text-align: justify;
+  margin-bottom: var(--p-para-spacing);
+  font-size: var(--p-font-size) !important;
+}
+
+#printPreviewPaper .print-img-box img,
+#printOnlyContainer .print-img-box img {
+  max-height: 195px;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid #000000 !important;
+  padding: 3px;
+}
+
+#printPreviewPaper .sig-grid,
+#printOnlyContainer .sig-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+#printPreviewPaper .sig-box,
+#printOnlyContainer .sig-box {
+  width: 48%;
+  text-align: center;
+  margin-bottom: 18px;
+  page-break-inside: avoid;
+  font-size: calc(var(--p-font-size) - 1pt) !important;
+}
+
+#printPreviewPaper .batch-table,
+#printOnlyContainer .batch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(var(--p-font-size) - 2pt) !important;
+  margin-top: 8px;
+}
+
+#printPreviewPaper .batch-table th,
+#printPreviewPaper .batch-table td,
+#printOnlyContainer .batch-table th,
+#printOnlyContainer .batch-table td {
+  border: 1px solid #000000 !important;
+  padding: var(--p-table-pad-y) var(--p-table-pad-x);
+  vertical-align: top;
+}
+
+#printPreviewPaper .batch-table th,
+#printOnlyContainer .batch-table th {
+  background-color: #ffffff !important;
+  text-align: center;
+  font-weight: 700;
+}
+
+#printPreviewPaper .kpch-box-tag,
+#printOnlyContainer .kpch-box-tag {
+  float: right;
+  border: 1.5px solid #000000 !important;
+  padding: 3px 14px;
+  font-weight: 700;
+  font-size: var(--p-font-size) !important;
+}
+
+#printPreviewPaper .doc-title-center,
+#printOnlyContainer .doc-title-center {
+  text-align: center;
+  font-weight: 700;
+  font-size: calc(var(--p-font-size) + 2pt) !important;
+  line-height: var(--p-line-height);
+  clear: both;
+}
+
+#printPreviewPaper .doc-section-indent,
+#printOnlyContainer .doc-section-indent {
+  margin-left: 1.2cm;
+  text-align: justify;
+  margin-bottom: var(--p-para-spacing);
+}
+
+#printPreviewPaper .doc-table,
+#printOnlyContainer .doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: calc(var(--p-font-size) - 1.5pt) !important;
+}
+
+#printPreviewPaper .doc-table th,
+#printPreviewPaper .doc-table td,
+#printOnlyContainer .doc-table th,
+#printOnlyContainer .doc-table td {
+  border: 1px solid #000000 !important;
+  padding: var(--p-table-pad-y) var(--p-table-pad-x);
+  vertical-align: middle;
+}
+
+#printPreviewPaper .doc-table th,
+#printOnlyContainer .doc-table th {
+  text-align: center;
+  font-weight: 700;
+  background-color: #ffffff !important;
+}
+
+#printPreviewPaper .sig-row-2,
+#printOnlyContainer .sig-row-2 {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+  page-break-inside: avoid;
+}
+
+#printPreviewPaper .sig-col,
+#printOnlyContainer .sig-col {
+  width: 48%;
+  text-align: center;
+}
+
+#printPreviewPaper .sig-center,
+#printOnlyContainer .sig-center {
+  text-align: center;
+  margin-top: 18px;
+  page-break-inside: avoid;
+}
+
+#printPreviewPaper .photo-grid,
+#printOnlyContainer .photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+#printPreviewPaper .photo-grid img,
+#printOnlyContainer .photo-grid img {
+  width: 46%;
+  max-height: 215px;
+  object-fit: contain;
+  border: 1px solid #000000 !important;
+  padding: 3px;
+}
+
+#printPreviewPaper .memo-page,
+#printOnlyContainer .memo-page {
+  page-break-after: always;
+}
+
+#printPreviewPaper .page-break-before,
+#printOnlyContainer .page-break-before,
+#printPreviewPaper .word-manual-break,
+#printOnlyContainer .word-manual-break {
+  page-break-before: always;
+  break-before: page;
+}
+
 /* ==================== Print Container (Official KPCH Forms) ==================== */
 #printOnlyContainer {
   display: none;
 }
 
 @page {
-  size: A4;
-  margin: 1.5cm 2cm;
+  size: A4 portrait;
+  margin: 1.5cm 1.5cm 1.5cm 2.0cm;
 }
 
 @media print {
@@ -557,96 +852,24 @@ body {
     display: none !important;
   }
 
+  html,
   body {
-    background: #fff !important;
+    background: #ffffff !important;
     padding: 0 !important;
     margin: 0 !important;
-  }
-
-  #printOnlyContainer,
-  #printOnlyContainer * {
-    font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif !important;
+    color: #000000 !important;
   }
 
   #printOnlyContainer {
     display: block !important;
     width: 100%;
     padding: 0;
-    font-size: 16pt !important;
-    line-height: 1.35;
-    color: #000;
+    background: #ffffff !important;
   }
 
-  .memo-page { page-break-after: always; }
-  .memo-header { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 8px; }
-  .memo-garuda { width: 56px; height: auto; }
-  .memo-title { font-size: 28pt !important; font-weight: 700; line-height: 1; flex: 1; text-align: center; padding-right: 56px; }
-  .memo-field { margin-bottom: 3px; font-size: 16pt !important; }
-  .memo-divider { border-top: 1.5px solid #000; margin: 6px 0 10px 0; }
-  .memo-indent { text-indent: 2.5cm; text-align: justify; margin-bottom: 8px; font-size: 16pt !important; }
-  .print-img-box img {
-    max-height: 195px; max-width: 100%; object-fit: contain; border: 1px solid #999; padding: 3px;
+  .word-manual-break::before,
+  .page-break-before::before {
+    display: none !important;
+    content: none !important;
   }
-  .sig-grid { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 18px; }
-  .sig-box { width: 48%; text-align: center; margin-bottom: 18px; page-break-inside: avoid; font-size: 15pt !important; }
-  .batch-table { width: 100%; border-collapse: collapse; font-size: 14pt !important; margin-top: 8px; }
-  .batch-table th, .batch-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
-  .batch-table th { background-color: #f1f5f9 !important; text-align: center; font-weight: 700; }
-  .kpch-box-tag {
-    float: right;
-    border: 1.5px solid #000;
-    padding: 3px 14px;
-    font-weight: 700;
-    font-size: 16pt !important;
-  }
-  .doc-title-center {
-    text-align: center;
-    font-weight: 700;
-    font-size: 18pt !important;
-    line-height: 1.3;
-    clear: both;
-  }
-  .doc-section-indent {
-    margin-left: 1.2cm;
-    text-align: justify;
-  }
-  .doc-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 8px 0;
-    font-size: 14.5pt !important;
-  }
-  .doc-table th, .doc-table td {
-    border: 1px solid #000;
-    padding: 4px 7px;
-    vertical-align: middle;
-  }
-  .doc-table th {
-    text-align: center;
-    font-weight: 700;
-    background-color: #f8fafc !important;
-  }
-  .sig-row-2 {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 18px;
-    page-break-inside: avoid;
-  }
-  .sig-col { width: 48%; text-align: center; }
-  .sig-center { text-align: center; margin-top: 18px; page-break-inside: avoid; }
-  .photo-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    margin-top: 10px;
-  }
-  .photo-grid img {
-    width: 46%;
-    max-height: 215px;
-    object-fit: contain;
-    border: 1px solid #666;
-    padding: 3px;
-  }
-  .page-break-before { page-break-before: always; }
 }
