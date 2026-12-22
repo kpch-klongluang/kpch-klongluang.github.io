@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbwuuQeFT7Ikjcr4GeTrwdY_7I4hJ-Ksgs4dWWYV1us8lOe02233vtOgv0TTyPwgM9Vu/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbw2WdsQiUPUE_K5oqrXalMbiH_zVYycEscw7YZrWL13MSe0w77wxqz_iepCuanIMVji/exec';
 const GARUDA_URL = 'garuda.png';
 window.GARUDA_URL = GARUDA_URL;
 
