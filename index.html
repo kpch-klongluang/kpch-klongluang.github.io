@@ -6,7 +6,7 @@
   <title>ระบบ กพช. ออนไลน์ | สกร.ระดับอำเภอคลองหลวง</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261221c">
+  <link rel="stylesheet" href="style.css?v=20261222a">
 </head>
 <body>
 
@@ -73,12 +73,13 @@
         <div id="sidebarAdminNav" style="display: none;">
           <div class="org-nav-group-label">ผู้ดูแลระบบ (ADMIN)</div>
           <button type="button" class="org-nav-btn active" data-admin-tab="subs" onclick="switchAdminTab('subs')"><span><i class="bi bi-journal-check me-2"></i>หลักฐาน กพช. 4</span></button>
-          <button type="button" class="org-nav-btn" data-admin-tab="req12" onclick="switchAdminTab('req12')"><span><i class="bi bi-file-earmark-text me-2"></i>คำขอ กพช. 1-2</span></button>
+          <button type="button" class="org-nav-btn" data-admin-tab="req12" onclick="switchAdminTab('req12')"><span><i class="bi bi-file-earmark-text me-2"></i>คำขอ กพช. 1-2 &amp; นำเข้า</span></button>
+          <button type="button" class="org-nav-btn" data-admin-tab="forms" onclick="switchAdminTab('forms')"><span><i class="bi bi-file-earmark-richtext me-2"></i>แก้ไขแบบฟอร์ม (ทุกฟอร์ม)</span></button>
           <button type="button" class="org-nav-btn" data-admin-tab="locations" onclick="switchAdminTab('locations')"><span><i class="bi bi-geo-alt me-2"></i>สถานที่เรียน (ศกร.ตำบล)</span></button>
           <button type="button" class="org-nav-btn" data-admin-tab="categories" onclick="switchAdminTab('categories')"><span><i class="bi bi-tags me-2"></i>ประเภทกิจกรรม</span></button>
           <button type="button" class="org-nav-btn" data-admin-tab="users" onclick="switchAdminTab('users')"><span><i class="bi bi-people me-2"></i>จัดการผู้ใช้งาน &amp; รหัสผ่าน</span></button>
-          <button type="button" class="org-nav-btn" data-admin-tab="settings" onclick="switchAdminTab('settings')"><span><i class="bi bi-sliders me-2"></i>ตั้งค่าระบบ &amp; เอกสาร</span></button>
-          <button type="button" class="org-nav-btn" data-admin-tab="ann" onclick="switchAdminTab('ann')"><span><i class="bi bi-megaphone me-2"></i>ประกาศ &amp; ฟอร์ม Docs</span></button>
+          <button type="button" class="org-nav-btn" data-admin-tab="settings" onclick="switchAdminTab('settings')"><span><i class="bi bi-sliders me-2"></i>ตั้งค่าระบบ &amp; เปิด-ปิด 1-2</span></button>
+          <button type="button" class="org-nav-btn" data-admin-tab="ann" onclick="switchAdminTab('ann')"><span><i class="bi bi-megaphone me-2"></i>ประกาศ / Docs / เอฟเฟกต์</span></button>
           <button type="button" class="org-nav-btn" data-admin-tab="maint" onclick="switchAdminTab('maint')">
             <span><i class="bi bi-tools me-2"></i>เปิด-ปิดปรับปรุงระบบ</span>
             <span id="sbMaintDot" class="badge bg-danger rounded-pill" style="display: none;">ON</span>
@@ -175,6 +176,17 @@
                 <div class="prog-step"><i class="bi bi-person-check"></i> 2. ครูที่ปรึกษาอนุมัติ</div>
                 <div class="prog-step"><i class="bi bi-camera"></i> 3. ส่งหลักฐาน กพช. 4</div>
                 <div class="prog-step"><i class="bi bi-award"></i> 4. รับรองชั่วโมง กพช.</div>
+              </div>
+
+              <!-- Closed Notice when Admin disables Pre-12 -->
+              <div id="pre12ClosedNotice" class="alert alert-warning border rounded-4 p-4 text-center mb-0" style="display: none;">
+                <i class="bi bi-pause-circle-fill fs-1 text-warning d-block mb-2"></i>
+                <h5 class="fw-bold text-dark mb-2">ปิดรับการยื่นคำขอ กพช. 1-2 ชั่วคราว</h5>
+                <p id="pre12ClosedMessage" class="mb-3 text-dark"></p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                  <button type="button" class="btn btn-primary rounded-3 px-4" onclick="switchPublicTab('submit')"><i class="bi bi-cloud-arrow-up me-1"></i>ไปหน้าส่งหลักฐาน (กพช. 4)</button>
+                  <button type="button" class="btn btn-outline-dark rounded-3 px-4" onclick="switchPublicTab('status')"><i class="bi bi-search me-1"></i>เช็คสถานะ / รายชื่อที่นำเข้า</button>
+                </div>
               </div>
 
               <form id="pre12Form" onsubmit="handlePre12Submit(event)">
@@ -301,7 +313,7 @@
               <h5 class="fw-bold mb-3">ส่งหลักฐานผลการทำกิจกรรม (กพช. 4)</h5>
 
               <div class="section-box border-primary border-opacity-25">
-                <label class="form-label fw-bold text-primary small"><i class="bi bi-shield-check me-1"></i>ตรวจสอบสิทธิ์การส่ง กพช. 4 (ต้องผ่านอนุมัติ กพช. 1-2 ก่อน)</label>
+                <label class="form-label fw-bold text-primary small"><i class="bi bi-shield-check me-1"></i>ตรวจสอบสิทธิ์การส่ง กพช. 4 (ตรวจสอบจากรหัสนักศึกษา)</label>
                 <div class="input-group">
                   <input type="text" id="f_student_id" class="form-control" maxlength="10" inputmode="numeric" placeholder="กรอกรหัสนักศึกษา 10 หลัก">
                   <button type="button" class="btn btn-primary px-3 fw-semibold" onclick="checkEligibilityUI()"><i class="bi bi-search me-1"></i>ตรวจสอบสิทธิ์</button>
@@ -313,7 +325,7 @@
                 <input type="hidden" id="f_ref_12_id">
                 <fieldset id="submitFormBody" disabled>
                   <div class="section-box">
-                    <div class="section-box-title"><span class="step-number-dot">1</span> ข้อมูลอ้างอิงจากคำขอที่ได้รับอนุมัติ</div>
+                    <div class="section-box-title"><span class="step-number-dot">1</span> ข้อมูลอ้างอิงนักศึกษาและกิจกรรม</div>
                     <div class="row g-3">
                       <div class="col-md-6"><label class="form-label fw-semibold small">ชื่อ-นามสกุล นักศึกษา</label><input type="text" id="f_student_name" class="form-control" required></div>
                       <div class="col-md-3">
@@ -392,12 +404,13 @@
 
           <div id="adminMobileTabs" class="mobile-staff-grid mb-3 d-lg-none" style="display: none;">
             <button type="button" class="mobile-staff-tab-btn active" data-admin-tab="subs" onclick="switchAdminTab('subs')"><i class="bi bi-journal-check"></i> กพช. 4</button>
-            <button type="button" class="mobile-staff-tab-btn" data-admin-tab="req12" onclick="switchAdminTab('req12')"><i class="bi bi-file-earmark-text"></i> กพช. 1-2</button>
+            <button type="button" class="mobile-staff-tab-btn" data-admin-tab="req12" onclick="switchAdminTab('req12')"><i class="bi bi-file-earmark-text"></i> กพช. 1-2 &amp; นำเข้า</button>
+            <button type="button" class="mobile-staff-tab-btn" data-admin-tab="forms" onclick="switchAdminTab('forms')"><i class="bi bi-file-earmark-richtext"></i> แก้ไขแบบฟอร์ม</button>
             <button type="button" class="mobile-staff-tab-btn" data-admin-tab="locations" onclick="switchAdminTab('locations')"><i class="bi bi-geo-alt"></i> สถานที่เรียน</button>
             <button type="button" class="mobile-staff-tab-btn" data-admin-tab="categories" onclick="switchAdminTab('categories')"><i class="bi bi-tags"></i> ประเภท</button>
             <button type="button" class="mobile-staff-tab-btn" data-admin-tab="users" onclick="switchAdminTab('users')"><i class="bi bi-people"></i> ผู้ใช้ &amp; รหัส</button>
             <button type="button" class="mobile-staff-tab-btn" data-admin-tab="settings" onclick="switchAdminTab('settings')"><i class="bi bi-sliders"></i> ตั้งค่าระบบ</button>
-            <button type="button" class="mobile-staff-tab-btn" data-admin-tab="ann" onclick="switchAdminTab('ann')"><i class="bi bi-megaphone"></i> ประกาศ/Docs</button>
+            <button type="button" class="mobile-staff-tab-btn" data-admin-tab="ann" onclick="switchAdminTab('ann')"><i class="bi bi-megaphone"></i> ประกาศ/เอฟเฟกต์</button>
             <button type="button" class="mobile-staff-tab-btn" data-admin-tab="maint" onclick="switchAdminTab('maint')"><i class="bi bi-tools"></i> ปรับปรุง <span id="mbMaintDot" class="badge bg-danger" style="display: none;">ON</span></button>
             <button type="button" class="mobile-staff-tab-btn" data-admin-tab="logs" onclick="switchAdminTab('logs')"><i class="bi bi-clock-history"></i> Logs</button>
             <button type="button" class="mobile-staff-tab-btn" data-admin-tab="trash" onclick="switchAdminTab('trash')"><i class="bi bi-trash3"></i> ถังขยะ <span id="badgeTrashCount" class="badge bg-secondary">0</span></button>
@@ -485,6 +498,22 @@
             <div id="req12MobileList" class="d-md-none"></div>
           </div>
 
+          <!-- Admin: Form Templates Editor Hub -->
+          <div id="adminFormsView" style="display: none;">
+            <div class="cute-card p-3 p-md-4 mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                  <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-richtext me-2 text-primary"></i>จำลองและแก้ไขแบบฟอร์มกลาง (ทุกฟอร์ม • ซิงค์ทุกเครื่อง)</h5>
+                  <div class="small text-muted">แอดมินสามารถเปิดหน้าต่างจำลองของแต่ละแบบฟอร์ม แก้ข้อความ ขยับบรรทัด ช่องไฟ ตาราง และระยะขอบได้อิสระ เมื่อกดบันทึก ครูทุกเครื่องจะพิมพ์ได้รูปแบบเดียวกันทั้งหมด</div>
+                </div>
+                <button type="button" class="btn btn-outline-dark btn-sm rounded-3 px-3 fw-semibold" onclick="openPrintLayoutSettingsPreview()">
+                  <i class="bi bi-sliders me-1"></i>ตั้งค่าระยะขอบกลาง (ใช้ร่วมทุกฟอร์ม)
+                </button>
+              </div>
+              <div id="adminFormsListGrid" class="row g-3"></div>
+            </div>
+          </div>
+
           <!-- Admin: Locations -->
           <div id="adminLocationsView" style="display: none;">
             <div class="cute-card p-3 p-md-4">
@@ -544,14 +573,40 @@
             <div class="cute-card p-3 p-md-4">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                  <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-2 text-primary"></i>ตั้งค่าระบบและค่าเริ่มต้นเอกสารทั้งหมด</h6>
+                  <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-2 text-primary"></i>ตั้งค่าระบบ เปิด-ปิด กพช. 1-2 และค่าเริ่มต้นเอกสารทั้งหมด</h6>
                   <div class="small text-muted">เมื่อบันทึกแล้ว ค่าทั้งหมดจะถูกอัปเดตไปยังเครื่องของนักศึกษาและครูทุกเครื่องอัตโนมัติ</div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                  <button type="button" class="btn btn-outline-dark btn-sm rounded-3 px-3" onclick="openPrintLayoutSettingsPreview()"><i class="bi bi-file-earmark-ruled me-1"></i>ตั้งค่ารูปแบบหน้ากระดาษ/ระยะขอบ (ทุกเครื่อง)</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm rounded-3 px-3" onclick="switchAdminTab('forms')"><i class="bi bi-file-earmark-richtext me-1"></i>ไปหน้าแก้ไขแบบฟอร์ม</button>
                   <button type="button" class="btn btn-primary btn-sm rounded-3 px-3" onclick="saveSystemConfigUI()"><i class="bi bi-save me-1"></i>บันทึกและซิงค์ทุกเครื่อง</button>
                 </div>
               </div>
+
+              <!-- Pre-12 Open/Close Control Box -->
+              <div class="p-3 rounded-4 border border-primary border-opacity-25 bg-primary bg-opacity-10 mb-3">
+                <div class="fw-bold text-primary small mb-2"><i class="bi bi-toggles me-1"></i>ควบคุมการเปิด-ปิดขออนุมัติ กพช. 1-2 และสิทธิ์ส่ง กพช. 4 (ปรับได้ทุกเทอม)</div>
+                <div class="row g-3 align-items-start">
+                  <div class="col-md-6">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" role="switch" id="cfg_allow_pre12_submit" checked>
+                      <label class="form-check-label fw-semibold small" for="cfg_allow_pre12_submit">เปิดรับยื่นคำขอ กพช. 1-2 หน้าเว็บสำหรับนักศึกษา</label>
+                    </div>
+                    <div class="form-text">ปิดสวิตช์นี้หากเทอมนี้ครูทำเสนอแบบพิมพ์เองไปแล้ว (นักศึกษาจะไม่ยื่นซ้ำ และเปิดใหม่เมื่อขึ้นเทอมหน้า)</div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" role="switch" id="cfg_require_12_for_k4" checked>
+                      <label class="form-check-label fw-semibold small" for="cfg_require_12_for_k4">บังคับต้องมี กพช. 1-2 อนุมัติก่อนจึงส่ง กพช. 4 ได้</label>
+                    </div>
+                    <div class="form-text">ปิดสวิตช์นี้หากต้องการให้ นศ. ส่ง กพช. 4 ได้ทันทีโดยไม่ต้องตรวจสอบรายชื่อ กพช. 1-2 (หรือใช้ระบบ "นำเข้ารายชื่อ กพช. 1-2" แทนได้)</div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold mb-1">ข้อความแจ้งเตือนหน้าเว็บเมื่อปิดรับคำขอ กพช. 1-2</label>
+                    <input type="text" id="cfg_pre12_closed_message" class="form-control form-control-sm" placeholder="เช่น ขณะนี้ปิดรับคำขอ กพช. 1-2 สำหรับภาคเรียนนี้...">
+                  </div>
+                </div>
+              </div>
+
               <div class="row g-3">
                 <div class="col-md-4"><label class="form-label small fw-semibold">ชื่อระบบบนแถบเมนู</label><input type="text" id="cfg_site_title" class="form-control form-control-sm"></div>
                 <div class="col-md-4"><label class="form-label small fw-semibold">ชื่อย่อหน่วยงานใต้หัวระบบ</label><input type="text" id="cfg_site_subtitle" class="form-control form-control-sm"></div>
@@ -721,6 +776,50 @@
           </div>
           <div class="modal-footer border-0 pt-0"><button type="submit" class="btn btn-primary w-100 rounded-3">บันทึกรหัสผ่านใหม่</button></div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Import 1-2 Modal (Admin) -->
+  <div class="modal fade no-print" id="bulkImport12Modal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-spreadsheet me-2"></i>นำเข้ารายชื่อ กพช. 1-2 ที่ส่งแล้ว (แบบกลุ่ม)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info small py-2 mb-3">
+            เหมาะสำหรับภาคเรียนที่ครูทำเอกสาร กพช. 1-2 เสนอแบบพิมพ์เองไปแล้ว: นำเข้ารายชื่อครั้งเดียว ระบบจะบันทึกสถานะ <strong>"อนุมัติแล้ว"</strong> ให้นักศึกษาทันที นักศึกษาสามารถเข้าเมนู <strong>ส่งหลักฐาน (กพช. 4)</strong> ได้เลยโดยไม่ต้องขอกพช. 1-2 ซ้ำ
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-4"><label class="form-label small fw-semibold">ครูที่ปรึกษา <span class="text-danger">*</span></label><select id="bi_teacher_id" class="form-select form-select-sm" onchange="onSelectBulkImportTeacher()"></select></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">สถานที่เรียน / ศกร.ตำบล</label><select id="bi_group_name" class="form-select form-select-sm"></select></div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">ภาคเรียนที่</label><select id="bi_term" class="form-select form-select-sm"></select></div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">สถานะนำเข้า</label><select id="bi_status" class="form-select form-select-sm"><option value="APPROVED_12" selected>อนุมัติแล้วทันที</option><option value="WAIT_TEACHER_12">รอครูอนุมัติ</option></select></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">ประเภท กพช. เริ่มต้น</label><select id="bi_category" class="form-select form-select-sm"></select></div>
+            <div class="col-md-5"><label class="form-label small fw-semibold">ชื่อโครงการเริ่มต้น (กรณีในไฟล์ไม่ได้ระบุ)</label><input type="text" id="bi_activity_name" class="form-control form-control-sm" placeholder="เช่น กิจกรรมบันทึกรักการอ่าน"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">ชั่วโมงเริ่มต้น</label><input type="number" id="bi_hours" class="form-control form-control-sm" value="25" min="1" max="200"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">วันที่เริ่ม</label><input type="date" id="bi_start_date" class="form-control form-control-sm"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">วันที่สิ้นสุด</label><input type="date" id="bi_end_date" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">สถานที่ดำเนินการเริ่มต้น</label><input type="text" id="bi_location" class="form-control form-control-sm"></div>
+          </div>
+
+          <div class="p-3 bg-light border rounded-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="small fw-bold">1) เลือกไฟล์ .CSV หรือ 2) ก๊อปปี้ตารางจาก Excel / Google Sheets มาวางด้านล่าง</div>
+              <button type="button" class="btn btn-outline-success btn-sm" onclick="downloadBulk12SampleCsv()"><i class="bi bi-download me-1"></i>โหลดไฟล์ตัวอย่าง (.csv)</button>
+            </div>
+            <input type="file" id="bi_csv_file" class="form-control form-control-sm mb-2" accept=".csv,.txt" onchange="handleBulkCsvFile(this)">
+            <textarea id="bi_paste_box" class="form-control form-control-sm" rows="5" placeholder="วางคอลัมน์จาก Excel เรียงตามลำดับ: รหัสนักศึกษา [Tab/จุลภาค] ชื่อ-นามสกุล [Tab] ระดับการศึกษา [Tab] ชื่อโครงการ(ถ้ามี) [Tab] ชั่วโมง(ถ้ามี)&#10;ตัวอย่าง:&#10;6912345678	นายสมชาย ใจดี	มัธยมศึกษาตอนต้น	กิจกรรมบันทึกรักการอ่าน	25&#10;6912345679	นางสาวสมหญิง รักเรียน	มัธยมศึกษาตอนปลาย" oninput="parseBulk12Input()"></textarea>
+          </div>
+
+          <div id="bi_preview_box" class="small text-muted">ยังไม่มีข้อมูลที่อ่านได้</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm rounded-3" data-bs-dismiss="modal">ปิด</button>
+          <button type="button" class="btn btn-primary btn-sm rounded-3 px-4 fw-semibold" onclick="submitBulkImport12UI()"><i class="bi bi-cloud-upload me-1"></i>ยืนยันนำเข้ารายชื่อทั้งหมด</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1035,7 +1134,7 @@
             <div class="min-w-0">
               <h6 class="modal-title fw-bold mb-0 text-truncate" id="ppModalTitle">ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์</h6>
               <div class="d-flex align-items-center gap-2 flex-wrap">
-                <span id="ppLayoutLockBadge" class="badge bg-success" style="font-size: 0.7rem;">ล็อคฟอร์มที่บันทึกแล้ว</span>
+                <span id="ppLayoutLockBadge" class="badge bg-success" style="font-size: 0.7rem;">ล็อคฟอร์มมาตรฐานแล้ว</span>
                 <span id="ppPaperSummary" class="text-white-50" style="font-size: 0.72rem;">ตัวอย่างกระดาษ A4</span>
               </div>
             </div>
@@ -1047,7 +1146,7 @@
               <input type="range" id="ppZoomRange" class="form-range" style="width: 90px;" min="50" max="130" value="95" oninput="adjustPreviewZoom(this.value / 100)">
               <span id="ppZoomLabel" class="fw-bold text-info" style="min-width: 36px;">95%</span>
             </div>
-            <button type="button" id="btnSaveAdminPrintLayout" class="btn btn-success btn-sm fw-semibold px-3" onclick="saveAdminPrintLayout()" title="บันทึกรูปแบบหน้ากระดาษนี้ให้ทุกเครื่องใช้งานเหมือนกัน">
+            <button type="button" id="btnSaveAdminPrintLayout" class="btn btn-success btn-sm fw-semibold px-3" onclick="saveAdminPrintLayout()" title="บันทึกรูปแบบให้ทุกเครื่องใช้งานเหมือนกัน">
               <i class="bi bi-lock-fill me-1"></i>บันทึกฟอร์ม (ล็อคทุกเครื่อง)
             </button>
             <button type="button" class="btn btn-primary btn-sm fw-semibold px-3" onclick="exportWordFromPreviewModal()">
@@ -1058,6 +1157,12 @@
             </button>
             <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">ปิด</button>
           </div>
+        </div>
+
+        <!-- Admin Form Template Mode Banner (Hidden unless editing template) -->
+        <div id="ppAdminSimBanner" class="bg-warning bg-opacity-25 border-bottom border-warning px-3 py-1 small fw-semibold text-dark flex-shrink-0" style="display: none;">
+          <i class="bi bi-shield-fill-check text-warning me-1"></i>
+          โหมดแอดมิน: แก้ไขแบบฟอร์มกลาง — แก้ข้อความ ช่องไฟ ตำแหน่ง และระยะขอบได้อิสระ ข้อความในวงเล็บ <code>{{...}}</code> จะถูกแทนด้วยข้อมูลนักศึกษาจริงอัตโนมัติทุกเครื่องเมื่อกด <strong>"บันทึกฟอร์ม (ล็อคทุกเครื่อง)"</strong>
         </div>
 
         <!-- 2-Column Split Workspace -->
@@ -1072,6 +1177,12 @@
               <button type="button" class="btn btn-outline-danger btn-sm rounded-3" onclick="resetPreviewToStandard()">
                 <i class="bi bi-arrow-counterclockwise me-1"></i>ล้างการจัดหน้ากลับค่าเดิม
               </button>
+            </div>
+
+            <!-- Template Variable Tags (Only in Admin Form Template Mode) -->
+            <div id="ppTemplateTagsCard" class="pp-sidebar-card mb-3 border-warning" style="display: none;">
+              <div class="pp-sidebar-title text-warning-emphasis"><i class="bi bi-braces me-1"></i>ตัวแปรอัตโนมัติของฟอร์มนี้ (คลิกเพื่อแทรก)</div>
+              <div id="ppTemplateTagsBox" class="d-flex flex-wrap gap-1"></div>
             </div>
 
             <!-- 1. Free Word & Block Nudging -->
@@ -1212,8 +1323,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="app.js?v=20261221c"></script>
-  <script src="print-editor.js?v=20261221c"></script>
-  <script src="effects.js?v=20261221c"></script>
+  <script src="app.js?v=20261222a"></script>
+  <script src="print-editor.js?v=20261222a"></script>
+  <script src="effects.js?v=20261222a"></script>
 </body>
 </html>
