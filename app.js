@@ -833,7 +833,7 @@ async function loadDashboardData(silent = false) {
   if (CURRENT_USER.role === 'ADMIN') renderAdminPanels();
 }
 
-// ==================== KPCH 1-2 Management & Bulk Import ====================
+// ==================== KPCH 1-2 Management & Smart Bulk Import ====================
 function match12Status(actual, filterVal) { return filterVal === 'ALL' ? true : (filterVal === 'PENDING_TEACHER' ? (actual === 'WAIT_TEACHER_12' || actual === 'PENDING_TEACHER') : (filterVal === 'APPROVED' ? (actual === 'APPROVED_12' || actual === 'APPROVED') : (filterVal === 'REJECTED' ? (actual === 'REJECTED_12' || actual === 'REJECTED') : actual === filterVal))); }
 function matchSubStatus(actual, filterVal) { return filterVal === 'ALL' ? true : (filterVal === 'PENDING_TEACHER' ? (actual === 'WAIT_TEACHER' || actual === 'PENDING_TEACHER') : (filterVal === 'PENDING_REGISTRAR' ? (actual === 'APPROVED_FOR_REGISTRAR' || actual === 'PENDING_REGISTRAR') : actual === filterVal)); }
 
@@ -870,11 +870,88 @@ function renderReq12Table() {
   update12SelectedCount();
 }
 
+function ensureBulkFormatSelectorUI() {
+  const catSel = document.getElementById('bi_category');
+  if (catSel && !catSel.dataset.boundAuto) {
+    catSel.dataset.boundAuto = '1';
+    catSel.addEventListener('change', () => onSelectKpchCategory('bi'));
+  }
+  const prevBox = document.getElementById('bi_preview_box');
+  if (!prevBox || document.getElementById('bi_col_format_wrap')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'bi_col_format_wrap';
+  wrap.className = 'p-2 px-3 bg-white border rounded-3 mb-2';
+  wrap.innerHTML = `
+    <div class="row g-2 align-items-center">
+      <div class="col-md-4 small fw-bold text-primary"><i class="bi bi-layout-three-columns me-1"></i>รูปแบบคอลัมน์ในไฟล์ที่วาง:</div>
+      <div class="col-md-8">
+        <select id="bi_col_format" class="form-select form-select-sm border-primary fw-semibold" onchange="onChangeBulkColFormat()">
+          <option value="auto">ตรวจจับอัตโนมัติ (รองรับทั้งแยก คำนำหน้า/ชื่อ/สกุล และรวมชื่อ)</option>
+          <option value="split_prefix">แยก 5 ช่อง (รหัส | คำนำหน้า | ชื่อ | สกุล | ระดับชั้น)</option>
+          <option value="merged_name">รวมชื่อ (รหัส | ชื่อ-นามสกุล | ระดับชั้น | โครงการ | ชม.)</option>
+          <option value="custom">กำหนดจับคู่คอลัมน์เอง (กรณีมีคอลัมน์อื่น/ลำดับต่างกัน)</option>
+        </select>
+      </div>
+    </div>
+    <div id="bi_custom_map_row" class="row g-2 mt-2 pt-2 border-top small" style="display:none;">
+      <div class="col-6 col-md-3"><label class="fw-semibold mb-1">คอลัมน์ รหัส นศ. *</label><select id="bi_map_sid" class="form-select form-select-sm" onchange="parseBulk12Input()"></select></div>
+      <div class="col-6 col-md-3"><label class="fw-semibold mb-1">คำนำหน้า (ถ้าแยก)</label><select id="bi_map_prefix" class="form-select form-select-sm" onchange="parseBulk12Input()"></select></div>
+      <div class="col-6 col-md-3"><label class="fw-semibold mb-1">ชื่อ (หรือชื่อ-สกุล) *</label><select id="bi_map_fname" class="form-select form-select-sm" onchange="parseBulk12Input()"></select></div>
+      <div class="col-6 col-md-3"><label class="fw-semibold mb-1">นามสกุล (ถ้าแยก)</label><select id="bi_map_lname" class="form-select form-select-sm" onchange="parseBulk12Input()"></select></div>
+      <div class="col-6 col-md-4"><label class="fw-semibold mb-1">ระดับชั้น</label><select id="bi_map_level" class="form-select form-select-sm" onchange="parseBulk12Input()"></select></div>
+      <div class="col-6 col-md-4"><label class="fw-semibold mb-1">ชื่อโครงการ (ถ้ามี)</label><select id="bi_map_act" class="form-select form-select-sm" onchange="parseBulk12Input()"></select></div>
+      <div class="col-6 col-md-4"><label class="fw-semibold mb-1">ชั่วโมง (ถ้ามี)</label><select id="bi_map_hrs" class="form-select form-select-sm" onchange="parseBulk12Input()"></select></div>
+    </div>`;
+  prevBox.parentNode.insertBefore(wrap, prevBox);
+}
+
+window.onChangeBulkColFormat = function () {
+  const fmt = document.getElementById('bi_col_format')?.value || 'auto';
+  const row = document.getElementById('bi_custom_map_row');
+  if (row) row.style.display = fmt === 'custom' ? 'flex' : 'none';
+  if (fmt === 'custom') populateBulkCustomMapDropdowns();
+  parseBulk12Input();
+};
+
+function splitBulkLine(line) {
+  if (line.includes('\t')) return line.split('\t').map(c => c.replace(/^["']|["']$/g, '').trim());
+  if (line.includes(',')) return line.split(',').map(c => c.replace(/^["']|["']$/g, '').trim());
+  return line.split(/\s{2,}/).map(c => c.trim());
+}
+
+function populateBulkCustomMapDropdowns() {
+  const lines = (document.getElementById('bi_paste_box')?.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const sampleCols = lines.length ? splitBulkLine(lines[0]) : [];
+  const maxCols = Math.max(5, ...lines.slice(0, 5).map(l => splitBulkLine(l).length));
+  const optsHtml = '<option value="-1">-- ไม่มี / ไม่ใช้ --</option>' + Array.from({ length: maxCols }, (_, i) => {
+    const sampleTxt = sampleCols[i] ? ` (${escHtml(sampleCols[i].slice(0, 18))})` : '';
+    return `<option value="${i}">คอลัมน์ ${i + 1}${sampleTxt}</option>`;
+  }).join('');
+  const defaults = { bi_map_sid: '0', bi_map_prefix: '1', bi_map_fname: '2', bi_map_lname: '3', bi_map_level: '4', bi_map_act: '-1', bi_map_hrs: '-1' };
+  Object.keys(defaults).forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.dataset.userPicked === '1' ? sel.value : defaults[id];
+    sel.innerHTML = optsHtml;
+    sel.value = prev;
+    if (!sel.dataset.boundPick) {
+      sel.dataset.boundPick = '1';
+      sel.addEventListener('change', () => { sel.dataset.userPicked = '1'; });
+    }
+  });
+}
+
 function openBulkImport12Modal() {
-  populateSelectOptions(); PARSED_BULK_12_ROWS = [];
+  populateSelectOptions();
+  ensureBulkFormatSelectorUI();
+  PARSED_BULK_12_ROWS = [];
   document.getElementById('bi_paste_box').value = ''; document.getElementById('bi_csv_file').value = '';
-  document.getElementById('bi_hours').value = SYSTEM_CONFIG.default_hours || 25; document.getElementById('bi_location').value = SYSTEM_CONFIG.school_name || '';
-  document.getElementById('bi_preview_box').innerHTML = 'ยังไม่มีข้อมูลที่อ่านได้'; bootstrap.Modal.getOrCreateInstance(document.getElementById('bulkImport12Modal')).show();
+  document.getElementById('bi_hours').value = SYSTEM_CONFIG.default_hours || 25;
+  document.getElementById('bi_location').value = SYSTEM_CONFIG.school_name || '';
+  const fmtEl = document.getElementById('bi_col_format'); if (fmtEl) fmtEl.value = 'auto';
+  const mapRow = document.getElementById('bi_custom_map_row'); if (mapRow) mapRow.style.display = 'none';
+  document.getElementById('bi_preview_box').innerHTML = 'ยังไม่มีข้อมูลที่อ่านได้';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('bulkImport12Modal')).show();
 }
 
 function onSelectBulkImportTeacher() {
@@ -886,24 +963,85 @@ function onSelectBulkImportTeacher() {
 }
 
 function downloadBulk12SampleCsv() {
-  const csv = '\ufeffรหัสนักศึกษา,ชื่อ-นามสกุล,ระดับการศึกษา,ชื่อโครงการ,ชั่วโมง\r\n6912345678,นายสมชาย ใจดี,มัธยมศึกษาตอนต้น,กิจกรรมบันทึกรักการอ่าน,25\r\n6912345679,นางสาวสมหญิง รักเรียน,มัธยมศึกษาตอนปลาย,,\r\n';
+  const csv = '\ufeffรหัสนักศึกษา,คำนำหน้า,ชื่อ,สกุล,ระดับการศึกษา\r\n6812001190,นาย,ณฐวุฒิ,สงขขาวสุด,มัธยมศึกษาตอนต้น\r\n6812001180,เด็กหญิง,ณิชาพัชร์,จันทรานนท์,มัธยมศึกษาตอนต้น\r\n';
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'sample_import_kpch12.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
 function handleBulkCsvFile(input) { const file = input.files && input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { document.getElementById('bi_paste_box').value = String(ev.target.result || ''); parseBulk12Input(); }; reader.readAsText(file, 'utf-8'); }
 
+function isThaiPrefixOnly(str) {
+  return /^(นาย|นาง|นางสาว|น\.ส\.|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|พระ|สามเณร|ว่าที่ร้อยตรี|ว่าที่ร\.ต\.)$/i.test(String(str || '').trim());
+}
+
 function parseBulk12Input() {
-  const lines = (document.getElementById('bi_paste_box').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean), valid = [], invalid = [];
+  ensureBulkFormatSelectorUI();
+  const fmt = document.getElementById('bi_col_format')?.value || 'auto';
+  if (fmt === 'custom') populateBulkCustomMapDropdowns();
+
+  const lines = (document.getElementById('bi_paste_box').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const valid = [], invalid = [];
+
   lines.forEach((line, idx) => {
-    const sep = line.includes('\t') ? '\t' : ',', cols = line.split(sep).map(c => c.replace(/^["']|["']$/g, '').trim()), sid = (cols[0] || '').replace(/\D/g, ''), sname = cols[1] || '';
-    if (idx === 0 && !/^6\d{9}$/.test(sid) && /รหัส|student/i.test(cols[0] || '')) return;
+    const cols = splitBulkLine(line);
+    let sid = '', sname = '', level = '', actName = '', hours = '';
+
+    if (fmt === 'custom') {
+      const iSid = parseInt(document.getElementById('bi_map_sid')?.value ?? '0', 10);
+      const iPre = parseInt(document.getElementById('bi_map_prefix')?.value ?? '-1', 10);
+      const iFn = parseInt(document.getElementById('bi_map_fname')?.value ?? '2', 10);
+      const iLn = parseInt(document.getElementById('bi_map_lname')?.value ?? '-1', 10);
+      const iLv = parseInt(document.getElementById('bi_map_level')?.value ?? '-1', 10);
+      const iAct = parseInt(document.getElementById('bi_map_act')?.value ?? '-1', 10);
+      const iHrs = parseInt(document.getElementById('bi_map_hrs')?.value ?? '-1', 10);
+      sid = iSid >= 0 ? (cols[iSid] || '').replace(/\D/g, '') : '';
+      if (idx === 0 && !/^6\d{9}$/.test(sid) && /รหัส|student/i.test(cols[iSid] || '')) return;
+      const pre = iPre >= 0 ? (cols[iPre] || '').trim() : '';
+      const fn = iFn >= 0 ? (cols[iFn] || '').trim() : '';
+      const ln = iLn >= 0 ? (cols[iLn] || '').trim() : '';
+      sname = `${pre}${fn}${ln ? ' ' + ln : ''}`.trim();
+      level = iLv >= 0 ? (cols[iLv] || '').trim() : '';
+      actName = iAct >= 0 ? (cols[iAct] || '').trim() : '';
+      hours = (iHrs >= 0 && cols[iHrs] && !isNaN(Number(cols[iHrs]))) ? Number(cols[iHrs]) : '';
+    } else {
+      let startOffset = 0;
+      let rawSid = (cols[0] || '').replace(/\D/g, '');
+      if (!/^6\d{9}$/.test(rawSid) && cols[1] && /^6\d{9}$/.test((cols[1] || '').replace(/\D/g, ''))) {
+        startOffset = 1;
+        rawSid = (cols[1] || '').replace(/\D/g, '');
+      }
+      sid = rawSid;
+      if (idx === 0 && !/^6\d{9}$/.test(sid) && /รหัส|student/i.test(cols[startOffset] || '')) return;
+
+      const c1 = (cols[startOffset + 1] || '').trim();
+      const c2 = (cols[startOffset + 2] || '').trim();
+      const c3 = (cols[startOffset + 3] || '').trim();
+      const c4 = (cols[startOffset + 4] || '').trim();
+      const c5 = (cols[startOffset + 5] || '').trim();
+      const c6 = (cols[startOffset + 6] || '').trim();
+
+      const useSplitPrefix = fmt === 'split_prefix' || (fmt === 'auto' && isThaiPrefixOnly(c1) && c2 && c3);
+      if (useSplitPrefix) {
+        sname = `${c1}${c2}${c3 ? ' ' + c3 : ''}`.trim();
+        level = c4;
+        actName = c5;
+        hours = (c6 && !isNaN(Number(c6))) ? Number(c6) : '';
+      } else {
+        sname = c1;
+        level = c2;
+        actName = c3;
+        hours = (c4 && !isNaN(Number(c4))) ? Number(c4) : '';
+      }
+    }
+
     if (!/^6\d{9}$/.test(sid) || !sname) { invalid.push(`แถว ${idx + 1}`); return; }
-    valid.push({ student_id: sid, student_name: sname, level: cols[2] || '', activity_name: cols[3] || '', hours: cols[4] ? Number(cols[4]) : '' });
+    valid.push({ student_id: sid, student_name: sname, level, activity_name: actName, hours });
   });
-  PARSED_BULK_12_ROWS = valid; const box = document.getElementById('bi_preview_box');
+
+  PARSED_BULK_12_ROWS = valid;
+  const box = document.getElementById('bi_preview_box');
   if (!valid.length && !invalid.length) { box.innerHTML = 'ยังไม่มีข้อมูลที่อ่านได้'; return; }
   const previewRows = valid.slice(0, 6).map((r, i) => `<tr><td>${i + 1}</td><td>${escHtml(r.student_id)}</td><td>${escHtml(r.student_name)}</td><td>${escHtml(r.level || '-')}</td><td>${escHtml(r.activity_name || '(ใช้ค่าเริ่มต้น)')}</td></tr>`).join('');
-  box.innerHTML = `<div class="alert alert-light border py-2 mb-2">พร้อมนำเข้า <strong class="text-success">${valid.length}</strong> รายการ${invalid.length ? ` | <span class="text-danger">ไม่ถูกต้อง ${invalid.length} แถว</span>` : ''}</div>${valid.length ? `<table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>#</th><th>รหัส นศ.</th><th>ชื่อ-นามสกุล</th><th>ระดับ</th><th>โครงการ</th></tr></thead><tbody>${previewRows}</tbody></table>` : ''}${valid.length > 6 ? `<div class="text-muted small mt-1">...และอีก ${valid.length - 6} รายการ</div>` : ''}`;
+  box.innerHTML = `<div class="alert alert-light border py-2 mb-2">พร้อมนำเข้า <strong class="text-success">${valid.length}</strong> รายการ${invalid.length ? ` | <span class="text-danger">ไม่ถูกต้อง ${invalid.length} แถว</span>` : ''}</div>${valid.length ? `<table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>#</th><th>รหัส นศ.</th><th>ชื่อ-นามสกุล (ที่รวมแล้ว)</th><th>ระดับ</th><th>โครงการ</th></tr></thead><tbody>${previewRows}</tbody></table>` : ''}${valid.length > 6 ? `<div class="text-muted small mt-1">...และอีก ${valid.length - 6} รายการ</div>` : ''}`;
 }
 
 async function submitBulkImport12UI() {
@@ -1007,7 +1145,7 @@ function buildDoc56Html(forWord = false, partMode = 'all') {
   const studentRowsTable = `<table class="doc-table" style="font-size:14pt !important;"><thead><tr><th style="width:40px;">ที่</th><th>ชื่อ - สกุล</th><th style="width:125px;">รหัสนักศึกษา</th><th style="width:105px;">หมายเหตุ</th><th style="width:105px;">ระดับ</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
 
   const customM56 = getCustomFormTemplate('memo_56'), m56Tpl = (customM56 && customM56.html) ? customM56.html : (window.getDefaultFormTemplateHtml ? window.getDefaultFormTemplateHtml('memo_56') : '');
-  let memo56Html = fillTemplatePlaceholders(m56Tpl, {
+  const memo56Html = fillTemplatePlaceholders(m56Tpl, {
     GARUDA_IMG: garudaImgHtml, SCHOOL_NAME: escHtml(SCHOOL_NAME), SCHOOL_PHONE: escHtml(SYSTEM_CONFIG.school_phone || '02 524 0645'),
     DOC_NO: escHtml(cfg.docNo), DOC_DATE: escHtml(cfg.docDate), STUDENT_COUNT: String(items.length), PROJECT_NAME: escHtml(cfg.projName),
     START_DATE: cfg.sDate, END_DATE: cfg.eDate, LOCATION: escHtml(cfg.loc), ADVISOR_NAME: escHtml(cfg.advisor), ADVISOR_POS: escHtml(cfg.advisorPos), DIRECTOR_NAME: escHtml(cfg.director)
@@ -1053,26 +1191,13 @@ function buildPhotoPagesHtml(photoObjs, isLastSection, forWord, layoutMode, proj
   if (!photoObjs || photoObjs.length === 0 || layoutMode === 'none') return '';
   if (layoutMode === 'single_page') {
     return photoObjs.map((p, idx) => {
-      const cls = (isLastSection && idx === photoObjs.length - 1) ? '' : 'memo-page';
-      const src = forWord ? `cid:${p.cid}` : p.src;
-      return `<div class="${cls}">
-        <div style="text-align:center; font-weight:bold; font-size:17pt; margin-bottom:6px;">ภาพถ่ายประกอบการดำเนินกิจกรรม (${escHtml(p.studentName)})</div>
-        <div style="text-align:center; font-size:14.5pt; margin-bottom:12px;">โครงการ: ${escHtml(p.activityName || projName)} (ภาพที่ ${idx + 1}/${photoObjs.length})</div>
-        <div class="photo-grid photo-cols-1"><div class="photo-item-wrap"><img src="${src}" alt="ภาพที่ ${idx + 1}">${p.caption ? `<div class="photo-caption">${escHtml(p.caption)}</div>` : ''}</div></div>
-      </div>`;
+      const cls = (isLastSection && idx === photoObjs.length - 1) ? '' : 'memo-page', src = forWord ? `cid:${p.cid}` : p.src;
+      return `<div class="${cls}"><div style="text-align:center; font-weight:bold; font-size:17pt; margin-bottom:6px;">ภาพถ่ายประกอบการดำเนินกิจกรรม (${escHtml(p.studentName)})</div><div style="text-align:center; font-size:14.5pt; margin-bottom:12px;">โครงการ: ${escHtml(p.activityName || projName)} (ภาพที่ ${idx + 1}/${photoObjs.length})</div><div class="photo-grid photo-cols-1"><div class="photo-item-wrap"><img src="${src}" alt="ภาพที่ ${idx + 1}">${p.caption ? `<div class="photo-caption">${escHtml(p.caption)}</div>` : ''}</div></div></div>`;
     }).join('');
   }
-  const cls = isLastSection ? '' : 'memo-page';
-  const leaderName = photoObjs[0].studentName || '';
-  const itemsHtml = photoObjs.map((p, idx) => {
-    const src = forWord ? `cid:${p.cid}` : p.src;
-    return `<div class="photo-item-wrap"><img src="${src}" alt="ภาพที่ ${idx + 1}">${p.caption ? `<div class="photo-caption">${escHtml(p.caption)}</div>` : ''}</div>`;
-  }).join('');
-  return `<div class="${cls}">
-    <div style="text-align:center; font-weight:bold; font-size:16.5pt; margin-bottom:6px;">ภาพถ่ายประกอบการดำเนินกิจกรรม (${escHtml(leaderName)})</div>
-    <div style="text-align:center; font-size:14pt; margin-bottom:10px;">โครงการ: ${escHtml(projName)}</div>
-    <div class="photo-grid">${itemsHtml}</div>
-  </div>`;
+  const cls = isLastSection ? '' : 'memo-page', leaderName = photoObjs[0].studentName || '';
+  const itemsHtml = photoObjs.map((p, idx) => `<div class="photo-item-wrap"><img src="${forWord ? `cid:${p.cid}` : p.src}" alt="ภาพที่ ${idx + 1}">${p.caption ? `<div class="photo-caption">${escHtml(p.caption)}</div>` : ''}</div>`).join('');
+  return `<div class="${cls}"><div style="text-align:center; font-weight:bold; font-size:16.5pt; margin-bottom:6px;">ภาพถ่ายประกอบการดำเนินกิจกรรม (${escHtml(leaderName)})</div><div style="text-align:center; font-size:14pt; margin-bottom:10px;">โครงการ: ${escHtml(projName)}</div><div class="photo-grid">${itemsHtml}</div></div>`;
 }
 
 function buildKPCH5Html(item, isLastInPrint, imagesBase64 = [], directorNameOverride = '', forWord = false) {
@@ -1141,7 +1266,7 @@ function buildKPCH4Html(itemsOrItem, cfgOrForWord) {
 // ==================== KPCH 4 Submissions Management ====================
 function getFilteredSubs() {
   const kw = (document.getElementById('filterKeyword')?.value || '').trim().toLowerCase(), st = document.getElementById('filterStatus')?.value || 'ALL', tc = document.getElementById('filterTeacher')?.value || 'ALL', tm = document.getElementById('filterTerm')?.value || 'ALL', lv = document.getElementById('filterLevel')?.value || 'ALL';
-  return DASHBOARD_DATA.submissions.filter(s => matchSubStatus(s.status, st) && (tc === 'ALL' || s.teacher_id === tc) && (tm === 'ALL' || s.term_year !== tm ? (tm === 'ALL') : true) && (lv === 'ALL' || s.level === lv) && (!kw || `${s.id} ${s.student_id} ${s.student_name} ${s.activity_name} ${s.category} ${s.group_name}`.toLowerCase().includes(kw)));
+  return DASHBOARD_DATA.submissions.filter(s => matchSubStatus(s.status, st) && (tc === 'ALL' || s.teacher_id === tc) && (tm === 'ALL' || s.term_year === tm) && (lv === 'ALL' || s.level === lv) && (!kw || `${s.id} ${s.student_id} ${s.student_name} ${s.activity_name} ${s.category} ${s.group_name}`.toLowerCase().includes(kw)));
 }
 
 function renderSubmissionsTable() {
@@ -1283,27 +1408,17 @@ function renderD57PhotoManager() {
 
 function toggleD57Photo(idx, checked) { if (D57_PHOTO_QUEUE[idx]) { D57_PHOTO_QUEUE[idx].selected = !!checked; renderD57PhotoManager(); } }
 function updateD57PhotoCaption(idx, val) { if (D57_PHOTO_QUEUE[idx]) D57_PHOTO_QUEUE[idx].caption = val; }
-function moveD57Photo(idx, dir) {
-  const target = idx + dir; if (target < 0 || target >= D57_PHOTO_QUEUE.length) return;
-  const tmp = D57_PHOTO_QUEUE[idx]; D57_PHOTO_QUEUE[idx] = D57_PHOTO_QUEUE[target]; D57_PHOTO_QUEUE[target] = tmp; renderD57PhotoManager();
-}
-function selectD57Photos(mode) {
-  D57_PHOTO_QUEUE.forEach((p, idx) => { p.selected = mode === 'all' ? true : (mode === 'first' ? idx === 0 : false); });
-  renderD57PhotoManager();
-}
+function moveD57Photo(idx, dir) { const target = idx + dir; if (target < 0 || target >= D57_PHOTO_QUEUE.length) return; const tmp = D57_PHOTO_QUEUE[idx]; D57_PHOTO_QUEUE[idx] = D57_PHOTO_QUEUE[target]; D57_PHOTO_QUEUE[target] = tmp; renderD57PhotoManager(); }
+function selectD57Photos(mode) { D57_PHOTO_QUEUE.forEach((p, idx) => { p.selected = mode === 'all' ? true : (mode === 'first' ? idx === 0 : false); }); renderD57PhotoManager(); }
 
 function buildDoc57Html(items, photoObjs, forWord = false, partMode = 'all', photoLayout = 'grid2') {
   const editedFirst = {
     ...items[0],
-    k4_plan: document.getElementById('d57_k4_plan').value,
-    activity_detail: document.getElementById('d57_k4_detail').value,
-    detail: document.getElementById('d57_k4_detail').value,
-    k4_learning: document.getElementById('d57_k4_learning').value,
-    k4_problem: document.getElementById('d57_k4_problem').value,
-    k4_apply: document.getElementById('d57_k4_apply').value
+    k4_plan: document.getElementById('d57_k4_plan').value, activity_detail: document.getElementById('d57_k4_detail').value,
+    detail: document.getElementById('d57_k4_detail').value, k4_learning: document.getElementById('d57_k4_learning').value,
+    k4_problem: document.getElementById('d57_k4_problem').value, k4_apply: document.getElementById('d57_k4_apply').value
   };
-  const patchedItems = [editedFirst, ...items.slice(1)];
-  const first = editedFirst;
+  const patchedItems = [editedFirst, ...items.slice(1)], first = editedFirst;
   const docNo = document.getElementById('d57_doc_no').value.trim(), docDate = document.getElementById('d57_doc_date').value.trim();
   const projName = document.getElementById('d57_project_name').value.trim(), loc = document.getElementById('d57_location').value.trim();
   const passCount = document.getElementById('d57_pass_count').value, failCount = document.getElementById('d57_fail_count').value, hours = document.getElementById('d57_hours').value;
@@ -1346,21 +1461,17 @@ function buildDoc57Html(items, photoObjs, forWord = false, partMode = 'all', pho
 }
 
 async function executeOutputDoc57(mode) {
-  const partMode = document.getElementById('d57_part_select')?.value || 'all';
-  const photoLayout = document.getElementById('d57_photo_layout')?.value || 'grid2';
+  const partMode = document.getElementById('d57_part_select')?.value || 'all', photoLayout = document.getElementById('d57_photo_layout')?.value || 'grid2';
   const targetIds = DOC57_ITEMS.map(x => x.req_id || x.id).filter(Boolean); if (!targetIds.length) return;
   const selectedPhotos = (photoLayout === 'none' || partMode === 'memo' || partMode === 'k6') ? [] : D57_PHOTO_QUEUE.filter(p => p.selected);
   if (partMode === 'photos' && !selectedPhotos.length) return Swal.fire('ยังไม่ได้เลือกรูป', 'กรุณาติ๊กเลือกภาพถ่ายอย่างน้อย 1 รูป', 'warning');
 
   bootstrap.Modal.getOrCreateInstance(document.getElementById('doc57Modal')).hide();
-
-  let items = DOC57_ITEMS;
-  let batchData = [];
+  let items = DOC57_ITEMS, batchData = [];
   if (selectedPhotos.length > 0) {
     const res = await callApi('getSubmissionsBatchForPrint', { token: CURRENT_TOKEN, req_ids: targetIds }, true, `กำลังจัดเตรียมภาพถ่ายและเอกสาร (${selectedPhotos.length} รูป)...`);
     if (!res.success) return Swal.fire('ผิดพลาด', res.message || '', 'error');
-    batchData = Array.isArray(res.data) ? res.data : [];
-    if (batchData.length) items = batchData.map(b => normSub(b.item));
+    batchData = Array.isArray(res.data) ? res.data : []; if (batchData.length) items = batchData.map(b => normSub(b.item));
   }
 
   const photoObjs = selectedPhotos.map((p, idx) => {
@@ -1377,17 +1488,11 @@ async function executeOutputDoc57(mode) {
 
   if (mode === 'word') {
     markPrintedClient('46', targetIds);
-    const imgs = [];
-    if (partMode === 'all' || partMode === 'memo') imgs.push({ cid: 'garuda_img', url: GARUDA_URL });
+    const imgs = []; if (partMode === 'all' || partMode === 'memo') imgs.push({ cid: 'garuda_img', url: GARUDA_URL });
     photoObjs.forEach(p => imgs.push({ cid: p.cid, url: p.src }));
     await downloadWordMhtml(fileMap[partMode] || 'Memo_KPCH4_6', html, imgs);
   } else {
-    printHtmlDocument(html, {
-      title: `ตรวจสอบและแก้ไขก่อนพิมพ์ ${titleMap[partMode] || ''}`,
-      filename: fileMap[partMode] || 'Memo_KPCH4_6',
-      customLayout: customTpl ? customTpl.layout : null,
-      onPrint: () => markPrintedClient('46', targetIds)
-    });
+    printHtmlDocument(html, { title: `ตรวจสอบและแก้ไขก่อนพิมพ์ ${titleMap[partMode] || ''}`, filename: fileMap[partMode] || 'Memo_KPCH4_6', customLayout: customTpl ? customTpl.layout : null, onPrint: () => markPrintedClient('46', targetIds) });
   }
 }
 
