@@ -423,6 +423,33 @@ body {
   background: #ffffff;
 }
 
+.d57-photo-card {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 8px;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.d57-photo-card.selected {
+  border-color: #16a34a;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.12);
+}
+
+.d57-photo-card.unselected {
+  opacity: 0.58;
+  background: #f8fafc;
+}
+
+.d57-photo-thumb {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+}
+
 .mobile-item-card {
   background: #ffffff;
   border: 1px solid var(--org-border);
@@ -667,6 +694,11 @@ body {
   background-color: rgba(238, 242, 255, 0.35) !important;
 }
 
+#printPreviewEditable .pp-active-img {
+  outline: 2.5px solid #4f46e5 !important;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.22);
+}
+
 /* Visual Page Break marker in Preview (hidden on print) */
 #printPreviewEditable .page-break-before::before,
 #printPreviewEditable .word-manual-break::before {
@@ -888,18 +920,52 @@ body {
 #printOnlyContainer .photo-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: center;
   margin-top: 10px;
 }
 
-#printPreviewPaper .photo-grid img,
-#printOnlyContainer .photo-grid img {
-  width: 46%;
-  max-height: 215px;
+#printPreviewPaper .photo-item-wrap,
+#printOnlyContainer .photo-item-wrap {
+  width: 47%;
+  text-align: center;
+  page-break-inside: avoid;
+}
+
+#printPreviewPaper .photo-item-wrap img,
+#printOnlyContainer .photo-item-wrap img,
+#printPreviewPaper .photo-grid > img,
+#printOnlyContainer .photo-grid > img {
+  width: 100%;
+  max-height: 220px;
   object-fit: contain;
   border: 1px solid #000000 !important;
   padding: 3px;
+}
+
+#printPreviewPaper .photo-grid > img,
+#printOnlyContainer .photo-grid > img {
+  width: 47%;
+}
+
+#printPreviewPaper .photo-grid.photo-cols-1 .photo-item-wrap,
+#printOnlyContainer .photo-grid.photo-cols-1 .photo-item-wrap {
+  width: 88%;
+}
+
+#printPreviewPaper .photo-grid.photo-cols-1 .photo-item-wrap img,
+#printOnlyContainer .photo-grid.photo-cols-1 .photo-item-wrap img,
+#printPreviewPaper .photo-grid.photo-cols-1 > img,
+#printOnlyContainer .photo-grid.photo-cols-1 > img {
+  width: 88%;
+  max-height: 480px;
+}
+
+#printPreviewPaper .photo-caption,
+#printOnlyContainer .photo-caption {
+  font-size: calc(var(--p-font-size) - 2pt) !important;
+  margin-top: 4px;
+  text-align: center;
 }
 
 #printPreviewPaper .memo-page,
