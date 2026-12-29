@@ -6,7 +6,7 @@
   <title>ระบบ กพช. ออนไลน์ | สกร.ระดับอำเภอคลองหลวง</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261222a">
+  <link rel="stylesheet" href="style.css?v=20261229a">
 </head>
 <body>
 
@@ -178,7 +178,6 @@
                 <div class="prog-step"><i class="bi bi-award"></i> 4. รับรองชั่วโมง กพช.</div>
               </div>
 
-              <!-- Closed Notice when Admin disables Pre-12 -->
               <div id="pre12ClosedNotice" class="alert alert-warning border rounded-4 p-4 text-center mb-0" style="display: none;">
                 <i class="bi bi-pause-circle-fill fs-1 text-warning d-block mb-2"></i>
                 <h5 class="fw-bold text-dark mb-2">ปิดรับการยื่นคำขอ กพช. 1-2 ชั่วคราว</h5>
@@ -582,7 +581,6 @@
                 </div>
               </div>
 
-              <!-- Pre-12 Open/Close Control Box -->
               <div class="p-3 rounded-4 border border-primary border-opacity-25 bg-primary bg-opacity-10 mb-3">
                 <div class="fw-bold text-primary small mb-2"><i class="bi bi-toggles me-1"></i>ควบคุมการเปิด-ปิดขออนุมัติ กพช. 1-2 และสิทธิ์ส่ง กพช. 4 (ปรับได้ทุกเทอม)</div>
                 <div class="row g-3 align-items-start">
@@ -598,7 +596,7 @@
                       <input class="form-check-input" type="checkbox" role="switch" id="cfg_require_12_for_k4" checked>
                       <label class="form-check-label fw-semibold small" for="cfg_require_12_for_k4">บังคับต้องมี กพช. 1-2 อนุมัติก่อนจึงส่ง กพช. 4 ได้</label>
                     </div>
-                    <div class="form-text">ปิดสวิตช์นี้หากต้องการให้ นศ. ส่ง กพช. 4 ได้ทันทีโดยไม่ต้องตรวจสอบรายชื่อ กพช. 1-2 (หรือใช้ระบบ "นำเข้ารายชื่อ กพช. 1-2" แทนได้)</div>
+                    <div class="form-text">ปิดสวิตช์นี้หากต้องการให้ นศ. ส่ง กพช. 4 ได้ทันทีโดยไม่ต้องตรวจสอบรายชื่อ กพช. 1-2</div>
                   </div>
                   <div class="col-12">
                     <label class="form-label small fw-semibold mb-1">ข้อความแจ้งเตือนหน้าเว็บเมื่อปิดรับคำขอ กพช. 1-2</label>
@@ -811,9 +809,8 @@
               <button type="button" class="btn btn-outline-success btn-sm" onclick="downloadBulk12SampleCsv()"><i class="bi bi-download me-1"></i>โหลดไฟล์ตัวอย่าง (.csv)</button>
             </div>
             <input type="file" id="bi_csv_file" class="form-control form-control-sm mb-2" accept=".csv,.txt" onchange="handleBulkCsvFile(this)">
-            <textarea id="bi_paste_box" class="form-control form-control-sm" rows="5" placeholder="วางคอลัมน์จาก Excel เรียงตามลำดับ: รหัสนักศึกษา [Tab/จุลภาค] ชื่อ-นามสกุล [Tab] ระดับการศึกษา [Tab] ชื่อโครงการ(ถ้ามี) [Tab] ชั่วโมง(ถ้ามี)&#10;ตัวอย่าง:&#10;6912345678	นายสมชาย ใจดี	มัธยมศึกษาตอนต้น	กิจกรรมบันทึกรักการอ่าน	25&#10;6912345679	นางสาวสมหญิง รักเรียน	มัธยมศึกษาตอนปลาย" oninput="parseBulk12Input()"></textarea>
+            <textarea id="bi_paste_box" class="form-control form-control-sm" rows="5" placeholder="วางคอลัมน์จาก Excel เรียงตามลำดับ: รหัสนักศึกษา [Tab/จุลภาค] ชื่อ-นามสกุล [Tab] ระดับการศึกษา [Tab] ชื่อโครงการ(ถ้ามี) [Tab] ชั่วโมง(ถ้ามี)" oninput="parseBulk12Input()"></textarea>
           </div>
-
           <div id="bi_preview_box" class="small text-muted">ยังไม่มีข้อมูลที่อ่านได้</div>
         </div>
         <div class="modal-footer">
@@ -1036,7 +1033,7 @@
   <div class="modal fade no-print" id="doc56Modal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold"><i class="bi bi-printer me-2"></i>พิมพ์ชุด กพช. 3 + บันทึกข้อความ (เอกสาร 56)</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold"><i class="bi bi-printer me-2"></i>พิมพ์ / โหลดแยกชุด กพช. 3 + บันทึกข้อความ</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <div class="modal-body">
           <div id="d56_gdoc_bar" class="alert alert-primary border-0 rounded-3 py-2 px-3 mb-2" style="display: none;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -1048,7 +1045,21 @@
               </div>
             </div>
           </div>
-          <div class="alert alert-info small py-2 mb-2">รวมรายชื่อนักศึกษาที่ผ่านการอนุมัติ กพช.1-2 แล้ว จำนวน <strong id="d56_count">0</strong> คน (จัดพิมพ์เป็น 1 ชุดเอกสาร)</div>
+
+          <div class="p-2 px-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25 mb-2">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5 small fw-bold text-primary"><i class="bi bi-files me-1"></i>เลือกเอกสารที่ต้องการพิมพ์ / โหลด Word:</div>
+              <div class="col-md-7">
+                <select id="d56_part_select" class="form-select form-select-sm border-primary fw-semibold">
+                  <option value="all">ยกชุดทั้งหมด (บันทึกข้อความ + กพช. 3)</option>
+                  <option value="memo">เฉพาะ บันทึกข้อความ (ขออนุมัติ)</option>
+                  <option value="k3">เฉพาะ แบบ กพช. 3 (แบบเสนอโครงการ)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info small py-2 mb-2">รวมรายชื่อนักศึกษาที่ผ่านการอนุมัติ กพช.1-2 แล้ว จำนวน <strong id="d56_count">0</strong> คน</div>
           <div class="row g-2">
             <div class="col-12 col-md-4"><label class="form-label fw-semibold small">ที่ (บันทึกข้อความ)</label><input type="text" class="form-control form-control-sm" id="d56_doc_no" value="ศธ 07058.02/"></div>
             <div class="col-12 col-md-4"><label class="form-label fw-semibold small">วันที่ (บันทึกข้อความ)</label><input type="text" class="form-control form-control-sm" id="d56_doc_date"></div>
@@ -1074,7 +1085,7 @@
             <div class="col-12"><label class="form-label fw-semibold small">ผู้อำนวยการสถานศึกษา</label><input type="text" class="form-control form-control-sm" id="d56_director"></div>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer flex-wrap gap-2">
           <button type="button" class="btn btn-outline-primary btn-sm rounded-3" onclick="executeOutputDoc56('word')"><i class="bi bi-file-earmark-word me-1"></i>โหลด Word (.doc)</button>
           <button type="button" class="btn btn-primary btn-sm rounded-3" onclick="executeOutputDoc56('print')"><i class="bi bi-eye me-1"></i>ตรวจสอบและแก้ไขก่อนพิมพ์ (A4)</button>
         </div>
@@ -1082,11 +1093,11 @@
     </div>
   </div>
 
-  <!-- Doc 5-7 (Memo + KPCH 4-6) Modal -->
+  <!-- Doc 5-7 (Memo + KPCH 4-6 + Content & Photo Selector/Reorder) Modal -->
   <div class="modal fade no-print" id="doc57Modal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold"><i class="bi bi-printer me-2"></i>พิมพ์ชุด กพช. 4-6 + บันทึกข้อความ (เอกสาร 57)</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold"><i class="bi bi-printer me-2"></i>พิมพ์ / โหลดแยกชุด กพช. 4-6 + แก้เนื้อหาและจัดเรียงรูป</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <div class="modal-body">
           <div id="d57_gdoc_bar" class="alert alert-primary border-0 rounded-3 py-2 px-3 mb-2" style="display: none;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -1098,8 +1109,25 @@
               </div>
             </div>
           </div>
-          <div class="alert alert-success small py-2">จำนวนรายการที่ติ๊กเลือก: <strong id="d57_count">0</strong> คน</div>
-          <div class="row g-2">
+
+          <div class="p-2 px-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 mb-2">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5 small fw-bold text-success"><i class="bi bi-files me-1"></i>เลือกเอกสารที่ต้องการพิมพ์ / โหลด Word:</div>
+              <div class="col-md-7">
+                <select id="d57_part_select" class="form-select form-select-sm border-success fw-semibold">
+                  <option value="all">ยกชุดทั้งหมด (บันทึกข้อความ + กพช. 4 + กพช. 5 + รูป + กพช. 6)</option>
+                  <option value="memo">เฉพาะ บันทึกข้อความ (รายงานผล กพช. 4-6)</option>
+                  <option value="k4">เฉพาะ กพช. 4 (+ รูปภาพที่เลือก)</option>
+                  <option value="k5">เฉพาะ กพช. 5 (+ รูปภาพที่เลือก)</option>
+                  <option value="k6">เฉพาะ กพช. 6 (ใบแจ้งผลกิจกรรม)</option>
+                  <option value="photos">เฉพาะ หน้าภาพถ่ายประกอบกิจกรรม</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-success small py-2 mb-2">จำนวนรายการที่ติ๊กเลือก: <strong id="d57_count">0</strong> คน</div>
+          <div class="row g-2 mb-3">
             <div class="col-12 col-md-6"><label class="form-label fw-semibold small">ที่ (บันทึกข้อความ)</label><input type="text" class="form-control form-control-sm" id="d57_doc_no" value="ศธ 07058.02/"></div>
             <div class="col-12 col-md-6"><label class="form-label fw-semibold small">วันที่บันทึกข้อความ</label><input type="text" class="form-control form-control-sm" id="d57_doc_date"></div>
             <div class="col-12 col-md-6"><label class="form-label fw-semibold small">โครงการ/กิจกรรม</label><input type="text" class="form-control form-control-sm" id="d57_project_name"></div>
@@ -1114,8 +1142,43 @@
             <div class="col-12 col-md-4"><label class="form-label fw-semibold small">นายทะเบียน</label><input type="text" class="form-control form-control-sm" id="d57_registrar"></div>
             <div class="col-12"><label class="form-label fw-semibold small">ผู้อำนวยการสถานศึกษา</label><input type="text" class="form-control form-control-sm" id="d57_director"></div>
           </div>
+
+          <!-- Editable KPCH 4 Content Box -->
+          <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="fw-bold small text-dark mb-2"><i class="bi bi-pencil-square me-1 text-primary"></i>แก้ไขเนื้อหา กพช. 4 ก่อนพิมพ์ (ถ้าต้องการปรับแก้สำนวนของนักศึกษา)</div>
+            <div class="row g-2">
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">4.1 การคิด/การวางแผน</label><textarea id="d57_k4_plan" class="form-control form-control-sm" rows="2"></textarea></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">4.2 การดำเนินงาน/ขั้นตอน</label><textarea id="d57_k4_detail" class="form-control form-control-sm" rows="2"></textarea></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">4.3 การเรียนรู้และประสบการณ์</label><textarea id="d57_k4_learning" class="form-control form-control-sm" rows="2"></textarea></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">4.4 ปัญหาและแนวทางแก้ไข</label><textarea id="d57_k4_problem" class="form-control form-control-sm" rows="2"></textarea></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">5. การนำไปใช้ในชีวิตประจำวัน</label><textarea id="d57_k4_apply" class="form-control form-control-sm" rows="2"></textarea></div>
+            </div>
+          </div>
+
+          <!-- Photo Selector & Reorder Manager -->
+          <div class="p-3 rounded-3 bg-light border">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="fw-bold small text-dark"><i class="bi bi-images me-1 text-success"></i>เลือกและจัดเรียงภาพถ่าย (ถ้านักศึกษาส่งหลายรูป สามารถติ๊กเลือกทำทีละรูปและสลับลำดับได้)</div>
+              <div class="d-flex flex-wrap align-items-center gap-1">
+                <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" onclick="selectD57Photos('all')">เลือกทั้งหมด</button>
+                <button type="button" class="btn btn-outline-warning text-dark btn-sm py-0 px-2" onclick="selectD57Photos('first')">เลือกเฉพาะรูปแรก</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="selectD57Photos('none')">ไม่เลือกรูป</button>
+              </div>
+            </div>
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-md-4 small fw-semibold">รูปแบบการจัดหน้าภาพถ่าย:</div>
+              <div class="col-md-8">
+                <select id="d57_photo_layout" class="form-select form-select-sm">
+                  <option value="grid2">จัดเรียง 2 รูปต่อแถว (รวมหลายรูปในหน้าเดียว)</option>
+                  <option value="single_page">แยก 1 รูปใหญ่ ต่อ 1 หน้า A4 (แยกทำทีละรูปชัดเจน)</option>
+                  <option value="none">ไม่ใส่หน้าภาพถ่าย</option>
+                </select>
+              </div>
+            </div>
+            <div id="d57_photo_list" class="row g-2"></div>
+          </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer flex-wrap gap-2">
           <button type="button" class="btn btn-outline-success btn-sm rounded-3" onclick="executeOutputDoc57('word')"><i class="bi bi-file-earmark-word me-1"></i>โหลด Word (.doc)</button>
           <button type="button" class="btn btn-success btn-sm rounded-3" onclick="executeOutputDoc57('print')"><i class="bi bi-eye me-1"></i>ตรวจสอบและแก้ไขก่อนพิมพ์ (A4)</button>
         </div>
@@ -1162,14 +1225,13 @@
         <!-- Admin Form Template Mode Banner (Hidden unless editing template) -->
         <div id="ppAdminSimBanner" class="bg-warning bg-opacity-25 border-bottom border-warning px-3 py-1 small fw-semibold text-dark flex-shrink-0" style="display: none;">
           <i class="bi bi-shield-fill-check text-warning me-1"></i>
-          โหมดแอดมิน: แก้ไขแบบฟอร์มกลาง — แก้ข้อความ ช่องไฟ ตำแหน่ง และระยะขอบได้อิสระ ข้อความในวงเล็บ <code>{{...}}</code> จะถูกแทนด้วยข้อมูลนักศึกษาจริงอัตโนมัติทุกเครื่องเมื่อกด <strong>"บันทึกฟอร์ม (ล็อคทุกเครื่อง)"</strong>
+          โหมดแอดมิน: แก้ไขแบบฟอร์มกลาง — แก้ข้อความ ช่องไฟ ตำแหน่ง และระยะขอบได้อิสระ ข้อความในวงเล็บ <code>{{...}}</code> จะถูกแทนด้วยข้อมูลนักศึกษาจริงอัตโนมัติทุกเครื่องเมื่อกด <strong>"บันทึกแบบฟอร์มนี้ (ล็อคทุกเครื่อง)"</strong>
         </div>
 
         <!-- 2-Column Split Workspace -->
         <div class="pp-split-workspace flex-grow-1">
           <!-- LEFT: Controls Sidebar -->
           <aside id="ppLeftControls" class="pp-left-sidebar bg-light border-end p-2 p-md-3">
-            <!-- Mode & Reset -->
             <div class="d-grid gap-2 mb-3">
               <button type="button" id="btnToggleWordUnlock" class="btn btn-warning text-dark btn-sm fw-bold rounded-3" onclick="toggleFreeWordMode()">
                 <i class="bi bi-unlock-fill me-1"></i>กำลังแก้ไขได้อิสระทั้งหน้า (คลิกแก้ในกระดาษได้เลย)
@@ -1179,7 +1241,6 @@
               </button>
             </div>
 
-            <!-- Template Variable Tags (Only in Admin Form Template Mode) -->
             <div id="ppTemplateTagsCard" class="pp-sidebar-card mb-3 border-warning" style="display: none;">
               <div class="pp-sidebar-title text-warning-emphasis"><i class="bi bi-braces me-1"></i>ตัวแปรอัตโนมัติของฟอร์มนี้ (คลิกเพื่อแทรก)</div>
               <div id="ppTemplateTagsBox" class="d-flex flex-wrap gap-1"></div>
@@ -1233,7 +1294,6 @@
                 <button type="button" class="btn btn-outline-dark btn-sm fw-semibold" onmousedown="event.preventDefault()" onclick="insertPageBreakAtCursor()">+ หน้า A4</button>
               </div>
 
-              <!-- Compression & Scaling -->
               <div class="border-top pt-2 mt-2">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
                   <span class="small fw-bold text-secondary">บีบอัดอักษร / ขนาดเฉพาะจุด</span>
@@ -1249,6 +1309,20 @@
                 <div class="d-flex flex-wrap gap-1">
                   <button type="button" class="btn btn-success btn-sm fw-semibold flex-fill" onmousedown="event.preventDefault()" onclick="normalizeAllFontsOnPage()">อักษรเท่ากันทั้งหน้า</button>
                   <button type="button" class="btn btn-purple-solid btn-sm fw-semibold flex-fill" onmousedown="event.preventDefault()" onclick="justifyAllParagraphsOnPage()">เต็มแนวทุกย่อหน้า</button>
+                </div>
+              </div>
+
+              <!-- Image Controls -->
+              <div class="border-top pt-2 mt-2">
+                <div class="small fw-bold text-secondary mb-1">จัดเรียง / ปรับรูปภาพ (คลิกที่รูปในกระดาษก่อน)</div>
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="imgSizeDelta(30)">รูปใหญ่ +</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" onmousedown="event.preventDefault()" onclick="imgSizeDelta(-30)">รูปเล็ก -</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="imgMoveOrder(-1)">ย้ายรูป ←</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" onmousedown="event.preventDefault()" onclick="imgMoveOrder(1)">ย้ายรูป →</button>
+                  <button type="button" class="btn btn-outline-success btn-sm" onmousedown="event.preventDefault()" onclick="imgGridLayout(1)">1 รูป/แถว</button>
+                  <button type="button" class="btn btn-outline-success btn-sm" onmousedown="event.preventDefault()" onclick="imgGridLayout(2)">2 รูป/แถว</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm" onmousedown="event.preventDefault()" onclick="imgDeleteSelected()">ลบรูปนี้</button>
                 </div>
               </div>
 
@@ -1323,8 +1397,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="app.js?v=20261222a"></script>
-  <script src="print-editor.js?v=20261222a"></script>
-  <script src="effects.js?v=20261222a"></script>
+  <script src="app.js?v=20261229a"></script>
+  <script src="print-editor.js?v=20261229a"></script>
+  <script src="effects.js?v=20261229a"></script>
 </body>
 </html>
