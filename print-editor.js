@@ -1,4 +1,4 @@
-/* ==================== print-editor.js (Word Free Editor + Admin Form Templates + Global Lock) ==================== */
+/* ==================== print-editor.js (Word Free Editor + Image Controls + Admin Form Templates) ==================== */
 (function () {
   const STORAGE_KEY_LAYOUT = 'kpch_locked_print_layout_v2';
 
@@ -107,10 +107,7 @@
         <div style="text-align:center; font-weight:bold; margin-top:4px;">รายชื่อผู้เข้าร่วมทำ{{PROJECT_NAME}}</div>
         {{STUDENT_ROWS_TABLE}}
         <div style="margin-top:6px;"><b>12. ที่ปรึกษาโครงการ</b> &nbsp;&nbsp; 1. {{ADVISOR_NAME}}</div>
-        <div class="sig-center" style="margin-left:38%; margin-top:10px;">
-          <div>ลงชื่อ..................................................ผู้เสนอ/ประธานโครงการ</div>
-          <div>({{LEADER_NAME}})</div>
-        </div>
+        <div class="sig-center" style="margin-left:38%; margin-top:10px;"><div>ลงชื่อ..................................................ผู้เสนอ/ประธานโครงการ</div><div>({{LEADER_NAME}})</div></div>
         <div style="font-size:13.5pt !important; margin-top:4px;"><b>หมายเหตุ</b> ผู้เสนอ/ประธานโครงการ คัดเลือกจากนักศึกษาที่เข้าร่วมโครงการ หากทำโครงการคนเดียว ก็ถือว่าเป็นผู้เสนอและประธาน ด้วย</div>
         <div style="margin-top:6px;"><b>ส่วนที่ 2 สำหรับสถานศึกษา</b> &nbsp; ความเห็นครูผู้รับผิดชอบกลุ่มนักศึกษาที่จัดทำกิจกรรม กพช.<div class="doc-section-indent">{{TEACHER_OPINION}}</div></div>
         <div class="sig-center" style="margin-left:35%; margin-top:10px;">ลงชื่อ..................................................ครูผู้รับผิดชอบกลุ่มนักศึกษาที่ทำกิจกรรม กพช.<br>({{ADVISOR_NAME}})</div>
@@ -139,37 +136,16 @@
         <div style="margin-bottom:14px;">ชื่อ &nbsp; {{FIRST_NAME}} &nbsp;&nbsp; สกุล &nbsp; {{LAST_NAME}} &nbsp;&nbsp; รหัสประจำตัวนักศึกษา &nbsp; {{STUDENT_ID}}</div>
         <div style="margin-bottom:14px;">ระดับ &nbsp; {{LEVEL}} &nbsp;&nbsp; กลุ่ม/กศน.ตำบล &nbsp; {{GROUP_NAME}}</div>
         <div style="margin-bottom:32px;">ครูรับผิดชอบ &nbsp; {{TEACHER_NAME}}</div>
-        <div style="text-align:center; margin-bottom:52px;">
-          <div>ลงชื่อ..................................................นักศึกษา</div>
-          <div>( {{STUDENT_NAME}} )</div>
-          <div>........./................../..............</div>
-        </div>
-        <div style="display:flex; justify-content:space-between; text-align:center;">
-          <div style="width:48%;">ลงชื่อ....................................ผู้รับลงทะเบียน<br>( {{TEACHER_NAME}} )<br>........./................../..............</div>
-          <div style="width:48%;">ลงชื่อ....................................นายทะเบียน<br>( {{REGISTRAR_NAME}} )<br>........./................../..............</div>
-        </div>
+        <div style="text-align:center; margin-bottom:52px;"><div>ลงชื่อ..................................................นักศึกษา</div><div>( {{STUDENT_NAME}} )</div><div>........./................../..............</div></div>
+        <div style="display:flex; justify-content:space-between; text-align:center;"><div style="width:48%;">ลงชื่อ....................................ผู้รับลงทะเบียน<br>( {{TEACHER_NAME}} )<br>........./................../..............</div><div style="width:48%;">ลงชื่อ....................................นายทะเบียน<br>( {{REGISTRAR_NAME}} )<br>........./................../..............</div></div>
       </div>
       <div class="memo-page" style="padding:4px 8px; line-height:1.38; color:#000000;">
         <div style="text-align:right; font-weight:bold; font-size:15pt;">กพช. 2</div>
         <div style="text-align:center; font-weight:bold; font-size:17pt; margin-bottom:6px;">แบบประเมินตนเองกิจกรรมพัฒนาคุณภาพชีวิต</div>
         <div style="font-weight:bold; font-size:15pt; margin-bottom:4px;">ส่วนที่ 1 สำหรับผู้เรียน</div>
-        <div style="font-size:14.5pt; margin-bottom:10px;">
-          <div>ชื่อสถานศึกษา: {{SCHOOL_NAME}}</div>
-          <div>ชื่อ-สกุล: {{STUDENT_NAME}} &nbsp;&nbsp; รหัสประจำตัวนักศึกษา: {{STUDENT_ID}}</div>
-          <div>ระดับการศึกษา: {{LEVEL}} &nbsp;&nbsp; ศูนย์การเรียน: {{GROUP_NAME}}</div>
-          <div>ครูผู้รับผิดชอบ: {{TEACHER_NAME}}</div>
-        </div>
-        <table class="batch-table" style="font-size:13.5pt !important;">
-          <thead>
-            <tr><th rowspan="2" style="width:5%;">ที่</th><th rowspan="2" style="width:57%;">รายการ</th><th colspan="3" style="width:26%;">ระดับความรู้ความเข้าใจ</th><th rowspan="2" style="width:12%;">หมายเหตุ</th></tr>
-            <tr><th>มาก</th><th>ปานกลาง</th><th>น้อย</th></tr>
-          </thead>
-          <tbody>{{EVAL_ROWS}}</tbody>
-        </table>
-        <div style="text-align:center; margin:14px 0; font-size:15pt;">
-          <div>ลงชื่อ..................................................ผู้เรียน</div>
-          <div>( {{STUDENT_NAME}} )</div>
-        </div>
+        <div style="font-size:14.5pt; margin-bottom:10px;"><div>ชื่อสถานศึกษา: {{SCHOOL_NAME}}</div><div>ชื่อ-สกุล: {{STUDENT_NAME}} &nbsp;&nbsp; รหัสประจำตัวนักศึกษา: {{STUDENT_ID}}</div><div>ระดับการศึกษา: {{LEVEL}} &nbsp;&nbsp; ศูนย์การเรียน: {{GROUP_NAME}}</div><div>ครูผู้รับผิดชอบ: {{TEACHER_NAME}}</div></div>
+        <table class="batch-table" style="font-size:13.5pt !important;"><thead><tr><th rowspan="2" style="width:5%;">ที่</th><th rowspan="2" style="width:57%;">รายการ</th><th colspan="3" style="width:26%;">ระดับความรู้ความเข้าใจ</th><th rowspan="2" style="width:12%;">หมายเหตุ</th></tr><tr><th>มาก</th><th>ปานกลาง</th><th>น้อย</th></tr></thead><tbody>{{EVAL_ROWS}}</tbody></table>
+        <div style="text-align:center; margin:14px 0; font-size:15pt;"><div>ลงชื่อ..................................................ผู้เรียน</div><div>( {{STUDENT_NAME}} )</div></div>
         <div style="font-size:15pt; margin-bottom:10px;"><b>ส่วนที่ 2 สำหรับสถานศึกษา</b> &nbsp; [{{PASS_BOX}}] ผ่าน &nbsp;&nbsp; [{{REJECT_BOX}}] เพิ่มเติมในเรื่อง: {{TEACHER_COMMENT}}</div>
         <div style="text-align:center; font-size:15pt;">ลงชื่อ..................................................ครูผู้รับผิดชอบ<br>( {{TEACHER_NAME}} )</div>
       </div>`;
@@ -182,30 +158,17 @@
         <div style="margin-top:8px;"><b>1. ชื่อโครงการที่ปฏิบัติ</b> &nbsp; {{PROJECT_NAME}}</div>
         <div><b>2. ระยะเวลาที่ปฏิบัติโครงการ</b> ระหว่างวันที่ {{START_DATE}} ถึงวันที่ {{END_DATE}}<br>&nbsp;&nbsp;&nbsp;&nbsp;สถานที่ปฏิบัติกิจกรรม &nbsp; {{LOCATION}}</div>
         <div><b>3. ผู้ปฏิบัติโครงการ</b>
-          <div class="doc-section-indent">
-            3.1 กรณีรายบุคคล &nbsp; ชื่อ-สกุล {{STUDENT_NAME}} &nbsp; รหัสประจำตัว {{STUDENT_ID}}<br>
-            ระดับ {{LEVEL}} &nbsp; กศน.ตำบล/กลุ่ม {{GROUP_NAME}} &nbsp; ภาคเรียนที่ {{TERM_TEXT}}<br>
-            3.2 กรณีรายกลุ่ม ให้แนบรายชื่อ-สกุล พร้อมลายมือชื่อ รหัสประจำตัว
-          </div>
+          <div class="doc-section-indent">3.1 กรณีรายบุคคล &nbsp; ชื่อ-สกุล {{STUDENT_NAME}} &nbsp; รหัสประจำตัว {{STUDENT_ID}}<br>ระดับ {{LEVEL}} &nbsp; กศน.ตำบล/กลุ่ม {{GROUP_NAME}} &nbsp; ภาคเรียนที่ {{TERM_TEXT}}<br>3.2 กรณีรายกลุ่ม ให้แนบรายชื่อ-สกุล พร้อมลายมือชื่อ รหัสประจำตัว</div>
         </div>
         {{GROUP_TABLE}}
         <div><b>4. ผลการปฏิบัติโครงการ ประกอบด้วย</b>
-          <div class="doc-section-indent">
-            <b>4.1 การคิด/การวางแผน</b><br>{{K4_PLAN}}<br>
-            <b>4.2 การดำเนินงาน/ขั้นตอนการดำเนินงาน</b><br>{{K4_DETAIL}}<br>
-            <b>4.3 การเรียนรู้และประสบการณ์ที่ได้รับ</b><br>{{K4_LEARNING}}<br>
-            <b>4.4 ปัญหาที่พบและการแก้ไข</b><br>{{K4_PROBLEM}}
-          </div>
+          <div class="doc-section-indent"><b>4.1 การคิด/การวางแผน</b><br>{{K4_PLAN}}<br><b>4.2 การดำเนินงาน/ขั้นตอนการดำเนินงาน</b><br>{{K4_DETAIL}}<br><b>4.3 การเรียนรู้และประสบการณ์ที่ได้รับ</b><br>{{K4_LEARNING}}<br><b>4.4 ปัญหาที่พบและการแก้ไข</b><br>{{K4_PROBLEM}}</div>
         </div>
         <div><b>5. การนำไปใช้ในการพัฒนาคุณภาพชีวิต</b><div class="doc-section-indent">{{K4_APPLY}}</div></div>
         <div class="sig-center" style="margin-left:38%;"><div>ลงชื่อ..................................................ผู้ดำเนินงาน/ประธานโครงการ</div><div>({{LEADER_NAME}})</div></div>
         <div style="page-break-inside:avoid; margin-top:18px;">
           <div><b>ขอรับรองว่า ได้ให้คำแนะนำ และให้คำปรึกษาตลอดระยะเวลาการดำเนินโครงการจริง</b></div>
-          <div class="sig-center" style="margin-left:35%; margin-top:16px;">
-            ลงชื่อ..................................................ที่ปรึกษาโครงการ<br>({{TEACHER_NAME}})<br><br>
-            ลงชื่อ..................................................ที่ปรึกษาโครงการ<br>(..................................................)<br><br>
-            ลงชื่อ..................................................ที่ปรึกษาโครงการ<br>(..................................................)
-          </div>
+          <div class="sig-center" style="margin-left:35%; margin-top:16px;">ลงชื่อ..................................................ที่ปรึกษาโครงการ<br>({{TEACHER_NAME}})<br><br>ลงชื่อ..................................................ที่ปรึกษาโครงการ<br>(..................................................)<br><br>ลงชื่อ..................................................ที่ปรึกษาโครงการ<br>(..................................................)</div>
         </div>
       </div>`;
     }
@@ -241,19 +204,8 @@
         <div>ระยะที่ 2 ระหว่างดำเนินโครงการ เมื่อวันที่........เดือน............พ.ศ......... [ ] ผ่าน [ ] ปรับปรุง เหตุผล.............................................</div>
         <div>ระยะที่ 3 เสร็จสิ้นโครงการ เมื่อวันที่........เดือน............พ.ศ......... [ ] ผ่าน [ ] ปรับปรุง เหตุผล.............................................</div>
         <div style="font-weight:bold; margin-top:10px; margin-bottom:6px;">สรุปรายละเอียดการประเมินผลโครงการ</div>
-        <table class="batch-table" style="font-size:13.5pt !important; margin-top:0;">
-          <thead><tr><th rowspan="2" style="width:6%;">ที่</th><th rowspan="2" style="width:52%;">รายการ</th><th colspan="2" style="width:22%;">คะแนน</th><th rowspan="2" style="width:20%;">หมายเหตุ</th></tr><tr><th>เต็ม</th><th>ได้</th></tr></thead>
-          <tbody>
-            <tr><td style="text-align:center;">1</td><td>ประโยชน์ที่ผู้เรียน/ครอบครัว/ชุมชนได้รับ</td><td style="text-align:center;">20</td><td></td><td></td></tr>
-            <tr><td style="text-align:center;">2</td><td>การใช้กระบวนการกลุ่ม</td><td style="text-align:center;">20</td><td></td><td></td></tr>
-            <tr><td style="text-align:center;">3</td><td>ความยากง่ายในการดำเนินงาน</td><td style="text-align:center;">20</td><td></td><td></td></tr>
-            <tr><td style="text-align:center;">4</td><td>การมีส่วนร่วมของตนเอง/ครอบครัว/ชุมชน</td><td style="text-align:center;">10</td><td></td><td></td></tr>
-            <tr><td style="text-align:center;">5</td><td>ความเหมาะสมในการใช้เวลาปฏิบัติงาน</td><td style="text-align:center;">10</td><td></td><td></td></tr>
-            <tr><td style="text-align:center;">6</td><td>ปัจจัยที่เอื้อต่อความสำเร็จ</td><td style="text-align:center;">10</td><td></td><td></td></tr>
-            <tr><td style="text-align:center;">7</td><td>ความคิดริเริ่มสร้างสรรค์</td><td style="text-align:center;">10</td><td></td><td></td></tr>
-            <tr><td colspan="2" style="text-align:center; font-weight:bold;">รวม</td><td style="text-align:center;">100</td><td></td><td></td></tr>
-          </tbody>
-        </table>
+        <table class="batch-table" style="font-size:13.5pt !important; margin-top:0;"><thead><tr><th rowspan="2" style="width:6%;">ที่</th><th rowspan="2" style="width:52%;">รายการ</th><th colspan="2" style="width:22%;">คะแนน</th><th rowspan="2" style="width:20%;">หมายเหตุ</th></tr><tr><th>เต็ม</th><th>ได้</th></tr></thead>
+        <tbody><tr><td style="text-align:center;">1</td><td>ประโยชน์ที่ผู้เรียน/ครอบครัว/ชุมชนได้รับ</td><td style="text-align:center;">20</td><td></td><td></td></tr><tr><td style="text-align:center;">2</td><td>การใช้กระบวนการกลุ่ม</td><td style="text-align:center;">20</td><td></td><td></td></tr><tr><td style="text-align:center;">3</td><td>ความยากง่ายในการดำเนินงาน</td><td style="text-align:center;">20</td><td></td><td></td></tr><tr><td style="text-align:center;">4</td><td>การมีส่วนร่วมของตนเอง/ครอบครัว/ชุมชน</td><td style="text-align:center;">10</td><td></td><td></td></tr><tr><td style="text-align:center;">5</td><td>ความเหมาะสมในการใช้เวลาปฏิบัติงาน</td><td style="text-align:center;">10</td><td></td><td></td></tr><tr><td style="text-align:center;">6</td><td>ปัจจัยที่เอื้อต่อความสำเร็จ</td><td style="text-align:center;">10</td><td></td><td></td></tr><tr><td style="text-align:center;">7</td><td>ความคิดริเริ่มสร้างสรรค์</td><td style="text-align:center;">10</td><td></td><td></td></tr><tr><td colspan="2" style="text-align:center; font-weight:bold;">รวม</td><td style="text-align:center;">100</td><td></td><td></td></tr></tbody></table>
       </div>
       <div class="memo-page" style="font-size:15pt; line-height:1.5; color:#000000;">
         <div style="text-align:center; margin-bottom:10px;">- 2 -</div>
@@ -274,29 +226,11 @@
       <div class="memo-page" style="color:#000000;">
         <div class="kpch-box-tag">กพช. 6</div>
         <div class="doc-title-center">ใบแจ้งผลกิจกรรมพัฒนาคุณภาพชีวิต<br>(สำหรับสถานศึกษา)</div>
-        <div style="margin-top:14px; line-height:1.6;">
-          ชื่อสถานศึกษา &nbsp; <b>{{SCHOOL_NAME}}</b><br>
-          รหัสประจำตัวนักศึกษา &nbsp; <b>{{STUDENT_ID}}</b> &nbsp;&nbsp; ชื่อ-สกุล &nbsp; <b>{{STUDENT_NAME}}</b><br>
-          ระดับการศึกษา &nbsp; <b>{{LEVEL}}</b> &nbsp;&nbsp; ศูนย์การเรียนรู้ระดับตำบล &nbsp; <b>{{GROUP_NAME}}</b><br>
-          ครูผู้รับผิดชอบ &nbsp; <b>{{TEACHER_NAME}}</b>
-        </div>
-        <table class="doc-table" style="margin-top:12px;">
-          <thead><tr><th>โครงการ/กิจกรรม</th><th style="width:90px;">ผ่าน</th><th style="width:120px;">จำนวนชั่วโมง</th></tr></thead>
-          <tbody>
-            <tr><td>1. {{ACTIVITY_NAME}}</td><td style="text-align:center;">&#10004;</td><td style="text-align:center;">{{HOURS}}</td></tr>
-            <tr><td>2. ............................................................................</td><td></td><td></td></tr>
-            <tr><td>3. ............................................................................</td><td></td><td></td></tr>
-            <tr><td>4. ............................................................................</td><td></td><td></td></tr>
-            <tr><td>5. ............................................................................</td><td></td><td></td></tr>
-            <tr><td>6. ............................................................................</td><td></td><td></td></tr>
-            <tr><td style="text-align:center; font-weight:bold;">รวม</td><td></td><td style="text-align:center; font-weight:bold;">{{HOURS}}</td></tr>
-          </tbody>
-        </table>
+        <div style="margin-top:14px; line-height:1.6;">ชื่อสถานศึกษา &nbsp; <b>{{SCHOOL_NAME}}</b><br>รหัสประจำตัวนักศึกษา &nbsp; <b>{{STUDENT_ID}}</b> &nbsp;&nbsp; ชื่อ-สกุล &nbsp; <b>{{STUDENT_NAME}}</b><br>ระดับการศึกษา &nbsp; <b>{{LEVEL}}</b> &nbsp;&nbsp; ศูนย์การเรียนรู้ระดับตำบล &nbsp; <b>{{GROUP_NAME}}</b><br>ครูผู้รับผิดชอบ &nbsp; <b>{{TEACHER_NAME}}</b></div>
+        <table class="doc-table" style="margin-top:12px;"><thead><tr><th>โครงการ/กิจกรรม</th><th style="width:90px;">ผ่าน</th><th style="width:120px;">จำนวนชั่วโมง</th></tr></thead>
+        <tbody><tr><td>1. {{ACTIVITY_NAME}}</td><td style="text-align:center;">&#10004;</td><td style="text-align:center;">{{HOURS}}</td></tr><tr><td>2. ............................................................................</td><td></td><td></td></tr><tr><td>3. ............................................................................</td><td></td><td></td></tr><tr><td>4. ............................................................................</td><td></td><td></td></tr><tr><td>5. ............................................................................</td><td></td><td></td></tr><tr><td>6. ............................................................................</td><td></td><td></td></tr><tr><td style="text-align:center; font-weight:bold;">รวม</td><td></td><td style="text-align:center; font-weight:bold;">{{HOURS}}</td></tr></tbody></table>
         <div style="margin-top:16px;">อนุมัติการผ่านกิจกรรม เมื่อวันที่............เดือน..................พ.ศ. ............</div>
-        <div class="sig-row-2" style="margin-top:28px;">
-          <div class="sig-col">ลงชื่อ..........................................ผู้กรอก<br>({{FILLER_NAME}})<br>ตำแหน่ง..........................................</div>
-          <div class="sig-col">ลงชื่อ..........................................ผู้ทาน<br>({{CHECKER_NAME}})<br>ตำแหน่ง..........................................</div>
-        </div>
+        <div class="sig-row-2" style="margin-top:28px;"><div class="sig-col">ลงชื่อ..........................................ผู้กรอก<br>({{FILLER_NAME}})<br>ตำแหน่ง..........................................</div><div class="sig-col">ลงชื่อ..........................................ผู้ทาน<br>({{CHECKER_NAME}})<br>ตำแหน่ง..........................................</div></div>
         <div class="sig-center" style="margin-top:26px;">ลงชื่อ..........................................นายทะเบียน<br>({{REGISTRAR_NAME}})</div>
       </div>`;
     }
@@ -313,36 +247,50 @@
   let isFreeWordUnlocked = true;
   let lastSavedRange = null;
   let lastActiveBlock = null;
+  let lastSelectedImg = null;
 
   window.__isPrintingFromPreview = false;
   window.getActivePrintLayout = () => ({ ...activePrintLayout });
 
-  function clearActiveBlockHighlight() {
-    const editable = document.getElementById('printPreviewEditable');
-    if (editable) editable.querySelectorAll('.pp-active-block').forEach(el => el.classList.remove('pp-active-block'));
+  function clearActiveHighlights() {
+    const editable = document.getElementById('printPreviewEditable'); if (!editable) return;
+    editable.querySelectorAll('.pp-active-block').forEach(el => el.classList.remove('pp-active-block'));
+    editable.querySelectorAll('.pp-active-img').forEach(el => el.classList.remove('pp-active-img'));
   }
 
   function highlightActiveBlock(blk) {
-    clearActiveBlockHighlight();
+    const editable = document.getElementById('printPreviewEditable'); if (!editable) return;
+    editable.querySelectorAll('.pp-active-block').forEach(el => el.classList.remove('pp-active-block'));
     if (blk && isFreeWordUnlocked && blk.id !== 'printPreviewEditable') blk.classList.add('pp-active-block');
   }
 
+  function highlightSelectedImg(imgEl) {
+    const editable = document.getElementById('printPreviewEditable'); if (!editable) return;
+    editable.querySelectorAll('.pp-active-img').forEach(el => el.classList.remove('pp-active-img'));
+    if (imgEl && isFreeWordUnlocked) {
+      imgEl.classList.add('pp-active-img');
+      lastSelectedImg = imgEl;
+    }
+  }
+
   function findBlockFromNode(node) {
-    const editable = document.getElementById('printPreviewEditable');
-    if (!editable || !node) return null;
+    const editable = document.getElementById('printPreviewEditable'); if (!editable || !node) return null;
     let cur = node;
     while (cur && cur !== editable) {
       if (cur.nodeType === 1 && /^(P|DIV|LI|TD|TH|H[1-6])$/.test(cur.tagName)) {
-        if (!cur.classList.contains('memo-page') && !cur.classList.contains('memo-header')) return cur;
+        if (!cur.classList.contains('memo-page') && !cur.classList.contains('memo-header') && !cur.classList.contains('photo-grid')) return cur;
       }
       cur = cur.parentNode;
     }
     return null;
   }
 
-  function saveCurrentSelection() {
-    const editable = document.getElementById('printPreviewEditable'), sel = window.getSelection();
-    if (!editable || !sel || sel.rangeCount === 0) return;
+  function saveCurrentSelection(ev) {
+    const editable = document.getElementById('printPreviewEditable'); if (!editable) return;
+    if (ev && ev.target && ev.target.tagName === 'IMG' && editable.contains(ev.target)) {
+      highlightSelectedImg(ev.target);
+    }
+    const sel = window.getSelection(); if (!sel || sel.rangeCount === 0) return;
     const r = sel.getRangeAt(0);
     if (editable.contains(r.commonAncestorContainer)) {
       lastSavedRange = r.cloneRange();
@@ -360,10 +308,7 @@
 
   function getActiveEditableBlock() {
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0) {
-      const blk = findBlockFromNode(sel.anchorNode);
-      if (blk) { lastActiveBlock = blk; highlightActiveBlock(blk); return blk; }
-    }
+    if (sel && sel.rangeCount > 0) { const blk = findBlockFromNode(sel.anchorNode); if (blk) { lastActiveBlock = blk; highlightActiveBlock(blk); return blk; } }
     if (lastActiveBlock && document.body.contains(lastActiveBlock)) { highlightActiveBlock(lastActiveBlock); return lastActiveBlock; }
     return null;
   }
@@ -397,23 +342,14 @@
     const cfg = { ...PRINT_LAYOUT_DEFAULT, ...(layout || {}) };
     cfg.indentSize = cfg.indentMm !== undefined ? (Number(cfg.indentMm) / 10) : Number(cfg.indentSize || 2.5);
     const root = document.documentElement;
-    root.style.setProperty('--p-margin-top', cfg.marginTop + 'cm');
-    root.style.setProperty('--p-margin-right', cfg.marginRight + 'cm');
-    root.style.setProperty('--p-margin-bottom', cfg.marginBottom + 'cm');
-    root.style.setProperty('--p-margin-left', cfg.marginLeft + 'cm');
-    root.style.setProperty('--p-font-size', cfg.fontSize + 'pt');
-    root.style.setProperty('--p-line-height', String(cfg.lineHeight));
-    root.style.setProperty('--p-para-spacing', cfg.paraSpacing + 'pt');
-    root.style.setProperty('--p-indent-size', cfg.indentSize + 'cm');
-    root.style.setProperty('--p-garuda-size', cfg.garudaSize + 'cm');
-    root.style.setProperty('--p-table-pad-y', cfg.tablePad + 'px');
-    root.style.setProperty('--p-table-pad-x', Math.max(4, Math.round(cfg.tablePad * 1.75)) + 'px');
-    root.style.setProperty('--p-sig-gap', cfg.sigGapPt + 'pt');
-    root.style.setProperty('--p-sig-offset', cfg.sigOffsetPct + '%');
-    root.style.setProperty('--p-header-gap', cfg.headerGapPt + 'pt');
-    root.style.setProperty('--p-letter-spacing', cfg.letterSpacingPx + 'px');
-    root.style.setProperty('--p-font-family', cfg.fontFamily || PRINT_LAYOUT_DEFAULT.fontFamily);
-
+    root.style.setProperty('--p-margin-top', cfg.marginTop + 'cm'); root.style.setProperty('--p-margin-right', cfg.marginRight + 'cm');
+    root.style.setProperty('--p-margin-bottom', cfg.marginBottom + 'cm'); root.style.setProperty('--p-margin-left', cfg.marginLeft + 'cm');
+    root.style.setProperty('--p-font-size', cfg.fontSize + 'pt'); root.style.setProperty('--p-line-height', String(cfg.lineHeight));
+    root.style.setProperty('--p-para-spacing', cfg.paraSpacing + 'pt'); root.style.setProperty('--p-indent-size', cfg.indentSize + 'cm');
+    root.style.setProperty('--p-garuda-size', cfg.garudaSize + 'cm'); root.style.setProperty('--p-table-pad-y', cfg.tablePad + 'px');
+    root.style.setProperty('--p-table-pad-x', Math.max(4, Math.round(cfg.tablePad * 1.75)) + 'px'); root.style.setProperty('--p-sig-gap', cfg.sigGapPt + 'pt');
+    root.style.setProperty('--p-sig-offset', cfg.sigOffsetPct + '%'); root.style.setProperty('--p-header-gap', cfg.headerGapPt + 'pt');
+    root.style.setProperty('--p-letter-spacing', cfg.letterSpacingPx + 'px'); root.style.setProperty('--p-font-family', cfg.fontFamily || PRINT_LAYOUT_DEFAULT.fontFamily);
     let styleTag = document.getElementById('dynamicPrintLayoutStyle');
     if (!styleTag) { styleTag = document.createElement('style'); styleTag.id = 'dynamicPrintLayoutStyle'; document.head.appendChild(styleTag); }
     styleTag.textContent = `@page { size: A4 portrait; margin: ${cfg.marginTop}cm ${cfg.marginRight}cm ${cfg.marginBottom}cm ${cfg.marginLeft}cm; }`;
@@ -453,42 +389,27 @@
       try { loaded = typeof window.SYSTEM_CONFIG.print_layout_config === 'string' ? JSON.parse(window.SYSTEM_CONFIG.print_layout_config) : window.SYSTEM_CONFIG.print_layout_config; } catch (e) {}
     }
     if (!loaded) { try { const raw = localStorage.getItem(STORAGE_KEY_LAYOUT); if (raw) loaded = JSON.parse(raw); } catch (e) {} }
-    lockedPrintLayout = { ...PRINT_LAYOUT_DEFAULT, ...(loaded || {}) };
-    activePrintLayout = { ...lockedPrintLayout };
+    lockedPrintLayout = { ...PRINT_LAYOUT_DEFAULT, ...(loaded || {}) }; activePrintLayout = { ...lockedPrintLayout };
     try { localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(lockedPrintLayout)); } catch (e) {}
-    applyPrintLayoutStyles(lockedPrintLayout);
-    updateLayoutBadge(true);
-    return lockedPrintLayout;
+    applyPrintLayoutStyles(lockedPrintLayout); updateLayoutBadge(true); return lockedPrintLayout;
   };
 
   function updateLayoutBadge(isLockedMatch) {
     const badge = document.getElementById('ppLayoutLockBadge'); if (!badge) return;
-    if (isLockedMatch) {
-      const info = activePrintLayout.updatedAt ? ` (${activePrintLayout.updatedAt})` : '';
-      badge.className = 'badge bg-success';
-      badge.innerHTML = `<i class="bi bi-check2-square me-1"></i>ล็อคฟอร์มมาตรฐานแล้ว${info}`;
-    } else {
-      badge.className = 'badge bg-warning text-dark';
-      badge.innerHTML = `<i class="bi bi-exclamation-circle me-1"></i>กำลังปรับแก้ (กด "บันทึกฟอร์ม" เพื่อล็อค)`;
-    }
+    if (isLockedMatch) { const info = activePrintLayout.updatedAt ? ` (${activePrintLayout.updatedAt})` : ''; badge.className = 'badge bg-success'; badge.innerHTML = `<i class="bi bi-check2-square me-1"></i>ล็อคฟอร์มมาตรฐานแล้ว${info}`; }
+    else { badge.className = 'badge bg-warning text-dark'; badge.innerHTML = `<i class="bi bi-exclamation-circle me-1"></i>กำลังปรับแก้ (กด "บันทึกฟอร์ม" เพื่อล็อค)`; }
   }
 
   function updatePaperSummary() {
-    const el = document.getElementById('ppPaperSummary'), editable = document.getElementById('printPreviewEditable');
-    if (!el || !editable) return;
+    const el = document.getElementById('ppPaperSummary'), editable = document.getElementById('printPreviewEditable'); if (!el || !editable) return;
     const pages = Math.max(1, editable.querySelectorAll('.memo-page, .page-break-before, .word-manual-break').length + 1);
     el.textContent = `ตัวอย่างกระดาษ A4 • ประมาณ ${pages} หน้า`;
   }
 
   function isCurrentUserAdmin() {
-    if (typeof window.getKPCHCurrentUser === 'function') {
-      const u = window.getKPCHCurrentUser();
-      if (u && u.role === 'ADMIN') return true;
-    }
-    const adminNav = document.getElementById('sidebarAdminNav');
-    if (adminNav && adminNav.style.display !== 'none') return true;
-    const adminMb = document.getElementById('adminMobileTabs');
-    if (adminMb && adminMb.style.display !== 'none') return true;
+    if (typeof window.getKPCHCurrentUser === 'function') { const u = window.getKPCHCurrentUser(); if (u && u.role === 'ADMIN') return true; }
+    const adminNav = document.getElementById('sidebarAdminNav'); if (adminNav && adminNav.style.display !== 'none') return true;
+    const adminMb = document.getElementById('adminMobileTabs'); if (adminMb && adminMb.style.display !== 'none') return true;
     return false;
   }
 
@@ -497,74 +418,43 @@
     const editable = document.getElementById('printPreviewEditable'), toolbar = document.getElementById('wordFreeToolbar'), btn = document.getElementById('btnToggleWordUnlock');
     if (editable) editable.setAttribute('contenteditable', isFreeWordUnlocked ? 'true' : 'false');
     if (toolbar) toolbar.style.display = isFreeWordUnlocked ? 'block' : 'none';
-    if (!isFreeWordUnlocked) clearActiveBlockHighlight();
+    if (!isFreeWordUnlocked) clearActiveHighlights();
     if (btn) {
       btn.className = isFreeWordUnlocked ? 'btn btn-warning text-dark btn-sm fw-bold rounded-3' : 'btn btn-primary btn-sm fw-semibold rounded-3';
       btn.innerHTML = isFreeWordUnlocked ? '<i class="bi bi-unlock-fill me-1"></i>กำลังแก้ไขได้อิสระทั้งหน้า (คลิกแก้ในกระดาษได้เลย)' : '<i class="bi bi-lock-fill me-1"></i>ล็อคข้อความอยู่ (กดเพื่อปลดล็อคแก้เหมือน Word)';
     }
   }
 
-  window.toggleFreeWordMode = function () {
-    setFreeWordMode(!isFreeWordUnlocked);
-    if (isFreeWordUnlocked) document.getElementById('printPreviewEditable')?.focus();
-  };
-
-  window.insertTemplateTagAtCursor = function (tag) {
-    const editable = document.getElementById('printPreviewEditable'); if (!editable) return;
-    editable.focus(); restoreLastSelection();
-    document.execCommand('insertText', false, tag);
-    saveCurrentSelection();
-  };
+  window.toggleFreeWordMode = function () { setFreeWordMode(!isFreeWordUnlocked); if (isFreeWordUnlocked) document.getElementById('printPreviewEditable')?.focus(); };
+  window.insertTemplateTagAtCursor = function (tag) { const editable = document.getElementById('printPreviewEditable'); if (!editable) return; editable.focus(); restoreLastSelection(); document.execCommand('insertText', false, tag); saveCurrentSelection(); };
 
   window.openPrintPreviewModal = function (htmlContent, options) {
     const opts = options || {};
-    currentOriginalHtml = htmlContent || '';
-    currentPreviewTitle = opts.title || 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์';
-    currentDocFilename = opts.filename || 'kpch-document';
-    currentOnPrintCallback = typeof opts.onPrint === 'function' ? opts.onPrint : null;
-    currentTemplateFormKey = opts.templateFormKey || '';
-    lastActiveBlock = null; lastSavedRange = null;
+    currentOriginalHtml = htmlContent || ''; currentPreviewTitle = opts.title || 'ตรวจสอบและแก้ไขเอกสารก่อนพิมพ์';
+    currentDocFilename = opts.filename || 'kpch-document'; currentOnPrintCallback = typeof opts.onPrint === 'function' ? opts.onPrint : null;
+    currentTemplateFormKey = opts.templateFormKey || ''; lastActiveBlock = null; lastSavedRange = null; lastSelectedImg = null;
 
     window.loadSavedPrintLayout();
-    if (opts.customLayout && typeof opts.customLayout === 'object') {
-      activePrintLayout = { ...lockedPrintLayout, ...opts.customLayout };
-    } else {
-      activePrintLayout = { ...lockedPrintLayout };
-    }
+    activePrintLayout = (opts.customLayout && typeof opts.customLayout === 'object') ? { ...lockedPrintLayout, ...opts.customLayout } : { ...lockedPrintLayout };
     syncToolbarInputsFromLayout(activePrintLayout);
-
     const titleEl = document.getElementById('ppModalTitle'); if (titleEl) titleEl.textContent = currentPreviewTitle;
     const editable = document.getElementById('printPreviewEditable'); if (editable) editable.innerHTML = currentOriginalHtml;
-    applyPrintLayoutStyles(activePrintLayout);
-    updatePaperSummary();
-    updateLayoutBadge(true);
+    applyPrintLayoutStyles(activePrintLayout); updatePaperSummary(); updateLayoutBadge(true);
 
-    const simBanner = document.getElementById('ppAdminSimBanner');
-    const tagsCard = document.getElementById('ppTemplateTagsCard');
-    const tagsBox = document.getElementById('ppTemplateTagsBox');
+    const simBanner = document.getElementById('ppAdminSimBanner'), tagsCard = document.getElementById('ppTemplateTagsCard'), tagsBox = document.getElementById('ppTemplateTagsBox');
     if (currentTemplateFormKey) {
       if (simBanner) simBanner.style.display = 'block';
-      if (tagsCard && tagsBox) {
-        tagsCard.style.display = 'block';
-        tagsBox.innerHTML = (opts.templateTags || []).map(t =>
-          `<button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size:0.72rem;" onmousedown="event.preventDefault()" onclick="insertTemplateTagAtCursor('${t}')">${t}</button>`
-        ).join('');
-      }
-    } else {
-      if (simBanner) simBanner.style.display = 'none';
-      if (tagsCard) tagsCard.style.display = 'none';
-    }
+      if (tagsCard && tagsBox) { tagsCard.style.display = 'block'; tagsBox.innerHTML = (opts.templateTags || []).map(t => `<button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size:0.72rem;" onmousedown="event.preventDefault()" onclick="insertTemplateTagAtCursor('${t}')">${t}</button>`).join(''); }
+    } else { if (simBanner) simBanner.style.display = 'none'; if (tagsCard) tagsCard.style.display = 'none'; }
 
-    const defaultZoom = window.innerWidth < 1380 ? 0.85 : 0.95;
-    const zoomRange = document.getElementById('ppZoomRange'); if (zoomRange) zoomRange.value = String(Math.round(defaultZoom * 100));
+    const defaultZoom = window.innerWidth < 1380 ? 0.85 : 0.95, zoomRange = document.getElementById('ppZoomRange');
+    if (zoomRange) zoomRange.value = String(Math.round(defaultZoom * 100));
     window.adjustPreviewZoom(defaultZoom);
 
     const saveBtn = document.getElementById('btnSaveAdminPrintLayout');
     if (saveBtn) {
       saveBtn.style.display = isCurrentUserAdmin() ? 'inline-block' : 'none';
-      saveBtn.innerHTML = currentTemplateFormKey
-        ? '<i class="bi bi-lock-fill me-1"></i>บันทึกแบบฟอร์มนี้ (ล็อคทุกเครื่อง)'
-        : '<i class="bi bi-lock-fill me-1"></i>บันทึกฟอร์ม (ล็อคทุกเครื่อง)';
+      saveBtn.innerHTML = currentTemplateFormKey ? '<i class="bi bi-lock-fill me-1"></i>บันทึกแบบฟอร์มนี้ (ล็อคทุกเครื่อง)' : '<i class="bi bi-lock-fill me-1"></i>บันทึกฟอร์ม (ล็อคทุกเครื่อง)';
     }
 
     setFreeWordMode(true);
@@ -574,60 +464,37 @@
 
   window.openPrintLayoutSettingsPreview = function () {
     const gUrl = window.GARUDA_URL || 'garuda.png';
-    const sampleHtml = `
-      <div class="memo-page">
-        <div class="memo-header"><img src="${gUrl}" class="memo-garuda" alt="ครุฑ" onerror="this.style.visibility='hidden'"><div class="memo-title">บันทึกข้อความ</div></div>
-        <div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
-        <div class="memo-field"><b>ที่</b> &nbsp; ศธ 07058.02/ ............ &nbsp;&nbsp;&nbsp; <b>วันที่</b> &nbsp; ........................................</div>
-        <div class="memo-field"><b>เรื่อง</b> &nbsp; ตัวอย่างการจัดหน้ารูปแบบมาตรฐานทุกเครื่อง</div>
-        <div class="memo-divider"></div>
-        <div class="memo-field"><b>เรียน</b> &nbsp; ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div>
-        <div class="memo-indent">ปรับระยะขอบบน-ล่าง-ซ้าย-ขวา ขนาดตัวอักษร ระยะห่างบรรทัด ย่อหน้า ระยะบล็อกลงนาม และขนาดตราครุฑจากแถบด้านซ้าย แล้วกดปุ่ม <b>"บันทึกฟอร์ม (ล็อคทุกเครื่อง)"</b> เพื่อให้ครูทุกเครื่องดึงค่าเดียวกันไปพิมพ์โดยไม่ขยับ</div>
-        <div class="memo-indent">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</div>
-        <div class="sig-center">ลงชื่อ..................................................<br>(ตัวอย่าง ครูประจำกลุ่ม)<br>ตำแหน่ง บรรณารักษ์ / ครูประจำกลุ่ม</div>
-      </div>`;
+    const sampleHtml = `<div class="memo-page"><div class="memo-header"><img src="${gUrl}" class="memo-garuda" alt="ครุฑ" onerror="this.style.visibility='hidden'"><div class="memo-title">บันทึกข้อความ</div></div><div class="memo-field"><b>ส่วนราชการ</b> &nbsp; ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div><div class="memo-field"><b>ที่</b> &nbsp; ศธ 07058.02/ ............ &nbsp;&nbsp;&nbsp; <b>วันที่</b> &nbsp; ........................................</div><div class="memo-field"><b>เรื่อง</b> &nbsp; ตัวอย่างการจัดหน้ารูปแบบมาตรฐานทุกเครื่อง</div><div class="memo-divider"></div><div class="memo-field"><b>เรียน</b> &nbsp; ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอคลองหลวง</div><div class="memo-indent">ปรับระยะขอบบน-ล่าง-ซ้าย-ขวา ขนาดตัวอักษร ระยะห่างบรรทัด ย่อหน้า ระยะบล็อกลงนาม และขนาดตราครุฑจากแถบด้านซ้าย แล้วกดปุ่ม <b>"บันทึกฟอร์ม (ล็อคทุกเครื่อง)"</b> เพื่อให้ครูทุกเครื่องดึงค่าเดียวกันไปพิมพ์โดยไม่ขยับ</div><div class="memo-indent">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</div><div class="sig-center">ลงชื่อ..................................................<br>(ตัวอย่าง ครูประจำกลุ่ม)<br>ตำแหน่ง บรรณารักษ์ / ครูประจำกลุ่ม</div></div>`;
     window.openPrintPreviewModal(sampleHtml, { title: 'ตั้งค่ารูปแบบหน้ากระดาษและระยะขอบมาตรฐาน (Admin)', filename: 'KPCH_Layout_Sample' });
   };
 
-  window.onLayoutInputChanged = function () {
-    activePrintLayout = readLayoutFromToolbarInputs();
-    applyPrintLayoutStyles(activePrintLayout);
-    updateLayoutBadge(false);
-  };
-
+  window.onLayoutInputChanged = function () { activePrintLayout = readLayoutFromToolbarInputs(); applyPrintLayoutStyles(activePrintLayout); updateLayoutBadge(false); };
   window.applySarabunDefaults = function () {
     const std = { ...PRINT_LAYOUT_DEFAULT, marginTop: 2.0, marginRight: 2.0, marginBottom: 2.0, marginLeft: 2.5, fontSize: 16, lineHeight: 1.28, indentMm: 25, indentSize: 2.5, paraSpacing: 6, garudaSize: 1.5, tablePad: 4, sigGapPt: 24, sigOffsetPct: 38, headerGapPt: 8, letterSpacingPx: 0, compressClosing: false };
     activePrintLayout = std; syncToolbarInputsFromLayout(std); applyPrintLayoutStyles(std); updateLayoutBadge(false);
   };
 
   window.resetPreviewToStandard = function () {
-    window.loadSavedPrintLayout();
-    syncToolbarInputsFromLayout(lockedPrintLayout);
-    const editable = document.getElementById('printPreviewEditable');
-    if (editable && currentOriginalHtml) editable.innerHTML = currentOriginalHtml;
-    lastActiveBlock = null; lastSavedRange = null;
+    window.loadSavedPrintLayout(); syncToolbarInputsFromLayout(lockedPrintLayout);
+    const editable = document.getElementById('printPreviewEditable'); if (editable && currentOriginalHtml) editable.innerHTML = currentOriginalHtml;
+    lastActiveBlock = null; lastSavedRange = null; lastSelectedImg = null;
     applyPrintLayoutStyles(lockedPrintLayout); updatePaperSummary(); updateLayoutBadge(true);
     const badge = document.getElementById('ppLetterSpacingBadge'); if (badge) badge.textContent = 'ช่องไฟ: ปกติ';
   };
 
   window.saveAdminPrintLayout = async function () {
     if (!isCurrentUserAdmin()) return Swal.fire('เฉพาะผู้ดูแลระบบ', 'สิทธิ์การบันทึกฟอร์มมาตรฐานกลางสงวนไว้สำหรับ Admin เท่านั้น', 'warning');
-    const newLayout = readLayoutFromToolbarInputs();
-    const u = typeof window.getKPCHCurrentUser === 'function' ? window.getKPCHCurrentUser() : null;
-    newLayout.updatedAt = new Date().toLocaleString('th-TH');
-    newLayout.updatedBy = u ? (u.full_name || u.username || 'ADMIN') : 'ADMIN';
+    const newLayout = readLayoutFromToolbarInputs(), u = typeof window.getKPCHCurrentUser === 'function' ? window.getKPCHCurrentUser() : null;
+    newLayout.updatedAt = new Date().toLocaleString('th-TH'); newLayout.updatedBy = u ? (u.full_name || u.username || 'ADMIN') : 'ADMIN';
 
     if (currentTemplateFormKey && typeof window.saveFormTemplateToServer === 'function') {
       const clone = getCleanPreviewCloneHtml();
       clone.querySelectorAll('img.memo-garuda').forEach(img => img.replaceWith(document.createTextNode('{{GARUDA_IMG}}')));
       try {
         await window.saveFormTemplateToServer(currentTemplateFormKey, { html: clone.innerHTML, layout: newLayout });
-        activePrintLayout = { ...newLayout };
-        updateLayoutBadge(true);
+        activePrintLayout = { ...newLayout }; updateLayoutBadge(true);
         Swal.fire({ icon: 'success', title: 'บันทึกแบบฟอร์มนี้ให้ทุกเครื่องแล้ว', text: 'ข้อความที่แก้ไข ระยะขอบ ช่องไฟ และตารางถูกบันทึกลงระบบกลางเรียบร้อยแล้ว', timer: 2600, showConfirmButton: false });
-      } catch (err) {
-        Swal.fire('บันทึกไม่สำเร็จ', err.message || '', 'error');
-      }
+      } catch (err) { Swal.fire('บันทึกไม่สำเร็จ', err.message || '', 'error'); }
       return;
     }
 
@@ -644,17 +511,17 @@
     Swal.fire({ icon: 'success', title: 'ล็อคและบันทึกรูปแบบฟอร์มทุกเครื่องแล้ว', text: 'ครูและทุกเครื่องจะใช้ระยะขอบ ฟอนต์ และเลย์เอาต์เดียวกันทั้งหมดจนกว่าแอดมินจะบันทึกใหม่', timer: 2600, showConfirmButton: false });
   };
 
-  // ==================== Word-like Text & Block Nudging Commands ====================
-  window.execWordCmd = function (cmd, value) { const editable = document.getElementById('printPreviewEditable'); if (editable) editable.focus(); restoreLastSelection(); document.execCommand(cmd, false, value || null); saveCurrentSelection(); };
+  // ==================== Word-like Text, Block Nudging & Image Controls ====================
+  window.execWordCmd = function (cmd, value) { document.getElementById('printPreviewEditable')?.focus(); restoreLastSelection(); document.execCommand(cmd, false, value || null); saveCurrentSelection(); };
   window.applyBlockJustifyAll = function () { const blk = getActiveEditableBlock(); if (!blk) return; blk.style.textAlign = 'justify'; blk.style.textAlignLast = 'justify'; };
-  window.nudgeBlockLeft = function (deltaCm) { const blk = getActiveEditableBlock(); if (!blk) return; const cur = parseFloat(blk.dataset.nudgeLeftCm || '0') || 0, next = Math.round((cur + deltaCm) * 100) / 100; blk.dataset.nudgeLeftCm = String(next); blk.style.setProperty('margin-left', next + 'cm', 'important'); };
+  window.nudgeBlockLeft = function (deltaCm) { const blk = getActiveEditableBlock(); if (!blk) return; const next = Math.round(((parseFloat(blk.dataset.nudgeLeftCm || '0') || 0) + deltaCm) * 100) / 100; blk.dataset.nudgeLeftCm = String(next); blk.style.setProperty('margin-left', next + 'cm', 'important'); };
   window.nudgeBlockIndent = function (deltaCm) { const blk = getActiveEditableBlock(); if (!blk) return; const cur = blk.dataset.indentCm !== undefined ? parseFloat(blk.dataset.indentCm) : (blk.classList.contains('memo-indent') ? (activePrintLayout.indentSize || 2.5) : 0), next = Math.max(0, Math.round((cur + deltaCm) * 100) / 100); blk.dataset.indentCm = String(next); blk.style.setProperty('text-indent', next + 'cm', 'important'); };
   window.setBlockIndent = function (cmVal) { const blk = getActiveEditableBlock(); if (!blk) return; blk.dataset.indentCm = String(cmVal); blk.style.setProperty('text-indent', cmVal + 'cm', 'important'); };
   window.nudgeBlockBottom = function (deltaPx) { const blk = getActiveEditableBlock(); if (!blk) return; const cur = parseFloat(blk.dataset.nudgeBottomPx || getComputedStyle(blk).marginBottom || '0') || 0, next = Math.max(0, cur + deltaPx); blk.dataset.nudgeBottomPx = String(next); blk.style.setProperty('margin-bottom', next + 'px', 'important'); };
   window.nudgeBlockTop = function (deltaPx) { const blk = getActiveEditableBlock(); if (!blk) return; const cur = parseFloat(blk.dataset.nudgeTopPx || getComputedStyle(blk).marginTop || '0') || 0, next = cur + deltaPx; blk.dataset.nudgeTopPx = String(next); blk.style.setProperty('margin-top', next + 'px', 'important'); };
   window.nudgeBlockLineHeight = function (delta) { const blk = getActiveEditableBlock(); if (!blk) return; const cur = parseFloat(blk.dataset.lh || activePrintLayout.lineHeight || 1.35), next = Math.max(0.85, Math.min(2.6, Math.round((cur + delta) * 100) / 100)); blk.dataset.lh = String(next); blk.style.setProperty('line-height', String(next), 'important'); };
-  window.insertTabAtCursor = function () { const editable = document.getElementById('printPreviewEditable'); if (!editable) return; editable.focus(); restoreLastSelection(); document.execCommand('insertHTML', false, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'); saveCurrentSelection(); };
-  window.insertBlankLineAtCursor = function () { const editable = document.getElementById('printPreviewEditable'); if (!editable) return; editable.focus(); restoreLastSelection(); document.execCommand('insertHTML', false, '<div style="height:1em;">&nbsp;</div>'); saveCurrentSelection(); };
+  window.insertTabAtCursor = function () { document.getElementById('printPreviewEditable')?.focus(); restoreLastSelection(); document.execCommand('insertHTML', false, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'); saveCurrentSelection(); };
+  window.insertBlankLineAtCursor = function () { document.getElementById('printPreviewEditable')?.focus(); restoreLastSelection(); document.execCommand('insertHTML', false, '<div style="height:1em;">&nbsp;</div>'); saveCurrentSelection(); };
   window.insertPageBreakAtCursor = function () {
     const editable = document.getElementById('printPreviewEditable'); if (!editable) return; editable.focus(); restoreLastSelection();
     const sel = window.getSelection(); if (!sel || sel.rangeCount === 0) return;
@@ -668,18 +535,13 @@
     const sel = window.getSelection(), badge = document.getElementById('ppLetterSpacingBadge');
     if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
       const range = sel.getRangeAt(0), parent = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentNode;
-      if (parent && parent.dataset && parent.dataset.ppSpan === '1') {
-        const cur = parseFloat(parent.dataset.ls || '0') || 0, next = Math.round((cur + deltaPx) * 100) / 100;
-        parent.dataset.ls = String(next); parent.style.letterSpacing = next + 'px';
-        if (badge) badge.textContent = `ช่องไฟ: ${next === 0 ? 'ปกติ' : next + 'px'}`; return;
-      }
+      if (parent && parent.dataset && parent.dataset.ppSpan === '1') { const next = Math.round(((parseFloat(parent.dataset.ls || '0') || 0) + deltaPx) * 100) / 100; parent.dataset.ls = String(next); parent.style.letterSpacing = next + 'px'; if (badge) badge.textContent = `ช่องไฟ: ${next === 0 ? 'ปกติ' : next + 'px'}`; return; }
       const span = document.createElement('span'); span.dataset.ppSpan = '1'; span.dataset.ls = String(deltaPx); span.style.letterSpacing = deltaPx + 'px';
       try { span.appendChild(range.extractContents()); range.insertNode(span); sel.removeAllRanges(); const r2 = document.createRange(); r2.selectNodeContents(span); sel.addRange(r2); saveCurrentSelection(); if (badge) badge.textContent = `ช่องไฟ: ${deltaPx}px`; } catch (e) {}
       return;
     }
     const blk = getActiveEditableBlock(); if (!blk) return;
-    const cur = parseFloat(blk.dataset.ls || '0') || 0, next = Math.round((cur + deltaPx) * 100) / 100;
-    blk.dataset.ls = String(next); blk.style.letterSpacing = next + 'px';
+    const next = Math.round(((parseFloat(blk.dataset.ls || '0') || 0) + deltaPx) * 100) / 100; blk.dataset.ls = String(next); blk.style.letterSpacing = next + 'px';
     if (badge) badge.textContent = `ช่องไฟ: ${next === 0 ? 'ปกติ' : next + 'px'}`;
   };
 
@@ -723,6 +585,56 @@
     Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'จัดเต็มแนวทุกย่อหน้าแล้ว', showConfirmButton: false, timer: 1400 });
   };
 
+  // ==================== Image Resize, Reorder & Delete in Preview ====================
+  function getTargetPreviewImage() {
+    if (lastSelectedImg && document.body.contains(lastSelectedImg)) return lastSelectedImg;
+    const editable = document.getElementById('printPreviewEditable');
+    const firstPhoto = editable ? editable.querySelector('.photo-grid img, .print-img-box img') : null;
+    if (firstPhoto) highlightSelectedImg(firstPhoto);
+    return firstPhoto;
+  }
+
+  window.imgSizeDelta = function (deltaPx) {
+    const img = getTargetPreviewImage();
+    if (!img) return Swal.fire('คลิกที่รูปภาพในกระดาษก่อน', '', 'info');
+    const curH = parseFloat(img.dataset.customH || img.getBoundingClientRect().height || 220);
+    const nextH = Math.max(80, Math.min(720, Math.round(curH + deltaPx)));
+    img.dataset.customH = String(nextH);
+    img.style.setProperty('max-height', nextH + 'px', 'important');
+    img.style.setProperty('height', nextH + 'px', 'important');
+    img.style.setProperty('width', 'auto', 'important');
+    img.style.setProperty('max-width', '100%', 'important');
+  };
+
+  window.imgMoveOrder = function (dir) {
+    const img = getTargetPreviewImage();
+    if (!img) return Swal.fire('คลิกที่รูปภาพในกระดาษก่อน', '', 'info');
+    const itemNode = img.closest('.photo-item-wrap') || img;
+    const parent = itemNode.parentNode;
+    if (!parent) return;
+    if (dir < 0 && itemNode.previousElementSibling) {
+      parent.insertBefore(itemNode, itemNode.previousElementSibling);
+    } else if (dir > 0 && itemNode.nextElementSibling) {
+      parent.insertBefore(itemNode.nextElementSibling, itemNode);
+    }
+  };
+
+  window.imgGridLayout = function (cols) {
+    const editable = document.getElementById('printPreviewEditable'); if (!editable) return;
+    const targetImg = lastSelectedImg && document.body.contains(lastSelectedImg) ? lastSelectedImg : null;
+    const grids = (targetImg && targetImg.closest('.photo-grid')) ? [targetImg.closest('.photo-grid')] : Array.from(editable.querySelectorAll('.photo-grid'));
+    if (!grids.length) return Swal.fire('ไม่พบกลุ่มรูปภาพในหน้านี้', '', 'info');
+    grids.forEach(g => g.classList.toggle('photo-cols-1', cols === 1));
+  };
+
+  window.imgDeleteSelected = function () {
+    const img = getTargetPreviewImage();
+    if (!img) return Swal.fire('คลิกที่รูปภาพในกระดาษก่อน', '', 'info');
+    const itemNode = img.closest('.photo-item-wrap') || img;
+    itemNode.remove();
+    lastSelectedImg = null;
+  };
+
   // ==================== Table Controls ====================
   window.tableAddRow = function () { const ctx = getActiveTableContext(); if (!ctx || !ctx.row) return Swal.fire('คลิกในตารางก่อน', '', 'info'); const newRow = ctx.row.cloneNode(true); newRow.querySelectorAll('td, th').forEach(c => { c.innerHTML = '&nbsp;'; c.classList.remove('pp-active-block'); }); ctx.row.parentNode.insertBefore(newRow, ctx.row.nextSibling); };
   window.tableDeleteRow = function () { const ctx = getActiveTableContext(); if (!ctx || !ctx.row) return Swal.fire('คลิกในตารางก่อน', '', 'info'); if (ctx.table.rows.length <= 1) return Swal.fire('ลบไม่ได้', 'ต้องเหลืออย่างน้อย 1 แถว', 'warning'); ctx.row.remove(); };
@@ -731,35 +643,25 @@
   window.tableColWidthDelta = function (deltaPx) { const ctx = getActiveTableContext(); if (!ctx || !ctx.cell) return Swal.fire('คลิกในตารางก่อน', '', 'info'); const colIdx = ctx.cell.cellIndex, nextW = Math.max(28, Math.round(ctx.cell.getBoundingClientRect().width + deltaPx)); Array.from(ctx.table.rows).forEach(r => { if (r.cells[colIdx]) r.cells[colIdx].style.width = nextW + 'px'; }); };
   window.tableCellPadDelta = function (deltaPx) { const ctx = getActiveTableContext(); if (!ctx) return Swal.fire('คลิกในตารางก่อน', '', 'info'); const cur = parseFloat(ctx.table.dataset.cellPad || activePrintLayout.tablePad || 4), next = Math.max(1, Math.min(20, cur + deltaPx)); ctx.table.dataset.cellPad = String(next); ctx.table.querySelectorAll('th, td').forEach(c => { c.style.padding = `${next}px ${Math.max(4, Math.round(next * 1.75))}px`; }); };
   window.tableToggleBorders = function () { const ctx = getActiveTableContext(); if (!ctx) return Swal.fire('คลิกในตารางก่อน', '', 'info'); const noBorder = ctx.table.dataset.noBorder === '1'; ctx.table.dataset.noBorder = noBorder ? '0' : '1'; ctx.table.querySelectorAll('th, td').forEach(c => { c.style.setProperty('border', noBorder ? '1px solid #000000' : 'none', 'important'); }); };
-  window.insertNewTableAtCursor = function () {
-    const editable = document.getElementById('printPreviewEditable'); if (!editable) return;
-    editable.focus(); restoreLastSelection();
-    document.execCommand('insertHTML', false, `<table class="doc-table" style="width:100%;border-collapse:collapse;margin:8px 0;"><thead><tr><th>หัวข้อ 1</th><th>หัวข้อ 2</th><th>หัวข้อ 3</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table><p>&nbsp;</p>`);
-    saveCurrentSelection();
-  };
+  window.insertNewTableAtCursor = function () { const editable = document.getElementById('printPreviewEditable'); if (!editable) return; editable.focus(); restoreLastSelection(); document.execCommand('insertHTML', false, `<table class="doc-table" style="width:100%;border-collapse:collapse;margin:8px 0;"><thead><tr><th>หัวข้อ 1</th><th>หัวข้อ 2</th><th>หัวข้อ 3</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table><p>&nbsp;</p>`); saveCurrentSelection(); };
 
-  window.adjustPreviewZoom = function (scale) {
-    const wrap = document.getElementById('printPreviewZoomWrap'), lbl = document.getElementById('ppZoomLabel'), s = Math.max(0.4, Math.min(1.5, parseFloat(scale) || 1));
-    if (wrap) wrap.style.transform = `scale(${s})`;
-    if (lbl) lbl.textContent = Math.round(s * 100) + '%';
-  };
+  window.adjustPreviewZoom = function (scale) { const wrap = document.getElementById('printPreviewZoomWrap'), lbl = document.getElementById('ppZoomLabel'), s = Math.max(0.4, Math.min(1.5, parseFloat(scale) || 1)); if (wrap) wrap.style.transform = `scale(${s})`; if (lbl) lbl.textContent = Math.round(s * 100) + '%'; };
 
   function getCleanPreviewCloneHtml() {
     const editable = document.getElementById('printPreviewEditable'); if (!editable) return null;
     const clone = editable.cloneNode(true);
     clone.querySelectorAll('.pp-active-block').forEach(el => el.classList.remove('pp-active-block'));
+    clone.querySelectorAll('.pp-active-img').forEach(el => el.classList.remove('pp-active-img'));
     return clone;
   }
 
   window.printFromPreviewModal = function () {
     const printContainer = document.getElementById('printOnlyContainer'), clone = getCleanPreviewCloneHtml();
     if (!clone || !printContainer) return;
-    applyPrintLayoutStyles(activePrintLayout);
-    printContainer.innerHTML = clone.innerHTML;
+    applyPrintLayoutStyles(activePrintLayout); printContainer.innerHTML = clone.innerHTML;
     if (typeof currentOnPrintCallback === 'function') { try { currentOnPrintCallback(); } catch (e) {} }
     const imgs = Array.from(printContainer.querySelectorAll('img'));
-    const waits = imgs.map(img => new Promise(resolve => { if (img.complete) return resolve(); img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 2500); }));
-    Promise.all(waits).then(() => {
+    Promise.all(imgs.map(img => new Promise(resolve => { if (img.complete) return resolve(); img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 2500); }))).then(() => {
       window.__isPrintingFromPreview = true;
       setTimeout(() => { try { window.print(); } finally { setTimeout(() => { window.__isPrintingFromPreview = false; }, 400); } }, 150);
     });
@@ -769,11 +671,8 @@
     const clone = getCleanPreviewCloneHtml(); if (!clone) return;
     if (typeof currentOnPrintCallback === 'function') { try { currentOnPrintCallback(); } catch (e) {} }
     const imgList = [];
-    Array.from(clone.querySelectorAll('img')).forEach((img, idx) => {
-      const src = img.getAttribute('src');
-      if (src) { const cid = `preview_img_${idx}`; imgList.push({ cid, url: src }); img.setAttribute('src', `cid:${cid}`); }
-    });
-    if (typeof window.downloadWordMhtml === 'function') { await window.downloadWordMhtml(currentDocFilename, clone.innerHTML, imgList); }
+    Array.from(clone.querySelectorAll('img')).forEach((img, idx) => { const src = img.getAttribute('src'); if (src) { const cid = `preview_img_${idx}`; imgList.push({ cid, url: src }); img.setAttribute('src', `cid:${cid}`); } });
+    if (typeof window.downloadWordMhtml === 'function') await window.downloadWordMhtml(currentDocFilename, clone.innerHTML, imgList);
   };
 
   const _nativePrint = window.print.bind(window);
@@ -785,8 +684,7 @@
   };
 
   window.refreshAppEverything = async function (btnEl) {
-    const icon = btnEl ? btnEl.querySelector('i') : null;
-    if (icon) icon.classList.add('spin-refreshing'); if (btnEl) btnEl.disabled = true;
+    const icon = btnEl ? btnEl.querySelector('i') : null; if (icon) icon.classList.add('spin-refreshing'); if (btnEl) btnEl.disabled = true;
     try {
       if (typeof window.loadPublicData === 'function') await window.loadPublicData();
       if (typeof window.loadDashboardData === 'function' && typeof window.getKPCHCurrentUser === 'function' && window.getKPCHCurrentUser()) await window.loadDashboardData(true);
